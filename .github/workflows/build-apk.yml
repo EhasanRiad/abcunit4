@@ -1,4 +1,4 @@
-name: ABC Unit-4 Demo APK
+name: ABC Unit-4 APK
 
 on:
   push:
@@ -58,9 +58,9 @@ jobs:
       - name: Release-এ প্রকাশ
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: demo-v0.1.0
-          name: ABC Unit-4 Demo v0.1.0
+          tag_name: v0.2.0
+          name: ABC Unit-4 v0.2.0
           body: |
-            ABC শিক্ষা পরিবার ইউনিট-৪ — ডেমো বিল্ড v0.1.0
+            ABC শিক্ষা পরিবার ইউনিট-৪ — v0.2.0 (Stitch ডিজাইন)
             নমুনা ডেটা দিয়ে চেক করার জন্য। ডেমো লগিনে ভূমিকা বেছে ঢুকুন।
           files: build/app/outputs/flutter-apk/app-release.apk

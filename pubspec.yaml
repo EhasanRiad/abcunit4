@@ -1,7 +1,7 @@
 name: abc_unit4
-description: ABC শিক্ষা পরিবার ইউনিট-৪ – কোচিং ম্যানেজমেন্ট অ্যাপ (ডেমো বিল্ড)
+description: ABC শিক্ষা পরিবার ইউনিট-৪ – কোচিং ম্যানেজমেন্ট অ্যাপ
 publish_to: none
-version: 0.1.0+1
+version: 0.2.0+2
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
@@ -9,7 +9,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  google_fonts: ^6.2.1
 
 dev_dependencies:
   flutter_test:
@@ -20,6 +19,19 @@ flutter:
   uses-material-design: true
   assets:
     - assets/logo.png
+  fonts:
+    - family: HindSiliguri
+      fonts:
+        - asset: assets/fonts/HindSiliguri-Light.ttf
+          weight: 300
+        - asset: assets/fonts/HindSiliguri-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/HindSiliguri-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/HindSiliguri-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/HindSiliguri-Bold.ttf
+          weight: 700
 
 flutter_launcher_icons:
   android: true

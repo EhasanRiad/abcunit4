@@ -1,222 +1,217 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
-// ABC শিক্ষা পরিবার ইউনিট-৪ — ডেমো বিল্ড v0.1.0
-// নমুনা ডেটা, ব্যাকএন্ড নেই। সব হিসাব-রেজাল্ট ডেটা থেকে হিসাব হয়।
+// ABC শিক্ষা পরিবার ইউনিট-৪ — v0.2.0 (Stitch ডিজাইন, নমুনা ডেটা)
+// ফন্ট: Hind Siliguri Fixed By Fahim (assets/fonts, OFL)
+// হিসাব: প্রাইমারি (ক্লাস ১–৫) / হাইস্কুল (ক্লাস ৬–১২) আলাদা + সব মিলিয়ে
+// আদায় ৪,৮৫,৫০০ = প্রাইমারি ৯৮,৫০০ + হাই ৩,৮৭,০০০
+// বকেয়া ৬২,০০০ = প্রাইমারি ১৪,৫০০ + হাই ৪৭,৫০০
+// খরচ ২,১৫,০০০ = প্রাইমারি নিজস্ব ৪২,০০০ + হাই নিজস্ব ১,১৮,০০০ + যৌথ ৫৫,০০০
 
-const kGreen = Color(0xFF0B6B3A);
-const kDarkGreen = Color(0xFF083D24);
-const kRed = Color(0xFFE5392E);
-const kBlue = Color(0xFF1E88E5);
-const kAmber = Color(0xFFF2A007);
-const kGrey = Color(0xFF71837A);
-const kBg = Color(0xFFF7FAF8);
-const kLine = Color(0xFFE4ECE7);
-
-const subjects = ['বাংলা', 'ইংরেজি', 'গণিত', 'বিজ্ঞান', 'বাংলাদেশ ও বিশ্বপরিচয়', 'তথ্য ও যোগাযোগ প্রযুক্তি'];
+const cPrimary = Color(0xFF004526);
+const cPrimaryContainer = Color(0xFF0B5D34);
+const cOnPrimaryContainer = Color(0xFF87C69A);
+const cSecondary = Color(0xFF006B5A);
+const cSecondaryContainer = Color(0xFF9CF1DB);
+const cTertiary = Color(0xFF5E3700);
+const cError = Color(0xFFBA1A1A);
+const cErrorContainer = Color(0xFFFFDAD6);
+const cBg = Color(0xFFF7FAF5);
+const cSurfaceLow = Color(0xFFF1F5F0);
+const cSurfaceContainer = Color(0xFFEBEFEA);
+const cOnSurface = Color(0xFF181D19);
+const cOnSurfaceVariant = Color(0xFF404941);
+const cOutline = Color(0xFF707971);
+const cOutlineVariant = Color(0xFFC0C9C0);
+const cAmberBg = Color(0xFFFFF3E0);
+const cAmber = Color(0xFFB26A00);
 
 String bn(Object v) {
-  const en = '0123456789';
-  const b = '০১২৩৪৫৬৭৮৯';
+  const d = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
   return v.toString().split('').map((c) {
-    final i = en.indexOf(c);
-    return i >= 0 ? b[i] : c;
+    final i = int.tryParse(c);
+    return i == null ? c : d[i];
   }).join();
 }
 
-/// লাখ-ভিত্তিক গ্রুপিং: ১,৪৪,৭০০
-String money(num v) {
-  final neg = v < 0;
-  var s = v.abs().round().toString();
-  if (s.length > 3) {
-    final last = s.substring(s.length - 3);
-    var rest = s.substring(0, s.length - 3);
-    final parts = <String>[];
-    while (rest.length > 2) {
-      parts.insert(0, rest.substring(rest.length - 2));
-      rest = rest.substring(0, rest.length - 2);
-    }
-    if (rest.isNotEmpty) parts.insert(0, rest);
-    s = '${parts.join(',')},$last';
+String grp(int v) {
+  final s = v.abs().toString();
+  if (s.length <= 3) return (v < 0 ? '-' : '') + s;
+  var head = s.substring(0, s.length - 3);
+  final tail = s.substring(s.length - 3);
+  final parts = <String>[];
+  while (head.length > 2) {
+    parts.insert(0, head.substring(head.length - 2));
+    head = head.substring(0, head.length - 2);
   }
-  return '${neg ? '-' : ''}৳${bn(s)}';
+  if (head.isNotEmpty) parts.insert(0, head);
+  return '${v < 0 ? '-' : ''}${parts.join(',')},$tail';
 }
 
-String ordinal(int n) {
-  const map = {1: '১ম', 2: '২য়', 3: '৩য়', 4: '৪র্থ', 5: '৫ম', 6: '৬ষ্ঠ', 7: '৭ম', 8: '৮ম', 9: '৯ম', 10: '১০ম'};
-  return map[n] ?? '${bn(n)}তম';
-}
+String tk(int v) => '৳${bn(grp(v))}';
+String gradeOf(num pct) => pct >= 80 ? 'A+' : pct >= 70 ? 'A' : pct >= 60 ? 'A-' : pct >= 50 ? 'B' : pct >= 40 ? 'C' : 'F';
+String posBn(int p) => bn(p) + (p == 1 ? 'ম' : p == 2 ? 'য়' : p == 3 ? 'য়' : p == 4 ? 'র্থ' : 'ম');
 
-String sectionOf(int cls) => cls <= 5 ? 'প্রাইমারি' : 'হাইস্কুল';
+final tick = ValueNotifier<int>(0);
+void bump() => tick.value++;
+final navKey = GlobalKey<NavigatorState>();
 
-class Student {
-  Student({
-    required this.id, required this.name, required this.cls, required this.batch,
-    required this.roll, this.school = '', this.guardian = '', this.phone = '',
-    this.monthlyFee = 1200, this.due = 0,
-  });
-  final String id, name, batch, roll, school, guardian, phone;
-  final int cls, monthlyFee, due;
-  String get section => sectionOf(cls);
+void toast(BuildContext ctx, String msg) {
+  ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(
+    content: Text(msg, style: const TextStyle(fontWeight: FontWeight.w700)),
+    backgroundColor: cPrimaryContainer,
+    behavior: SnackBarBehavior.floating,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+  ));
 }
 
 class Batch {
-  Batch(this.name, this.cls, this.time, this.students, this.admissionFee, this.monthlyFee, this.color);
-  final String name, time;
-  final int cls, students, admissionFee, monthlyFee;
-  final Color color;
-  String get section => sectionOf(cls);
+  String name, time;
+  int cls, count, admFee, monFee;
+  Batch(this.name, this.cls, this.count, this.time, this.admFee, this.monFee);
+  bool get primary => cls <= 5;
 }
 
-class Teacher {
-  Teacher(this.name, this.subject, this.classes, this.phone);
-  final String name, subject, classes, phone;
+class Student {
+  String name, roll, batch, phone;
+  int cls, due;
+  List<int> marks;
+  Student(this.name, this.roll, this.batch, this.cls, this.phone, this.due, this.marks);
+  bool get primary => cls <= 5;
+  int get total => marks.fold(0, (a, b) => a + b);
+  double get avg => total / 6;
+}
+
+class Txn {
+  String name, batch, method, rcp, date;
+  int amt, cls;
+  Txn(this.name, this.batch, this.method, this.rcp, this.date, this.amt, this.cls);
+  bool get primary => cls <= 5;
 }
 
 class Expense {
-  Expense(this.head, this.amount, this.section, this.date, {this.sample = false});
-  final String head, section, date; // section: প্রাইমারি / হাইস্কুল / যৌথ
-  final int amount;
-  final bool sample;
+  String head, section, date; // primary / high / joint
+  int amt;
+  Expense(this.head, this.amt, this.section, this.date);
 }
 
-class Notice {
-  Notice(this.title, this.body, this.date);
-  final String title, body, date;
+class Teacher {
+  String name, subject, classes, phone;
+  Teacher(this.name, this.subject, this.classes, this.phone);
 }
 
-class Store extends ChangeNotifier {
-  // সামগ্রিক নমুনা হিসাব (ডেমো বোর্ড অনুযায়ী)
-  static const totalStudents = 648;
-  static const primaryStudents = 248;
-  static const highStudents = 400;
-  static const baseTodayPrimary = 6850, baseTodayHigh = 11600;
-  static const baseIncomePrimary = 142800, baseIncomeHigh = 243400;
-  static const baseExpensePrimary = 88500, baseExpenseHigh = 153000;
-  static const baseDuePrimary = 31200, baseDueHigh = 65100;
+const subjects = ['বাংলা', 'ইংরেজি', 'পদার্থ', 'রসায়ন', 'উচ্চতর গণিত', 'আইসিটি'];
 
-  final students = <Student>[
-    Student(id: '4012', name: 'নুসরাত জাহান', cls: 8, batch: 'Falcon', roll: '০১', school: 'BLSC', guardian: 'মোঃ নজরুল ইসলাম', phone: '017XX-XXXXXX'),
-    Student(id: '4031', name: 'তানভীর হোসেন', cls: 8, batch: 'Falcon', roll: '০৩', school: 'BMSC', guardian: 'মোঃ আব্দুল করিম', phone: '017XX-XXXXXX'),
-    Student(id: '4027', name: 'মোঃ আরিফুল ইসলাম', cls: 8, batch: 'Falcon', roll: '০৫', school: 'বগুড়া জিলা স্কুল', guardian: 'মোঃ রফিকুল ইসলাম', phone: '017XX-XXXXXX', due: 1200),
-    Student(id: '4044', name: 'সাদিয়া আক্তার', cls: 8, batch: 'Falcon', roll: '০৮', school: 'BLSC', guardian: 'মোঃ শাহজাহান আলী', phone: '017XX-XXXXXX'),
-    Student(id: '4050', name: 'রাকিব হাসান', cls: 8, batch: 'Falcon', roll: '১১', school: 'BMSC', guardian: 'মোঃ হাসান আলী', phone: '017XX-XXXXXX', due: 2400),
-    Student(id: '4108', name: 'ফারহানা ইয়াসমিন', cls: 8, batch: 'Titan', roll: '০২', school: 'BLSC', guardian: 'মোঃ ফারুক হোসেন', phone: '017XX-XXXXXX'),
-    Student(id: '4115', name: 'সাকিব আল হাসান', cls: 8, batch: 'Titan', roll: '০৪', school: 'BMSC', guardian: 'মোঃ আলমগীর হোসেন', phone: '017XX-XXXXXX'),
-    Student(id: '4203', name: 'মেহেদী হাসান', cls: 8, batch: 'Nova', roll: '০৬', school: 'BMSC', guardian: 'মোঃ মিজানুর রহমান', phone: '017XX-XXXXXX'),
-    Student(id: '4307', name: 'রুমানা পারভীন', cls: 8, batch: 'Elite', roll: '০৩', school: 'BLSC', guardian: 'মোঃ রুহুল আমিন', phone: '017XX-XXXXXX', due: 1200),
-    Student(id: '3185', name: 'তাসনিম আক্তার', cls: 10, batch: 'Titan', roll: '০৯', school: 'BLSC', guardian: 'মোঃ তাজুল ইসলাম', phone: '017XX-XXXXXX'),
-    Student(id: '5102', name: 'আয়ান রহমান', cls: 5, batch: 'Scholarship', roll: '০৪', school: 'BMSC', guardian: 'মোঃ আরিফুর রহমান', phone: '017XX-XXXXXX', monthlyFee: 900),
-    Student(id: '3210', name: 'মারিয়া ইসলাম', cls: 3, batch: 'Turbo', roll: '০৭', school: 'Others', guardian: 'মোঃ মাহবুব আলম', phone: '017XX-XXXXXX', monthlyFee: 900, due: 900),
+class Store {
+  // ব্যাচের ছাত্রসংখ্যার যোগফল = ৩৪২
+  List<Batch> batches = [
+    Batch('ব্যাচ ক', 10, 45, 'বিকাল ৪টা', 1000, 1200),
+    Batch('ব্যাচ খ', 9, 38, 'বিকাল ৫টা', 1000, 1100),
+    Batch('এসএসসি স্পেশাল', 10, 52, 'সন্ধ্যা ৬টা', 1500, 1500),
+    Batch('Falcon', 8, 42, 'বিকাল ৪টা', 800, 1000),
+    Batch('Nova', 9, 40, 'বিকাল ৩টা', 800, 1000),
+    Batch('প্রাইমারি ক', 5, 38, 'সকাল ৮টা', 500, 700),
+    Batch('প্রাইমারি খ', 3, 35, 'সকাল ৯টা', 500, 600),
+    Batch('Elite', 12, 52, 'সন্ধ্যা ৭টা', 1500, 1600),
   ];
 
-  final batches = <Batch>[
-    Batch('Turbo', 6, 'শনি–বৃহঃ সকাল ৭টা', 86, 1000, 1000, kRed),
-    Batch('Falcon', 8, 'শনি–বৃহঃ বিকাল ৪টা', 42, 1000, 1200, kBlue),
-    Batch('Titan', 10, 'শনি–বৃহঃ সন্ধ্যা ৬টা', 94, 1500, 1500, kGreen),
-    Batch('Nova', 9, 'শনি–বৃহঃ বিকাল ৫টা', 71, 1200, 1300, kAmber),
-    Batch('Elite', 8, 'শনি–বৃহঃ সকাল ৮টা', 38, 1000, 1200, const Color(0xFF7B1FA2)),
-    Batch('Scholarship', 5, 'শুক্র–শনি সকাল ৯টা', 55, 500, 900, const Color(0xFF00838F)),
+  List<Student> students = [
+    Student('তাসনিমুল হাসান', 'U4-101', 'ব্যাচ ক', 10, '01712-345678', 0, [88, 86, 96, 91, 89, 88]),
+    Student('নুসরাত জাহান', 'U4-102', 'ব্যাচ ক', 10, '01812-345678', 1200, [85, 84, 92, 88, 86, 85]),
+    Student('তানভীর হোসেন', 'U4-103', 'ব্যাচ ক', 10, '01912-345678', 0, [82, 80, 89, 85, 84, 81]),
+    Student('সাদিয়া আক্তার', 'U4-104', 'ব্যাচ ক', 10, '01612-345678', 2400, [80, 78, 85, 82, 80, 79]),
+    Student('রাকিব হাসান', 'U4-105', 'ব্যাচ ক', 10, '01512-345678', 0, [78, 76, 82, 79, 77, 76]),
+    Student('মাহমুদুল হক', 'U4-106', 'ব্যাচ ক', 10, '01312-345678', 1200, [74, 72, 78, 75, 73, 71]),
+    Student('ফারহানা ইয়াসমিন', 'U4-201', 'এসএসসি স্পেশাল', 10, '01798-765432', 0, [90, 88, 97, 92, 90, 88]),
+    Student('আরিফুল ইসলাম', 'U4-202', 'এসএসসি স্পেশাল', 10, '01898-765432', 1500, [83, 81, 90, 86, 84, 82]),
+    Student('শারমিন সুলতানা', 'U4-203', 'এসএসসি স্পেশাল', 10, '01998-765432', 0, [79, 77, 84, 80, 78, 77]),
+    Student('ইমরান হোসেন', 'U4-301', 'ব্যাচ খ', 9, '01711-223344', 1100, [81, 79, 86, 83, 82, 80]),
+    Student('তানিয়া রহমান', 'U4-302', 'ব্যাচ খ', 9, '01811-223344', 0, [84, 82, 88, 85, 83, 82]),
+    Student('সাকিব আল হাসান', 'U4-303', 'ব্যাচ খ', 9, '01911-223344', 2200, [72, 70, 76, 73, 71, 70]),
+    Student('আয়েশা সিদ্দিকা', 'U4-401', 'Falcon', 8, '01611-223344', 0, [86, 84, 90, 87, 85, 84]),
+    Student('হাসান মাহমুদ', 'U4-402', 'Falcon', 8, '01511-223344', 1000, [76, 74, 80, 77, 75, 73]),
+    Student('রিয়া মনি', 'U4-501', 'প্রাইমারি ক', 5, '01755-667788', 700, [90, 88, 92, 89, 91, 87]),
+    Student('আব্দুল্লাহ আল মামুন', 'U4-502', 'প্রাইমারি ক', 5, '01855-667788', 0, [85, 83, 87, 84, 86, 82]),
+    Student('ফাতেমা খাতুন', 'U4-503', 'প্রাইমারি ক', 5, '01955-667788', 1400, [78, 76, 80, 77, 79, 75]),
+    Student('ইউসুফ আলী', 'U4-601', 'প্রাইমারি খ', 3, '01655-667788', 0, [88, 90, 85, 87, 89, 86]),
+    Student('মরিয়ম আক্তার', 'U4-602', 'প্রাইমারি খ', 3, '01555-667788', 600, [82, 84, 80, 81, 83, 79]),
+    Student('জাহিদ হাসান', 'U4-701', 'Elite', 12, '01355-667788', 1600, [80, 78, 85, 82, 84, 79]),
   ];
 
-  // শিক্ষক বিষয়ভিত্তিক, ব্যাচভিত্তিক নয়
-  final teachers = <Teacher>[
-    Teacher('মোঃ আলী আজম', 'গণিত', 'ক্লাস ৬–১০', '017XX-XXXXXX'),
-    Teacher('ফাতেমা খাতুন', 'ইংরেজি', 'ক্লাস ৬–১২', '017XX-XXXXXX'),
-    Teacher('মোঃ শরিফুল ইসলাম', 'বাংলা', 'ক্লাস ১–১০', '017XX-XXXXXX'),
-    Teacher('নাজমুল হুদা', 'বিজ্ঞান', 'ক্লাস ৬–১০', '017XX-XXXXXX'),
-    Teacher('রেহানা পারভীন', 'বাংলাদেশ ও বিশ্বপরিচয়', 'ক্লাস ৩–৮', '017XX-XXXXXX'),
+  // বিষয়ভিত্তিক শিক্ষক (ব্যাচভিত্তিক নয়)
+  List<Teacher> teachers = [
+    Teacher('রাফি আহমেদ', 'পদার্থ', 'ক্লাস ৯–১০', '01710-111222'),
+    Teacher('শাহনাজ পারভীন', 'বাংলা', 'ক্লাস ৬–১০', '01810-111222'),
+    Teacher('কামরুল হাসান', 'উচ্চতর গণিত', 'ক্লাস ৯–১২', '01910-111222'),
+    Teacher('নাজমুল হুদা', 'ইংরেজি', 'ক্লাস ৬–১২', '01610-111222'),
+    Teacher('ফারজানা আক্তার', 'রসায়ন', 'ক্লাস ৯–১০', '01510-111222'),
+    Teacher('তানভীর আহমেদ', 'আইসিটি', 'ক্লাস ৬–১২', '01310-111222'),
+    Teacher('রুমানা ইয়াসমিন', 'বাংলা', 'ক্লাস ১–৫', '01710-333444'),
+    Teacher('সেলিম রেজা', 'গণিত', 'ক্লাস ১–৫', '01810-333444'),
   ];
 
-  // মাসিক পরীক্ষা — বিষয়ভিত্তিক নম্বর (মোট ৬০০)
-  final marks = <String, List<int>>{
-    '4012': [90, 88, 92, 89, 86, 89], // ৫৩৪
-    '4031': [87, 85, 90, 86, 84, 89], // ৫২১
-    '4027': [84, 79, 89, 85, 82, 88], // ৫০৭
-    '4044': [84, 80, 86, 82, 80, 86], // ৪৯৮
-    '4050': [82, 78, 85, 80, 79, 87], // ৪৯১
-    '4108': [91, 90, 94, 90, 88, 90], // ৫৪৩
-    '4115': [88, 86, 91, 87, 85, 91], // ৫২৮
-    '4203': [86, 83, 89, 85, 84, 88], // ৫১৫
-    '4307': [85, 82, 88, 84, 83, 89], // ৫১১
-  };
-
-  final sampleExpenses = <Expense>[
-    Expense('বাসা ভাড়া', 30000, 'যৌথ', '০১/১২/২০২৬', sample: true),
-    Expense('বিদ্যুৎ বিল', 6400, 'যৌথ', '০৮/১২/২০২৬', sample: true),
-    Expense('শিক্ষক বেতন', 95000, 'হাইস্কুল', '০৫/১২/২০২৬', sample: true),
-    Expense('প্রচার ও লিফলেট', 8000, 'প্রাইমারি', '১০/১২/২০২৬', sample: true),
-  ];
-  final addedExpenses = <Expense>[];
-  int collectedPrimary = 0, collectedHigh = 0;
-
-  final notices = <Notice>[
-    Notice('ইংরেজি ভার্সনে ভর্তি চলছে', 'নতুন শিক্ষাবর্ষে ইংরেজি ভার্সন ব্যাচে ভর্তি চলছে। আসন সীমিত।', '২০/১২/২০২৬'),
-    Notice('বৃত্তি পরীক্ষা', 'ক্লাস ৫ ও ৮-এর বৃত্তি পরীক্ষা আগামী শুক্রবার সকাল ১০টায়।', '১৮/১২/২০২৬'),
-    Notice('মাসিক ফি পরিশোধ', 'ডিসেম্বর মাসের ফি ২৮ তারিখের মধ্যে পরিশোধের অনুরোধ করা হলো।', '১৫/১২/২০২৬'),
+  List<Txn> txns = [
+    Txn('তাসনিমুল হাসান', 'ব্যাচ ক', 'বিকাশ', 'RCP-4082', '২২ ডিসেম্বর', 1200, 10),
+    Txn('রিয়া মনি', 'প্রাইমারি ক', 'নগদ', 'RCP-4081', '২২ ডিসেম্বর', 700, 5),
+    Txn('ফারহানা ইয়াসমিন', 'এসএসসি স্পেশাল', 'বিকাশ', 'RCP-4080', '২১ ডিসেম্বর', 1500, 10),
+    Txn('ইউসুফ আলী', 'প্রাইমারি খ', 'নগদ', 'RCP-4079', '২১ ডিসেম্বর', 600, 3),
+    Txn('তানিয়া রহমান', 'ব্যাচ খ', 'নগদ অ্যাপ', 'RCP-4078', '২০ ডিসেম্বর', 1100, 9),
+    Txn('আব্দুল্লাহ আল মামুন', 'প্রাইমারি ক', 'বিকাশ', 'RCP-4077', '২০ ডিসেম্বর', 700, 5),
   ];
 
-  // হিসাব: যোগ করা খরচ সেকশন অনুযায়ী ভাগ হয়, যৌথ অর্ধেক-অর্ধেক
-  double _addedExpense(String section) {
-    var sum = 0.0;
-    for (final e in addedExpenses) {
-      if (e.section == section) sum += e.amount;
-      if (e.section == 'যৌথ') sum += e.amount / 2;
-    }
-    return sum;
-  }
+  List<Expense> expenses = [
+    Expense('বাসা ভাড়া', 45000, 'joint', '১ ডিসেম্বর'),
+    Expense('বিদ্যুৎ বিল', 10000, 'joint', '৫ ডিসেম্বর'),
+    Expense('শিক্ষক বেতন (হাইস্কুল)', 85000, 'high', '১০ ডিসেম্বর'),
+    Expense('শিক্ষক বেতন (প্রাইমারি)', 33000, 'primary', '১০ ডিসেম্বর'),
+    Expense('প্রচার ও ব্যানার', 13000, 'high', '১২ ডিসেম্বর'),
+    Expense('প্রচার ও লিফলেট', 9000, 'primary', '১২ ডিসেম্বর'),
+    Expense('অন্যান্য খরচ', 20000, 'high', '১৫ ডিসেম্বর'),
+  ];
 
-  double expensePrimary() => baseExpensePrimary + _addedExpense('প্রাইমারি');
-  double expenseHigh() => baseExpenseHigh + _addedExpense('হাইস্কুল');
-  double incomePrimary() => (baseIncomePrimary + collectedPrimary).toDouble();
-  double incomeHigh() => (baseIncomeHigh + collectedHigh).toDouble();
-  double todayPrimary() => (baseTodayPrimary + collectedPrimary).toDouble();
-  double todayHigh() => (baseTodayHigh + collectedHigh).toDouble();
-  double duePrimary() => (baseDuePrimary - collectedPrimary).clamp(0, 1 << 30).toDouble();
-  double dueHigh() => (baseDueHigh - collectedHigh).clamp(0, 1 << 30).toDouble();
+  List<String> notices = [
+    'শীতকালীন ছুটি: ২৫–৩১ ডিসেম্বর কোচিং বন্ধ থাকবে।',
+    'এসএসসি স্পেশাল ব্যাচের মডেল টেস্ট আগামী শুক্রবার সকাল ৯টায়।',
+    'জানুয়ারি মাসের বেতন ১০ তারিখের মধ্যে পরিশোধ করুন।',
+  ];
 
-  int totalOf(String id) => (marks[id] ?? []).fold(0, (a, b) => a + b);
-  double avgOf(String id) => totalOf(id) / subjects.length;
+  List<Map<String, String>> smsRecent = [
+    {'t': 'ফলাফল এসএমএস — ব্যাচ ক (৪৫ জন)', 'd': '২১ ডিসেম্বর'},
+    {'t': 'অনুপস্থিতি এসএমএস — Falcon (৬ জন)', 'd': '২০ ডিসেম্বর'},
+    {'t': 'নোটিশ এসএমএস — সকল ব্যাচ (৩৪২ জন)', 'd': '১৮ ডিসেম্বর'},
+  ];
 
-  /// একই ক্লাসের সব ছাত্রের মধ্যে অবস্থান (নমুনা ডেটায় ক্লাস ৮-এর ১৬৮ জনের মধ্যে)
-  List<Student> ranked(Iterable<Student> pool) {
-    final list = pool.where((s) => marks.containsKey(s.id)).toList()
-      ..sort((a, b) => totalOf(b.id).compareTo(totalOf(a.id)));
-    return list;
-  }
+  int smsBalance = 1240;
+  int smsToday = 38;
+  int collectedP = 98500, collectedH = 387000;
+  int dueP = 14500, dueH = 47500;
+  int dueCountP = 7, dueCountH = 17;
+  int todayP = 3200, todayH = 8450;
+  int rcpSeq = 4083;
 
-  int positionIn(Student s, Iterable<Student> pool) {
-    final list = ranked(pool);
-    var pos = 0, prevTotal = -1;
-    for (var i = 0; i < list.length; i++) {
-      if (totalOf(list[i].id) != prevTotal) {
-        pos = i + 1;
-        prevTotal = totalOf(list[i].id);
-      }
-      if (list[i].id == s.id) return pos;
-    }
-    return 0;
-  }
+  int get collected => collectedP + collectedH;
+  int get dueTotal => dueP + dueH;
+  int get expOwnP => expenses.where((e) => e.section == 'primary').fold(0, (a, e) => a + e.amt);
+  int get expOwnH => expenses.where((e) => e.section == 'high').fold(0, (a, e) => a + e.amt);
+  int get expJoint => expenses.where((e) => e.section == 'joint').fold(0, (a, e) => a + e.amt);
+  int get expTotal => expOwnP + expOwnH + expJoint;
+  int get expP => expOwnP + expJoint ~/ 2;
+  int get expH => expOwnH + (expJoint - expJoint ~/ 2);
+  int get balanceP => collectedP - expP;
+  int get balanceH => collectedH - expH;
+  int get balance => collected - expTotal;
+  int get totalStudents => batches.fold(0, (a, b) => a + b.count);
 
-  void addStudent(Student s) { students.insert(0, s); notifyListeners(); }
-  void addBatch(Batch b) { batches.add(b); notifyListeners(); }
-  void addTeacher(Teacher t) { teachers.add(t); notifyListeners(); }
-  void addExpense(Expense e) { addedExpenses.insert(0, e); notifyListeners(); }
-  void addNotice(Notice n) { notices.insert(0, n); notifyListeners(); }
-  void collectFee(Student s, int amount) {
-    if (s.section == 'প্রাইমারি') { collectedPrimary += amount; } else { collectedHigh += amount; }
-    notifyListeners();
-  }
-  void saveMark(String studentId, int subjectIndex, int value) {
-    marks.putIfAbsent(studentId, () => List.filled(subjects.length, 0));
-    marks[studentId]![subjectIndex] = value;
-    notifyListeners();
+  Student get me => students.first;
+  List<Student> batchStudents(String b) => students.where((s) => s.batch == b).toList();
+  List<Student> classStudents(int cls) => students.where((s) => s.cls == cls).toList();
+
+  int rankIn(Student s, List<Student> pool) {
+    final sorted = [...pool]..sort((a, b) => b.total.compareTo(a.total));
+    return sorted.indexWhere((e) => e.roll == s.roll) + 1;
   }
 }
 
 final store = Store();
-const demoStudentId = '4027'; // মোঃ আরিফুল ইসলাম
-const class8TotalStudents = 168;
 
 void main() => runApp(const AbcApp());
 
@@ -224,1816 +219,2917 @@ class AbcApp extends StatelessWidget {
   const AbcApp({super.key});
   @override
   Widget build(BuildContext context) {
-    final base = ThemeData(
-      useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(seedColor: kGreen, primary: kGreen),
-      scaffoldBackgroundColor: kBg,
-    );
-    return MaterialApp(
-      title: 'ABC Unit-4',
-      debugShowCheckedModeBanner: false,
-      theme: base.copyWith(
-        textTheme: GoogleFonts.hindSiliguriTextTheme(base.textTheme),
-        appBarTheme: const AppBarTheme(backgroundColor: Colors.white, foregroundColor: kDarkGreen, elevation: 0),
-        cardTheme: CardTheme(
-          color: Colors.white, elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: kLine)),
+    return ValueListenableBuilder<int>(
+      valueListenable: tick,
+      builder: (_, __, ___) => MaterialApp(
+        title: 'ABC Unit-4',
+        debugShowCheckedModeBanner: false,
+        navigatorKey: navKey,
+        theme: ThemeData(
+          useMaterial3: true,
+          fontFamily: 'HindSiliguri',
+          scaffoldBackgroundColor: cBg,
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: cPrimary,
+            primary: cPrimary,
+            secondary: cSecondary,
+            error: cError,
+            surface: cBg,
+          ),
+          textTheme: const TextTheme().apply(bodyColor: cOnSurface, displayColor: cOnSurface, fontFamily: 'HindSiliguri'),
+          appBarTheme: const AppBarTheme(
+            backgroundColor: cBg,
+            foregroundColor: cOnSurface,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            titleTextStyle: TextStyle(fontFamily: 'HindSiliguri', color: cOnSurface, fontSize: 19, fontWeight: FontWeight.w800),
+          ),
+          inputDecorationTheme: InputDecorationTheme(
+            filled: true,
+            fillColor: Colors.white,
+            hintStyle: const TextStyle(color: cOutline, fontFamily: 'HindSiliguri'),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: cOutlineVariant)),
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: cOutlineVariant)),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: cPrimaryContainer, width: 1.6)),
+          ),
+          filledButtonTheme: FilledButtonThemeData(
+            style: FilledButton.styleFrom(
+              backgroundColor: cPrimaryContainer,
+              foregroundColor: Colors.white,
+              minimumSize: const Size.fromHeight(52),
+              textStyle: const TextStyle(fontFamily: 'HindSiliguri', fontSize: 16, fontWeight: FontWeight.w800),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+          ),
+          navigationBarTheme: NavigationBarThemeData(
+            backgroundColor: Colors.white,
+            indicatorColor: const Color(0xFFE3F0E6),
+            labelTextStyle: WidgetStateProperty.all(const TextStyle(fontFamily: 'HindSiliguri', fontWeight: FontWeight.w700, fontSize: 12.5)),
+          ),
         ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true, fillColor: Colors.white,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFDDE7E0))),
-          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFDDE7E0))),
-          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: kGreen, width: 2)),
-        ),
+        home: const LoginScreen(),
       ),
-      home: const RoleSelectPage(),
     );
   }
 }
 
-// ---------- সাধারণ উইজেট ----------
-class Logo extends StatelessWidget {
-  const Logo({super.key, this.size = 46});
-  final double size;
+// ---------- common widgets ----------
+class CardBox extends StatelessWidget {
+  final Widget child;
+  final EdgeInsets padding;
+  final Color? color;
+  const CardBox({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.color});
   @override
-  Widget build(BuildContext context) => ClipRRect(
-        borderRadius: BorderRadius.circular(size * 0.26),
-        child: Image.asset('assets/logo.png', width: size, height: size, fit: BoxFit.cover),
-      );
-}
-
-AppBar abcAppBar(String title, String sub, {List<Widget>? actions}) => AppBar(
-      titleSpacing: 12,
-      title: Row(children: [
-        const Logo(size: 42),
-        const SizedBox(width: 10),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: kDarkGreen)),
-          Text(sub, style: const TextStyle(fontSize: 12, color: kGrey)),
-        ])),
-      ]),
-      actions: actions,
-    );
-
-class SectionTitle extends StatelessWidget {
-  const SectionTitle(this.title, {super.key, this.right});
-  final String title;
-  final String? right;
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(2, 18, 2, 10),
-        child: Row(children: [
-          Expanded(child: Text(title, style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700))),
-          if (right != null) Text(right!, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: kGreen)),
-        ]),
+  Widget build(BuildContext context) => Container(
+        padding: padding,
+        decoration: BoxDecoration(
+          color: color ?? Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: color == null ? cOutlineVariant : color!),
+        ),
+        child: child,
       );
 }
 
 class Pill extends StatelessWidget {
-  const Pill(this.text, this.bg, this.fg, {super.key});
   final String text;
   final Color bg, fg;
+  const Pill(this.text, {super.key, this.bg = cSurfaceContainer, this.fg = cPrimary});
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)),
-        child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: fg)),
+        child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: fg)),
       );
 }
 
-void snack(BuildContext context, String msg) =>
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg), backgroundColor: kDarkGreen));
+class Avatar extends StatelessWidget {
+  final String name;
+  final double r;
+  const Avatar(this.name, {super.key, this.r = 22});
+  @override
+  Widget build(BuildContext context) => CircleAvatar(
+        radius: r,
+        backgroundColor: const Color(0xFFE3F0E6),
+        child: Text(name.characters.first,
+            style: TextStyle(color: cPrimaryContainer, fontWeight: FontWeight.w800, fontSize: r * 0.8)),
+      );
+}
 
-InputDecoration fieldDec(String label, {String? hint, String? error}) =>
-    InputDecoration(labelText: label, hintText: hint, errorText: error);
+class SecTitle extends StatelessWidget {
+  final String title;
+  final String? action;
+  final VoidCallback? onAction;
+  const SecTitle(this.title, {super.key, this.action, this.onAction});
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 20, bottom: 10),
+        child: Row(children: [
+          Expanded(child: Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
+          if (action != null)
+            InkWell(
+              onTap: onAction,
+              child: Text(action!, style: const TextStyle(color: cPrimaryContainer, fontWeight: FontWeight.w800)),
+            ),
+        ]),
+      );
+}
 
-// ---------- ডেমো লগিন / ভূমিকা বাছাই ----------
-class RoleSelectPage extends StatelessWidget {
-  const RoleSelectPage({super.key});
+class Field extends StatelessWidget {
+  final String label;
+  final TextEditingController? controller;
+  final String? hint;
+  final TextInputType? keyboard;
+  final bool obscure;
+  final Widget? suffix;
+  final int maxLines;
+  final ValueChanged<String>? onChanged;
+  const Field(this.label, {super.key, this.controller, this.hint, this.keyboard, this.obscure = false, this.suffix, this.maxLines = 1, this.onChanged});
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(label, style: const TextStyle(fontWeight: FontWeight.w700, color: cOnSurfaceVariant)),
+          const SizedBox(height: 6),
+          TextField(
+            controller: controller,
+            keyboardType: keyboard,
+            obscureText: obscure,
+            maxLines: maxLines,
+            onChanged: onChanged,
+            decoration: InputDecoration(hintText: hint, suffixIcon: suffix),
+          ),
+        ]),
+      );
+}
+
+class Drop extends StatelessWidget {
+  final String label, value;
+  final List<String> items;
+  final ValueChanged<String> onChanged;
+  const Drop(this.label, {super.key, required this.value, required this.items, required this.onChanged});
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(label, style: const TextStyle(fontWeight: FontWeight.w700, color: cOnSurfaceVariant)),
+          const SizedBox(height: 6),
+          DropdownButtonFormField<String>(
+            value: items.contains(value) ? value : items.first,
+            isExpanded: true,
+            items: items.map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
+            onChanged: (v) {
+              if (v != null) onChanged(v);
+            },
+          ),
+        ]),
+      );
+}
+
+class Seg extends StatelessWidget {
+  final List<String> items;
+  final int index;
+  final ValueChanged<int> onChanged;
+  const Seg({super.key, required this.items, required this.index, required this.onChanged});
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(color: cSurfaceContainer, borderRadius: BorderRadius.circular(13)),
+        child: Row(
+          children: List.generate(items.length, (i) {
+            final sel = i == index;
+            return Expanded(
+              child: InkWell(
+                onTap: () => onChanged(i),
+                borderRadius: BorderRadius.circular(10),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 9),
+                  decoration: BoxDecoration(
+                    color: sel ? cPrimaryContainer : Colors.transparent,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(items[i],
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontWeight: FontWeight.w800, color: sel ? Colors.white : cOnSurfaceVariant)),
+                ),
+              ),
+            );
+          }),
+        ),
+      );
+}
+
+class Chips extends StatelessWidget {
+  final List<String> items;
+  final int index;
+  final ValueChanged<int> onChanged;
+  const Chips({super.key, required this.items, required this.index, required this.onChanged});
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: List.generate(items.length, (i) {
+            final sel = i == index;
+            return Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: InkWell(
+                onTap: () => onChanged(i),
+                borderRadius: BorderRadius.circular(99),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: sel ? cPrimaryContainer : Colors.white,
+                    borderRadius: BorderRadius.circular(99),
+                    border: Border.all(color: sel ? cPrimaryContainer : cOutlineVariant),
+                  ),
+                  child: Text(items[i],
+                      style: TextStyle(fontWeight: FontWeight.w800, color: sel ? Colors.white : cOnSurfaceVariant)),
+                ),
+              ),
+            );
+          }),
+        ),
+      );
+}
+
+class Logo extends StatelessWidget {
+  final double size;
+  const Logo({super.key, this.size = 44});
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(size * 0.28),
+        child: Image.asset('assets/logo.png', width: size, height: size, fit: BoxFit.cover),
+      );
+}
+
+PreferredSizeWidget subBar(BuildContext ctx, String title, {String? sub}) {
+  return AppBar(
+    leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.pop(ctx)),
+    titleSpacing: 0,
+    title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+      if (sub != null) Text(sub, style: const TextStyle(fontSize: 12.5, color: cOnSurfaceVariant, height: 1.1)),
+    ]),
+    actions: const [Padding(padding: EdgeInsets.only(right: 16), child: Logo(size: 38))],
+  );
+}
+
+void go(BuildContext ctx, Widget page) => Navigator.push(ctx, MaterialPageRoute(builder: (_) => page));
+
+class StatCard extends StatelessWidget {
+  final String label, value;
+  final String? sub;
+  final Color? subColor;
+  final IconData? icon;
+  final bool dark;
+  const StatCard(this.label, this.value, {super.key, this.sub, this.subColor, this.icon, this.dark = false});
   @override
   Widget build(BuildContext context) {
-    final roles = <(String, String, IconData, Color)>[
-      ('পরিচালক', 'সবকিছু দেখা ও পরিচালনা', Icons.admin_panel_settings, kGreen),
-      ('শিক্ষক', 'বিষয়ভিত্তিক — নিজের বিষয়ের নম্বর', Icons.school, kBlue),
-      ('হিসাবরক্ষক', 'ফি, বকেয়া, খরচ ও রিপোর্ট', Icons.account_balance_wallet, kAmber),
-      ('ছাত্র', 'নিজের রেজাল্ট, গ্রাফ ও ফি', Icons.person, kRed),
-    ];
+    final fg = dark ? Colors.white : cOnSurface;
+    final muted = dark ? cOnPrimaryContainer : cOnSurfaceVariant;
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: dark ? cPrimary : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: dark ? cPrimary : cOutlineVariant),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: Text(label, style: TextStyle(color: muted, fontWeight: FontWeight.w700, fontSize: 13))),
+          if (icon != null) Icon(icon, size: 19, color: muted),
+        ]),
+        const SizedBox(height: 5),
+        Text(value, style: TextStyle(color: fg, fontWeight: FontWeight.w800, fontSize: 23)),
+        if (sub != null) Text(sub!, style: TextStyle(color: subColor ?? muted, fontWeight: FontWeight.w700, fontSize: 12.5)),
+      ]),
+    );
+  }
+}
+
+// ---------- 1. Login ----------
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  int role = 2; // শিক্ষার্থী / শিক্ষক / অ্যাডমিন
+  bool showPass = false;
+  final phone = TextEditingController();
+  final pass = TextEditingController();
+
+  void login() {
+    final page = role == 0
+        ? const StudentShell()
+        : role == 1
+            ? const TeacherShell()
+            : const AdminShell();
+    Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => page));
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: ListView(padding: const EdgeInsets.all(20), children: [
-          const SizedBox(height: 18),
-          const Center(child: Logo(size: 120)),
-          const SizedBox(height: 14),
-          const Text('ABC শিক্ষা পরিবার ইউনিট-৪', textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: kDarkGreen)),
-          const Text('স্বপ্ন থেকে শ্রেষ্ঠত্বের পথে…', textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 15, color: kGrey)),
-          const Text('স্নিগ্ধা আবাসিক এলাকা, উপশহর, বগুড়া • Hotline: 01710 696069',
-              textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: kGrey)),
-          const SizedBox(height: 18),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: const Color(0xFFFFF8E6), borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFF3DFAE))),
-            child: const Text('ডেমো বিল্ড v0.1.0 — নমুনা ডেটা দিয়ে চেক করার জন্য। পাসওয়ার্ড লাগবে না, ভূমিকা বেছে ঢুকুন।',
-                textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: Color(0xFF7A5A00))),
-          ),
-          const SectionTitle('ডেমো লগিন — ভূমিকা বাছুন'),
-          for (final r in roles)
-            Card(
-              margin: const EdgeInsets.only(bottom: 11),
-              child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                leading: CircleAvatar(backgroundColor: r.$4, child: Icon(r.$3, color: Colors.white)),
-                title: Text(r.$1, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-                subtitle: Text(r.$2),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ShellPage(role: r.$1))),
-              ),
-            ),
-        ]),
-      ),
-    );
-  }
-}
-
-// ---------- শেল (ভূমিকা অনুযায়ী নিচের মেনু) ----------
-class ShellPage extends StatefulWidget {
-  const ShellPage({super.key, required this.role});
-  final String role;
-  @override
-  State<ShellPage> createState() => _ShellPageState();
-}
-
-class _ShellPageState extends State<ShellPage> {
-  int _index = 0;
-
-  List<(String, IconData, Widget)> get _tabs {
-    switch (widget.role) {
-      case 'শিক্ষক':
-        return [
-          ('হোম', Icons.home, const TeacherHomePage()),
-          ('নম্বর ইনপুট', Icons.edit_note, const MarksPage(teacherSubject: 'গণিত')),
-          ('হাজিরা', Icons.fact_check, const AttendancePage()),
-          ('নোটিশ', Icons.campaign, const NoticesPage()),
-        ];
-      case 'হিসাবরক্ষক':
-        return [
-          ('হিসাব', Icons.account_balance_wallet, const AccountsPage()),
-          ('ছাত্র', Icons.groups, const StudentsPage()),
-          ('ফি আদায়', Icons.payments, const FeeCollectPage()),
-          ('নোটিশ', Icons.campaign, const NoticesPage()),
-        ];
-      case 'ছাত্র':
-        return [
-          ('আমার রেজাল্ট', Icons.bar_chart, const StudentResultPage()),
-          ('হোম', Icons.home, const StudentHomePage()),
-          ('নোটিশ', Icons.campaign, const NoticesPage()),
-        ];
-      default: // পরিচালক
-        return [
-          ('হোম', Icons.home, const DashboardPage()),
-          ('ছাত্র', Icons.groups, const StudentsPage()),
-          ('হিসাব', Icons.account_balance_wallet, const AccountsPage()),
-          ('আরো', Icons.grid_view, const MorePage()),
-        ];
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final tabs = _tabs;
-    return Scaffold(
-      body: IndexedStack(index: _index, children: [for (final t in tabs) t.$3]),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: [for (final t in tabs) NavigationDestination(icon: Icon(t.$2), label: t.$1)],
-      ),
-    );
-  }
-}
-
-void openPage(BuildContext context, Widget page) =>
-    Navigator.push(context, MaterialPageRoute(builder: (_) => page));
-
-// ---------- পরিচালক ড্যাশবোর্ড ----------
-class DashboardPage extends StatelessWidget {
-  const DashboardPage({super.key});
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: abcAppBar('ABC শিক্ষা পরিবার', 'ইউনিট-৪ • পরিচালক প্যানেল', actions: [
-        IconButton(icon: const Icon(Icons.notifications_none), onPressed: () => openPage(context, const NoticesPage())),
-        IconButton(icon: const Icon(Icons.swap_horiz), tooltip: 'ভূমিকা বদল', onPressed: () => Navigator.pop(context)),
-      ]),
-      body: ListenableBuilder(
-        listenable: store,
-        builder: (context, _) {
-          final today = store.todayPrimary() + store.todayHigh();
-          final income = store.incomePrimary() + store.incomeHigh();
-          final expense = store.expensePrimary() + store.expenseHigh();
-          final dues = store.duePrimary() + store.dueHigh();
-          return ListView(padding: const EdgeInsets.all(16), children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [kGreen, Color(0xFF0A4D2C)]),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('আজকের আদায়', style: TextStyle(color: Color(0xFFD2EBDC), fontSize: 13)),
-                Text(money(today), style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w800)),
-                Text('এ মাসে আয় ${money(income)} • খরচ ${money(expense)} • হাতে ${money(income - expense)}',
-                    style: const TextStyle(color: Color(0xFFDCF0E4), fontSize: 13)),
-                const SizedBox(height: 6),
-                Text('প্রাইমারি আজ ${money(store.todayPrimary())} • হাইস্কুল আজ ${money(store.todayHigh())}',
-                    style: const TextStyle(color: Color(0xFFBFE3CF), fontSize: 12.5)),
-              ]),
-            ),
-            const SizedBox(height: 12),
-            GridView.count(
-              crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 11, crossAxisSpacing: 11, childAspectRatio: 2.1,
-              children: [
-                _stat('মোট ছাত্র', '${bn(Store.totalStudents)} জন', '৮ ব্যাচ', kGreen),
-                _stat('আজ উপস্থিত', '${bn(92)}%', 'অনুপস্থিত ${bn(52)}', kRed),
-                _stat('মোট বকেয়া', money(dues), '${bn(118)} জন', const Color(0xFFD98A00)),
-                _stat('নতুন ভর্তি (এ মাস)', '${bn(47)} জন', 'আবেদন ${bn(12)}টি', kGreen),
-              ],
-            ),
-            const SectionTitle('দ্রুত কাজ'),
-            Row(children: [
-              _quick(context, Icons.person_add, 'ভর্তি', kRed, const AdmissionPage()),
-              _quick(context, Icons.fact_check, 'হাজিরা', kBlue, const AttendancePage()),
-              _quick(context, Icons.payments, 'ফি আদায়', kGreen, const FeeCollectPage()),
-              _quick(context, Icons.bar_chart, 'রেজাল্ট', kAmber, const ResultSheetPage()),
-            ]),
-            const SectionTitle('আজ অনুপস্থিত', right: 'SMS পাঠান'),
-            _personCard('আ', 'মোঃ আরিফুল ইসলাম', 'ক্লাস ৮ • Falcon • ID 4027',
-                const Pill('অনুপস্থিত', Color(0xFFFDECEA), Color(0xFFC62828))),
-            _personCard('তা', 'তাসনিম আক্তার', 'ক্লাস ১০ • Titan • ID 3185',
-                const Pill('অনুপস্থিত', Color(0xFFFDECEA), Color(0xFFC62828))),
-            const SectionTitle('বকেয়া সতর্কতা', right: 'তালিকা'),
-            _personCard('রা', 'রাকিব হাসান', 'ক্লাস ৮ • Falcon • ২ মাস বকেয়া',
-                Pill(money(2400), const Color(0xFFFFF3E0), const Color(0xFFB26A00))),
-            const SizedBox(height: 8),
-          ]);
-        },
-      ),
-    );
-  }
-
-  Widget _stat(String label, String value, String note, Color noteColor) => Card(
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.all(13),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text(label, style: const TextStyle(fontSize: 12.5, color: kGrey)),
-            Row(children: [
-              Expanded(child: Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800))),
-              Text(note, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: noteColor)),
-            ]),
-          ]),
-        ),
-      );
-
-  Widget _quick(BuildContext context, IconData icon, String label, Color color, Widget page) => Expanded(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Card(
-            margin: EdgeInsets.zero,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(16),
-              onTap: () => openPage(context, page),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Column(children: [
-                  Container(
-                    width: 40, height: 40,
-                    decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(12)),
-                    child: Icon(icon, color: Colors.white, size: 21),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(label, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
-                ]),
-              ),
-            ),
-          ),
-        ),
-      );
-
-  Widget _personCard(String initial, String name, String sub, Widget pill) => Card(
-        margin: const EdgeInsets.only(bottom: 10),
-        child: ListTile(
-          leading: CircleAvatar(backgroundColor: const Color(0xFFE8F3EC),
-              child: Text(initial, style: const TextStyle(color: kGreen, fontWeight: FontWeight.w800))),
-          title: Text(name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-          subtitle: Text(sub, style: const TextStyle(fontSize: 12.5)),
-          trailing: pill,
-        ),
-      );
-}
-
-// ---------- আরো (পরিচালক মেনু) ----------
-class MorePage extends StatelessWidget {
-  const MorePage({super.key});
-  @override
-  Widget build(BuildContext context) {
-    final items = <(IconData, String, String, Widget)>[
-      (Icons.person_add, 'নতুন ভর্তি', 'স্ক্রল ফর্ম, ম্যানুয়াল ID', const AdmissionPage()),
-      (Icons.groups, 'ছাত্র তালিকা', 'খোঁজা ও প্রোফাইল', const StudentsPage()),
-      (Icons.view_module, 'ব্যাচ ব্যবস্থাপনা', 'নতুন ব্যাচ যোগ করুন', const BatchesPage()),
-      (Icons.school, 'শিক্ষক (বিষয়ভিত্তিক)', 'বিষয় ও ক্লাস অনুযায়ী', const TeachersPage()),
-      (Icons.fact_check, 'হাজিরা', 'ব্যাচভিত্তিক উপস্থিতি', const AttendancePage()),
-      (Icons.edit_note, 'পরীক্ষা ও নম্বর ইনপুট', 'বিষয়ভিত্তিক বড় ঘর', const MarksPage()),
-      (Icons.leaderboard, 'রেজাল্ট শীট', 'ব্যাচ ও সম্পূর্ণ ক্লাস', const ResultSheetPage()),
-      (Icons.account_balance_wallet, 'হিসাব', 'প্রাইমারি / হাইস্কুল আলাদা', const AccountsPage()),
-      (Icons.campaign, 'নোটিশ', 'নোটিশ যোগ ও দেখা', const NoticesPage()),
-    ];
-    return Scaffold(
-      appBar: abcAppBar('সব সেবা', 'ABC শিক্ষা পরিবার ইউনিট-৪'),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        for (final it in items)
-          Card(
-            margin: const EdgeInsets.only(bottom: 10),
-            child: ListTile(
-              leading: CircleAvatar(backgroundColor: const Color(0xFFE8F3EC), child: Icon(it.$1, color: kGreen)),
-              title: Text(it.$2, style: const TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: Text(it.$3),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => openPage(context, it.$4),
-            ),
-          ),
-        const SizedBox(height: 6),
-        OutlinedButton.icon(
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.swap_horiz),
-          label: const Text('ভূমিকা বদল (ডেমো লগিন)'),
-        ),
-      ]),
-    );
-  }
-}
-
-// ---------- ভর্তি ফর্ম (স্ক্রল, বড় ঘর, ৩ ধাপ) ----------
-class AdmissionPage extends StatefulWidget {
-  const AdmissionPage({super.key});
-  @override
-  State<AdmissionPage> createState() => _AdmissionPageState();
-}
-
-class _AdmissionPageState extends State<AdmissionPage> {
-  final _name = TextEditingController();
-  final _id = TextEditingController();
-  final _roll = TextEditingController();
-  final _schoolOther = TextEditingController();
-  final _dob = TextEditingController();
-  final _religion = TextEditingController(text: 'ইসলাম');
-  final _blood = TextEditingController();
-  final _whatsapp = TextEditingController();
-  final _address = TextEditingController();
-  final _guardian = TextEditingController();
-  final _fatherMob = TextEditingController();
-  final _motherMob = TextEditingController();
-  final _refer = TextEditingController();
-  final _admissionFee = TextEditingController(text: '1000');
-  final _monthlyFee = TextEditingController(text: '1200');
-  final _admissionDate = TextEditingController(text: '২৩/১২/২০২৬');
-  final _course = TextEditingController(text: '2200');
-  final _firstPayment = TextEditingController(text: '1500');
-  final _totalFee = TextEditingController(text: '2200');
-  final _downPayment = TextEditingController(text: '1500');
-
-  String _batch = 'Falcon';
-  int _cls = 8;
-  String _school = 'BMSC';
-  String _gender = 'M';
-  bool _gift = false;
-  bool _consent = false;
-  int _step = 0;
-
-  int _num(TextEditingController c) => int.tryParse(c.text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
-  bool get _duplicateId => _id.text.trim().isNotEmpty && store.students.any((s) => s.id == _id.text.trim());
-
-  @override
-  void dispose() {
-    for (final c in [_name, _id, _roll, _schoolOther, _dob, _religion, _blood, _whatsapp, _address,
-      _guardian, _fatherMob, _motherMob, _refer, _admissionFee, _monthlyFee, _admissionDate,
-      _course, _firstPayment, _totalFee, _downPayment]) {
-      c.dispose();
-    }
-    super.dispose();
-  }
-
-  Widget _field(TextEditingController c, String label, {TextInputType? keyboard, String? hint, bool highlight = false, String? error}) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: TextField(
-        controller: c,
-        keyboardType: keyboard,
-        style: TextStyle(fontSize: 16, fontWeight: highlight ? FontWeight.w800 : FontWeight.w400,
-            color: highlight ? kGreen : Colors.black87),
-        decoration: fieldDec(label, hint: hint, error: error).copyWith(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
-          fillColor: highlight ? const Color(0xFFF0F8F3) : Colors.white,
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide(color: highlight ? kGreen : const Color(0xFFDDE7E0), width: highlight ? 2 : 1),
-          ),
-        ),
-        onChanged: (_) => setState(() {}),
-      ),
-    );
-  }
-
-  Widget _chips(List<String> options, String selected, ValueChanged<String> onPick) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: Wrap(spacing: 8, children: [
-        for (final o in options)
-          ChoiceChip(
-            label: Text(o, style: const TextStyle(fontSize: 15)),
-            selected: o == selected,
-            selectedColor: kGreen,
-            labelStyle: TextStyle(color: o == selected ? Colors.white : Colors.black87, fontWeight: FontWeight.w700),
-            onSelected: (_) => setState(() => onPick(o)),
-          ),
-      ]),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final courseDue = _num(_course) - _num(_firstPayment);
-    final totalDue = _num(_totalFee) - _num(_downPayment);
-    return Scaffold(
-      appBar: abcAppBar('ছাত্র ভর্তি ফর্ম', 'STUDENT ADMISSION FORM'),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        Row(children: [
-          for (var i = 0; i < 3; i++)
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(right: i < 2 ? 8 : 0),
-                child: InkWell(
-                  onTap: () => setState(() => _step = i),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 9),
-                    decoration: BoxDecoration(
-                      color: _step == i ? kGreen : const Color(0xFFE7EFEA),
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                    child: Text(['১. ছাত্রের তথ্য', '২. অভিভাবক', '৩. পেমেন্ট'][i],
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700,
-                            color: _step == i ? Colors.white : kGrey)),
-                  ),
-                ),
-              ),
-            ),
-        ]),
-        const SizedBox(height: 18),
-        if (_step == 0) ...[
-          Row(children: [
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 14),
-                child: DropdownButtonFormField<String>(
-                  value: _batch,
-                  decoration: fieldDec('Batch'),
-                  items: [for (final b in store.batches) DropdownMenuItem(value: b.name, child: Text(b.name))],
-                  onChanged: (v) => setState(() => _batch = v ?? _batch),
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(child: _field(_roll, 'Roll', keyboard: TextInputType.number)),
-          ]),
-          const Text('Class (১–১২)', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF44554C))),
-          const SizedBox(height: 8),
-          Wrap(spacing: 7, runSpacing: 7, children: [
-            for (var c = 1; c <= 12; c++)
-              InkWell(
-                onTap: () => setState(() => _cls = c),
-                child: CircleAvatar(
-                  radius: 19,
-                  backgroundColor: _cls == c ? kGreen : const Color(0xFFE7EFEA),
-                  child: Text(bn(c), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700,
-                      color: _cls == c ? Colors.white : const Color(0xFF44554C))),
-                ),
-              ),
-          ]),
-          Padding(
-            padding: const EdgeInsets.only(top: 8, bottom: 14),
-            child: Text('ক্লাস ${bn(_cls)} — ${sectionOf(_cls)} সেকশন',
-                style: const TextStyle(fontSize: 12.5, color: kGrey)),
-          ),
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: _field(_id, 'St. ID (ম্যানুয়ালি লিখুন)', keyboard: TextInputType.number,
-                highlight: true, error: _duplicateId ? 'এই ID আগে আছে!' : null, hint: 'অফিসের খাতার আইডি')),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 14),
-                child: InkWell(
-                  onTap: () => snack(context, 'ডেমোতে ছবি যোগ করা যাবে না, ফাইনালে হবে'),
-                  child: Container(
-                    height: 58,
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: const Color(0xFFDDE7E0))),
-                    child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Icon(Icons.add_a_photo_outlined, color: kGrey, size: 20),
-                      SizedBox(width: 6),
-                      Text('ছবি যোগ করুন', style: TextStyle(color: kGrey)),
-                    ]),
-                  ),
-                ),
-              ),
-            ),
-          ]),
-          _field(_name, 'Name (Bangla)', hint: 'ছাত্রের নাম বাংলায়'),
-          const Text('School', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF44554C))),
-          const SizedBox(height: 8),
-          _chips(['BMSC', 'BLSC', 'Others'], _school, (v) => _school = v),
-          if (_school == 'Others') _field(_schoolOther, 'স্কুলের নাম লিখুন', hint: 'যেমন: বগুড়া জিলা স্কুল'),
-          Row(children: [
-            Expanded(child: _field(_dob, 'Date of Birth', hint: 'DD/MM/YYYY')),
-            const SizedBox(width: 12),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Gender', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF44554C))),
-              const SizedBox(height: 8),
-              _chips(['M', 'F'], _gender, (v) => _gender = v),
-            ])),
-          ]),
-          Row(children: [
-            Expanded(child: _field(_religion, 'Religion')),
-            const SizedBox(width: 12),
-            Expanded(child: _field(_blood, 'Blood Group', hint: 'যেমন: B+')),
-          ]),
-          _field(_whatsapp, "What's app No.", keyboard: TextInputType.phone),
-          _field(_address, 'Present Address', hint: 'বাসা/গ্রাম, এলাকা, বগুড়া'),
-        ],
-        if (_step == 1) ...[
-          const SectionTitle('Guardian Information'),
-          _field(_guardian, 'Guardian Name'),
-          _field(_fatherMob, "Father's Mob.", keyboard: TextInputType.phone),
-          _field(_motherMob, "Mother's Mob.", keyboard: TextInputType.phone),
-          _field(_refer, 'Refer By', hint: 'কার মাধ্যমে এসেছে'),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: const Color(0xFFFFF8E6), borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFF3DFAE))),
-            child: const Text('বাবা বা মা — অন্তত একজনের নম্বর দিতে হবে। SMS ওই নম্বরেই যাবে।',
-                style: TextStyle(fontSize: 13, color: Color(0xFF7A5A00))),
-          ),
-        ],
-        if (_step == 2) ...[
-          const SectionTitle('Payment Information'),
-          Row(children: [
-            Expanded(child: _field(_admissionFee, 'Admission Fee', keyboard: TextInputType.number)),
-            const SizedBox(width: 12),
-            Expanded(child: _field(_monthlyFee, 'Monthly Tuition Fee', keyboard: TextInputType.number)),
-          ]),
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            value: _gift,
-            onChanged: (v) => setState(() => _gift = v ?? false),
-            title: const Text('Gift দেওয়া হয়েছে'),
-            controlAffinity: ListTileControlAffinity.leading,
-          ),
-          _field(_admissionDate, 'Admission Date'),
-          Row(children: [
-            Expanded(child: _field(_course, 'Course (tk)', keyboard: TextInputType.number)),
-            const SizedBox(width: 12),
-            Expanded(child: _field(_firstPayment, '1st Payment', keyboard: TextInputType.number)),
-          ]),
-          _dueBox('Due (Course)', courseDue),
-          Row(children: [
-            Expanded(child: _field(_totalFee, 'Total fee', keyboard: TextInputType.number)),
-            const SizedBox(width: 12),
-            Expanded(child: _field(_downPayment, 'Down payment', keyboard: TextInputType.number)),
-          ]),
-          _dueBox('Due (Total)', totalDue),
-          const SizedBox(height: 6),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: kLine)),
-            child: const Text(
-              'শর্তাবলী\n'
-              '• নোট ফি ও মাসিক ফি জমা দেওয়ার পর অফেরতযোগ্য।\n'
-              '• নির্ধারিত সময়ের মধ্যে মাসিক ফি পরিশোধ করতে হবে।\n'
-              '• একাধিক মাসের বেতন বকেয়া থাকলে কোচিং-এর সকল সুবিধা স্থগিত করা হবে।\n'
-              '• ভর্তির পর যেকোনো কারণে অনুপস্থিত থাকলেও প্রতি মাসের নির্ধারিত বেতন পরিশোধ করতে হবে।\n'
-              '• প্রতিষ্ঠানের নিয়ম-কানুন মেনে চলতে হবে এবং শৃঙ্খলা বজায় রাখতে হবে।\n'
-              'বেতন অগ্রিম পরিশোধ করতে হয়।',
-              style: TextStyle(fontSize: 13, height: 1.6, color: Color(0xFF44554C)),
-            ),
-          ),
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            value: _consent,
-            onChanged: (v) => setState(() => _consent = v ?? false),
-            title: const Text('আমি সত্য তথ্য প্রদান করেছি ও শর্তে সম্মত', style: TextStyle(fontWeight: FontWeight.w700)),
-            controlAffinity: ListTileControlAffinity.leading,
-          ),
-        ],
-        const SizedBox(height: 10),
-        Row(children: [
-          if (_step > 0)
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () => setState(() => _step--),
-                style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 15)),
-                child: const Text('আগের ধাপ'),
-              ),
-            ),
-          if (_step > 0) const SizedBox(width: 12),
-          Expanded(
-            flex: 2,
-            child: FilledButton(
-              onPressed: _step < 2 ? () => setState(() => _step++) : _submit,
-              style: FilledButton.styleFrom(backgroundColor: kGreen, padding: const EdgeInsets.symmetric(vertical: 15)),
-              child: Text(_step < 2 ? 'পরের ধাপ' : 'ভর্তি সম্পন্ন করুন',
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-            ),
-          ),
-        ]),
-        const SizedBox(height: 20),
-      ]),
-    );
-  }
-
-  Widget _dueBox(String label, int due) => Padding(
-        padding: const EdgeInsets.only(bottom: 14),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
-          decoration: BoxDecoration(color: const Color(0xFFF0F8F3), borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: kGreen, width: 1.5)),
-          child: Row(children: [
-            Text(label, style: const TextStyle(color: kGrey, fontSize: 13)),
-            const Spacer(),
-            Text(money(due), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: kGreen)),
-          ]),
-        ),
-      );
-
-  void _submit() {
-    if (_name.text.trim().isEmpty) { snack(context, 'ছাত্রের নাম লিখুন'); setState(() => _step = 0); return; }
-    if (_id.text.trim().isEmpty) { snack(context, 'St. ID ম্যানুয়ালি লিখুন'); setState(() => _step = 0); return; }
-    if (_duplicateId) { snack(context, 'এই ID আগে আছে, অন্য ID দিন'); setState(() => _step = 0); return; }
-    if (_fatherMob.text.trim().isEmpty && _motherMob.text.trim().isEmpty) {
-      snack(context, 'বাবা বা মায়ের নম্বর অন্তত একটা দিন'); setState(() => _step = 1); return;
-    }
-    if (!_consent) { snack(context, 'শর্তে সম্মতির টিক দিন'); return; }
-    final s = Student(
-      id: _id.text.trim(), name: _name.text.trim(), cls: _cls, batch: _batch,
-      roll: _roll.text.trim().isEmpty ? '—' : bn(_roll.text.trim()),
-      school: _school == 'Others' ? _schoolOther.text.trim() : _school,
-      guardian: _guardian.text.trim(),
-      phone: _fatherMob.text.trim().isNotEmpty ? _fatherMob.text.trim() : _motherMob.text.trim(),
-      monthlyFee: _num(_monthlyFee),
-      due: _num(_totalFee) - _num(_downPayment),
-    );
-    store.addStudent(s);
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        icon: const Icon(Icons.check_circle, color: kGreen, size: 48),
-        title: const Text('ভর্তি সম্পন্ন হয়েছে'),
-        content: Text('${s.name}\nID ${s.id} • ক্লাস ${bn(s.cls)} • ${s.batch} ব্যাচ\n${s.section} সেকশন • বকেয়া ${money(s.due)}'),
-        actions: [
-          FilledButton(
-            onPressed: () { Navigator.pop(context); Navigator.pop(context); },
-            style: FilledButton.styleFrom(backgroundColor: kGreen),
-            child: const Text('ঠিক আছে'),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ---------- ছাত্র তালিকা ও প্রোফাইল ----------
-class StudentsPage extends StatefulWidget {
-  const StudentsPage({super.key});
-  @override
-  State<StudentsPage> createState() => _StudentsPageState();
-}
-
-class _StudentsPageState extends State<StudentsPage> {
-  String _query = '';
-  String _section = 'সব';
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: abcAppBar('ছাত্র তালিকা', 'মোট ${bn(Store.totalStudents)} জন (নমুনা তালিকা দেখানো হচ্ছে)'),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: kGreen, foregroundColor: Colors.white,
-        onPressed: () => openPage(context, const AdmissionPage()),
-        icon: const Icon(Icons.person_add), label: const Text('ভর্তি'),
-      ),
-      body: ListenableBuilder(
-        listenable: store,
-        builder: (context, _) {
-          final list = store.students.where((s) {
-            final q = _query.trim();
-            final matchQ = q.isEmpty || s.name.contains(q) || s.id.contains(q) || s.batch.toLowerCase().contains(q.toLowerCase());
-            final matchS = _section == 'সব' || s.section == _section;
-            return matchQ && matchS;
-          }).toList();
-          return ListView(padding: const EdgeInsets.all(16), children: [
-            TextField(
-              decoration: fieldDec('খুঁজুন', hint: 'নাম, ID বা ব্যাচ').copyWith(prefixIcon: const Icon(Icons.search)),
-              onChanged: (v) => setState(() => _query = v),
-            ),
-            const SizedBox(height: 12),
-            Wrap(spacing: 8, children: [
-              for (final s in ['সব', 'প্রাইমারি', 'হাইস্কুল'])
-                ChoiceChip(
-                  label: Text(s == 'সব' ? 'সব সেকশন' : '$s সেকশন'),
-                  selected: _section == s, selectedColor: kGreen,
-                  labelStyle: TextStyle(color: _section == s ? Colors.white : Colors.black87, fontWeight: FontWeight.w700),
-                  onSelected: (_) => setState(() => _section = s),
-                ),
-            ]),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(22, 36, 22, 22),
+          children: [
+            const Center(child: Logo(size: 104)),
             const SizedBox(height: 14),
-            if (list.isEmpty) const Padding(padding: EdgeInsets.all(24), child: Text('কোনো ছাত্র পাওয়া যায়নি', textAlign: TextAlign.center)),
-            for (final s in list)
-              Card(
-                margin: const EdgeInsets.only(bottom: 10),
-                child: ListTile(
-                  leading: CircleAvatar(backgroundColor: const Color(0xFFE8F3EC),
-                      child: Text(s.name.substring(0, 1), style: const TextStyle(color: kGreen, fontWeight: FontWeight.w800))),
-                  title: Text(s.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: Text('ID ${s.id} • ক্লাস ${bn(s.cls)} • ${s.batch} • ${s.section} সেকশন'),
-                  trailing: s.due > 0
-                      ? Pill('বকেয়া ${money(s.due)}', const Color(0xFFFFF3E0), const Color(0xFFB26A00))
-                      : const Pill('পরিশোধিত', Color(0xFFE6F4EC), kGreen),
-                  onTap: () => openPage(context, StudentProfilePage(student: s)),
-                ),
-              ),
-            const SizedBox(height: 70),
-          ]);
-        },
-      ),
-    );
-  }
-}
-
-class StudentProfilePage extends StatelessWidget {
-  const StudentProfilePage({super.key, required this.student});
-  final Student student;
-  @override
-  Widget build(BuildContext context) {
-    final s = student;
-    final rows = <(String, String)>[
-      ('St. ID', s.id), ('ক্লাস', '${bn(s.cls)} (${s.section} সেকশন)'), ('ব্যাচ', s.batch), ('রোল', s.roll),
-      ('স্কুল', s.school.isEmpty ? '—' : s.school), ('অভিভাবক', s.guardian.isEmpty ? '—' : s.guardian),
-      ('মোবাইল', s.phone.isEmpty ? '—' : s.phone), ('মাসিক বেতন', money(s.monthlyFee)), ('বকেয়া', money(s.due)),
-    ];
-    return Scaffold(
-      appBar: abcAppBar(s.name, 'ID ${s.id} • ক্লাস ${bn(s.cls)} • ${s.batch}'),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        Card(child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(children: [
-            const CircleAvatar(radius: 34, backgroundColor: Color(0xFFE8F3EC),
-                child: Icon(Icons.person, size: 36, color: kGreen)),
-            const SizedBox(width: 14),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(s.name, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
-              Text('${s.section} সেকশন • ${s.batch} ব্যাচ', style: const TextStyle(color: kGrey)),
-            ])),
-          ]),
-        )),
-        const SizedBox(height: 12),
-        Card(child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-          child: Column(children: [
-            for (final r in rows)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Row(children: [
-                  SizedBox(width: 130, child: Text(r.$1, style: const TextStyle(color: kGrey, fontSize: 13.5))),
-                  Expanded(child: Text(r.$2, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15))),
-                ]),
-              ),
-          ]),
-        )),
-        const SizedBox(height: 14),
-        FilledButton.icon(
-          onPressed: () => openPage(context, const FeeCollectPage()),
-          style: FilledButton.styleFrom(backgroundColor: kGreen, padding: const EdgeInsets.symmetric(vertical: 14)),
-          icon: const Icon(Icons.payments), label: const Text('ফি আদায় করুন'),
-        ),
-      ]),
-    );
-  }
-}
-
-// ---------- ব্যাচ ব্যবস্থাপনা (অ্যাডমিন ব্যাচ যোগ) ----------
-class BatchesPage extends StatelessWidget {
-  const BatchesPage({super.key});
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: abcAppBar('ব্যাচ ব্যবস্থাপনা', 'অ্যাডমিন • ব্যাচ যোগ করা যাবে'),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: kGreen, foregroundColor: Colors.white,
-        onPressed: () => openPage(context, const AddBatchPage()),
-        icon: const Icon(Icons.add), label: const Text('নতুন ব্যাচ'),
-      ),
-      body: ListenableBuilder(
-        listenable: store,
-        builder: (context, _) => ListView(padding: const EdgeInsets.all(16), children: [
-          FilledButton.icon(
-            onPressed: () => openPage(context, const AddBatchPage()),
-            style: FilledButton.styleFrom(backgroundColor: kGreen, padding: const EdgeInsets.symmetric(vertical: 15)),
-            icon: const Icon(Icons.add), label: const Text('নতুন ব্যাচ যোগ করুন', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-          ),
-          const SectionTitle('চলমান ব্যাচ'),
-          for (final b in store.batches)
-            Card(
-              margin: const EdgeInsets.only(bottom: 10),
-              child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                leading: Container(
-                  width: 54, height: 54, alignment: Alignment.center,
-                  decoration: BoxDecoration(color: b.color, borderRadius: BorderRadius.circular(14)),
-                  child: Text(b.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12.5)),
-                ),
-                title: Text('${b.name} — ক্লাস ${bn(b.cls)}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5)),
-                subtitle: Text('${b.time} • ${bn(b.students)} জন ছাত্র\n${b.section} সেকশন • ভর্তি ফি ${money(b.admissionFee)} • মাসিক ${money(b.monthlyFee)}'),
-                isThreeLine: true,
-                trailing: const Pill('চলমান', Color(0xFFE6F4EC), kGreen),
-              ),
-            ),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: const Color(0xFFFFF8E6), borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFF3DFAE))),
-            child: const Text('শিক্ষক ব্যাচভিত্তিক নয়, বিষয়ভিত্তিক — তাই ব্যাচে শিক্ষক বসানো হয় না। শিক্ষক পেজে বিষয় ও ক্লাস দেখুন।',
-                style: TextStyle(fontSize: 13, color: Color(0xFF7A5A00))),
-          ),
-          const SizedBox(height: 70),
-        ]),
-      ),
-    );
-  }
-}
-
-class AddBatchPage extends StatefulWidget {
-  const AddBatchPage({super.key});
-  @override
-  State<AddBatchPage> createState() => _AddBatchPageState();
-}
-
-class _AddBatchPageState extends State<AddBatchPage> {
-  final _name = TextEditingController();
-  final _time = TextEditingController();
-  final _admissionFee = TextEditingController();
-  final _monthlyFee = TextEditingController();
-  int _cls = 8;
-  int _num(TextEditingController c) => int.tryParse(c.text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: abcAppBar('নতুন ব্যাচ যোগ করুন', 'অ্যাডমিন'),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        TextField(controller: _name, decoration: fieldDec('ব্যাচের নাম', hint: 'যেমন: Falcon')),
-        const SizedBox(height: 14),
-        const Text('ক্লাস (১–১২)', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF44554C))),
-        const SizedBox(height: 8),
-        Wrap(spacing: 7, runSpacing: 7, children: [
-          for (var c = 1; c <= 12; c++)
-            InkWell(
-              onTap: () => setState(() => _cls = c),
-              child: CircleAvatar(radius: 19, backgroundColor: _cls == c ? kGreen : const Color(0xFFE7EFEA),
-                  child: Text(bn(c), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700,
-                      color: _cls == c ? Colors.white : const Color(0xFF44554C)))),
-            ),
-        ]),
-        Padding(padding: const EdgeInsets.only(top: 8, bottom: 14),
-            child: Text('ক্লাস ${bn(_cls)} — ${sectionOf(_cls)} সেকশনে হিসাব যাবে',
-                style: const TextStyle(fontSize: 12.5, color: kGrey))),
-        TextField(controller: _time, decoration: fieldDec('সময় ও দিন', hint: 'যেমন: শনি–বৃহঃ, বিকাল ৪টা')),
-        const SizedBox(height: 14),
-        Row(children: [
-          Expanded(child: TextField(controller: _admissionFee, keyboardType: TextInputType.number,
-              decoration: fieldDec('ভর্তি ফি (টাকা)'))),
-          const SizedBox(width: 12),
-          Expanded(child: TextField(controller: _monthlyFee, keyboardType: TextInputType.number,
-              decoration: fieldDec('মাসিক বেতন (টাকা)'))),
-        ]),
-        const SizedBox(height: 20),
-        FilledButton(
-          onPressed: () {
-            if (_name.text.trim().isEmpty) { snack(context, 'ব্যাচের নাম লিখুন'); return; }
-            store.addBatch(Batch(_name.text.trim(), _cls,
-                _time.text.trim().isEmpty ? 'সময় ঠিক করা হয়নি' : _time.text.trim(),
-                0, _num(_admissionFee), _num(_monthlyFee), kBlue));
-            snack(context, '${_name.text.trim()} ব্যাচ যোগ হয়েছে');
-            Navigator.pop(context);
-          },
-          style: FilledButton.styleFrom(backgroundColor: kGreen, padding: const EdgeInsets.symmetric(vertical: 15)),
-          child: const Text('ব্যাচ যোগ করুন', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-        ),
-      ]),
-    );
-  }
-}
-
-// ---------- শিক্ষক: বিষয়ভিত্তিক ----------
-class TeachersPage extends StatelessWidget {
-  const TeachersPage({super.key});
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: abcAppBar('শিক্ষক', 'বিষয়ভিত্তিক — ব্যাচভিত্তিক নয়'),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: kGreen, foregroundColor: Colors.white,
-        onPressed: () => openPage(context, const AddTeacherPage()),
-        icon: const Icon(Icons.add), label: const Text('শিক্ষক যোগ'),
-      ),
-      body: ListenableBuilder(
-        listenable: store,
-        builder: (context, _) => ListView(padding: const EdgeInsets.all(16), children: [
-          for (final t in store.teachers)
-            Card(
-              margin: const EdgeInsets.only(bottom: 10),
-              child: ListTile(
-                leading: CircleAvatar(backgroundColor: const Color(0xFFE3F0FC),
-                    child: Text(t.name.substring(0, 1), style: const TextStyle(color: Color(0xFF1565C0), fontWeight: FontWeight.w800))),
-                title: Text(t.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                subtitle: Text('${t.subject} • ${t.classes}'),
-                trailing: Pill(t.subject, const Color(0xFFE3F0FC), const Color(0xFF1565C0)),
-              ),
-            ),
-          const SizedBox(height: 70),
-        ]),
-      ),
-    );
-  }
-}
-
-class AddTeacherPage extends StatefulWidget {
-  const AddTeacherPage({super.key});
-  @override
-  State<AddTeacherPage> createState() => _AddTeacherPageState();
-}
-
-class _AddTeacherPageState extends State<AddTeacherPage> {
-  final _name = TextEditingController();
-  final _classes = TextEditingController();
-  final _phone = TextEditingController();
-  String _subject = 'গণিত';
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: abcAppBar('শিক্ষক যোগ করুন', 'বিষয় ও ক্লাস অনুযায়ী'),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        TextField(controller: _name, decoration: fieldDec('শিক্ষকের নাম')),
-        const SizedBox(height: 14),
-        DropdownButtonFormField<String>(
-          value: _subject,
-          decoration: fieldDec('বিষয়'),
-          items: [for (final s in [...subjects, 'অন্যান্য']) DropdownMenuItem(value: s, child: Text(s))],
-          onChanged: (v) => setState(() => _subject = v ?? _subject),
-        ),
-        const SizedBox(height: 14),
-        TextField(controller: _classes, decoration: fieldDec('কোন কোন ক্লাসে পড়ান', hint: 'যেমন: ক্লাস ৬–১০')),
-        const SizedBox(height: 14),
-        TextField(controller: _phone, keyboardType: TextInputType.phone, decoration: fieldDec('মোবাইল নম্বর')),
-        const SizedBox(height: 20),
-        FilledButton(
-          onPressed: () {
-            if (_name.text.trim().isEmpty) { snack(context, 'শিক্ষকের নাম লিখুন'); return; }
-            store.addTeacher(Teacher(_name.text.trim(), _subject,
-                _classes.text.trim().isEmpty ? 'ক্লাস ঠিক করা হয়নি' : _classes.text.trim(), _phone.text.trim()));
-            snack(context, 'শিক্ষক যোগ হয়েছে');
-            Navigator.pop(context);
-          },
-          style: FilledButton.styleFrom(backgroundColor: kGreen, padding: const EdgeInsets.symmetric(vertical: 15)),
-          child: const Text('যোগ করুন', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-        ),
-      ]),
-    );
-  }
-}
-
-// ---------- শিক্ষক হোম ----------
-class TeacherHomePage extends StatelessWidget {
-  const TeacherHomePage({super.key});
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: abcAppBar('শিক্ষক প্যানেল', 'মোঃ আলী আজম • গণিত', actions: [
-        IconButton(icon: const Icon(Icons.swap_horiz), tooltip: 'ভূমিকা বদল', onPressed: () => Navigator.pop(context)),
-      ]),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(gradient: const LinearGradient(colors: [kBlue, Color(0xFF1565C0)]),
-              borderRadius: BorderRadius.circular(20)),
-          child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('আমার বিষয়', style: TextStyle(color: Color(0xFFD6EAFB), fontSize: 13)),
-            Text('গণিত', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800)),
-            Text('ক্লাস ৬–১০ • শুধু গণিতের নম্বর ইনপুট করা যাবে', style: TextStyle(color: Color(0xFFD6EAFB), fontSize: 13)),
-          ]),
-        ),
-        const SectionTitle('আজকের রুটিন'),
-        for (final r in [('বিকাল ৪টা', 'ক্লাস ৮ — Falcon ও Elite ব্যাচ'), ('বিকাল ৫টা', 'ক্লাস ৯ — Nova ব্যাচ'), ('সন্ধ্যা ৬টা', 'ক্লাস ১০ — Titan ব্যাচ')])
-          Card(margin: const EdgeInsets.only(bottom: 10), child: ListTile(
-            leading: const Icon(Icons.schedule, color: kBlue),
-            title: Text(r.$2, style: const TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: Text('${r.$1} • গণিত'),
-          )),
-        const SizedBox(height: 8),
-        FilledButton.icon(
-          onPressed: () => openPage(context, const MarksPage(teacherSubject: 'গণিত')),
-          style: FilledButton.styleFrom(backgroundColor: kGreen, padding: const EdgeInsets.symmetric(vertical: 15)),
-          icon: const Icon(Icons.edit_note), label: const Text('গণিতের নম্বর ইনপুট করুন', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-        ),
-      ]),
-    );
-  }
-}
-
-// ---------- হাজিরা ----------
-class AttendancePage extends StatefulWidget {
-  const AttendancePage({super.key});
-  @override
-  State<AttendancePage> createState() => _AttendancePageState();
-}
-
-class _AttendancePageState extends State<AttendancePage> {
-  String _batch = 'Falcon';
-  final _status = <String, String>{}; // উপস্থিত / অনুপস্থিত / দেরি
-  bool _saved = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final list = store.students.where((s) => s.batch == _batch).toList();
-    final absent = list.where((s) => (_status[s.id] ?? 'উপস্থিত') == 'অনুপস্থিত').toList();
-    final present = list.length - absent.length;
-    return Scaffold(
-      appBar: abcAppBar('হাজিরা', 'আজ • ইন্টারনেট না থাকলেও চলবে, পরে সিঙ্ক হবে'),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        DropdownButtonFormField<String>(
-          value: _batch,
-          decoration: fieldDec('ব্যাচ বাছুন'),
-          items: [for (final b in store.batches) DropdownMenuItem(value: b.name, child: Text('${b.name} — ক্লাস ${bn(b.cls)}'))],
-          onChanged: (v) => setState(() { _batch = v ?? _batch; _saved = false; }),
-        ),
-        const SizedBox(height: 12),
-        if (list.isEmpty)
-          const Padding(padding: EdgeInsets.all(24),
-              child: Text('এই ব্যাচে নমুনা ছাত্র নেই। Falcon ব্যাচে দেখুন।', textAlign: TextAlign.center)),
-        for (final s in list)
-          Card(
-            margin: const EdgeInsets.only(bottom: 10),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+            const Center(
+                child: Text('ABC UNIT-4 কোচিং',
+                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: cPrimary))),
+            const Center(
+                child: Text('স্বপ্ন থেকে শ্রেষ্ঠত্বের পথে...',
+                    style: TextStyle(color: cOnSurfaceVariant, fontWeight: FontWeight.w600))),
+            const SizedBox(height: 26),
+            CardBox(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(s.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5)),
-                Text('ID ${s.id} • রোল ${s.roll}', style: const TextStyle(fontSize: 12.5, color: kGrey)),
-                const SizedBox(height: 8),
-                SegmentedButton<String>(
-                  segments: const [
-                    ButtonSegment(value: 'উপস্থিত', label: Text('উপস্থিত')),
-                    ButtonSegment(value: 'অনুপস্থিত', label: Text('অনুপস্থিত')),
-                    ButtonSegment(value: 'দেরি', label: Text('দেরি')),
-                  ],
-                  selected: {_status[s.id] ?? 'উপস্থিত'},
-                  onSelectionChanged: (v) => setState(() { _status[s.id] = v.first; _saved = false; }),
-                  style: const ButtonStyle(visualDensity: VisualDensity.compact),
+                const Text('অ্যাকাউন্টে লগইন করুন',
+                    style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 14),
+                Seg(
+                  items: const ['শিক্ষার্থী', 'শিক্ষক', 'অ্যাডমিন'],
+                  index: role,
+                  onChanged: (i) => setState(() => role = i),
                 ),
-              ]),
-            ),
-          ),
-        if (list.isNotEmpty) ...[
-          const SizedBox(height: 6),
-          FilledButton(
-            onPressed: () => setState(() => _saved = true),
-            style: FilledButton.styleFrom(backgroundColor: kGreen, padding: const EdgeInsets.symmetric(vertical: 15)),
-            child: const Text('হাজিরা সংরক্ষণ করুন', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-          ),
-          if (_saved)
-            Container(
-              margin: const EdgeInsets.only(top: 14),
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: const Color(0xFFE6F4EC), borderRadius: BorderRadius.circular(14)),
-              child: Text(
-                'সংরক্ষণ হয়েছে: উপস্থিত ${bn(present)} জন, অনুপস্থিত ${bn(absent.length)} জন।'
-                '${absent.isEmpty ? '' : '\nঅনুপস্থিত: ${absent.map((s) => s.name).join(', ')} — অভিভাবককে SMS পাঠানো যাবে।'}'
-                '\nইন্টারনেট না থাকলে অফলাইন কিউতে থাকবে, সংযোগ পেলেই সিঙ্ক হবে।',
-                style: const TextStyle(fontSize: 13.5, height: 1.55),
-              ),
-            ),
-        ],
-        const SizedBox(height: 20),
-      ]),
-    );
-  }
-}
-
-// ---------- পরীক্ষা ও নম্বর ইনপুট ----------
-class MarksPage extends StatefulWidget {
-  const MarksPage({super.key, this.teacherSubject});
-  final String? teacherSubject; // শিক্ষক হলে শুধু নিজের বিষয়
-  @override
-  State<MarksPage> createState() => _MarksPageState();
-}
-
-class _MarksPageState extends State<MarksPage> {
-  String _exam = 'মাসিক পরীক্ষা — ডিসেম্বর ২০২৬';
-  late String _subject = widget.teacherSubject ?? 'গণিত';
-  final _controllers = <String, TextEditingController>{};
-
-  TextEditingController _ctrl(Student s) {
-    final idx = subjects.indexOf(_subject);
-    final key = '${s.id}-$idx';
-    return _controllers.putIfAbsent(key, () {
-      final v = store.marks[s.id]?[idx];
-      return TextEditingController(text: v == null ? '' : v.toString());
-    });
-  }
-
-  @override
-  void dispose() {
-    for (final c in _controllers.values) { c.dispose(); }
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final list = store.students.where((s) => s.cls == 8).toList();
-    final entered = list.where((s) => _ctrl(s).text.trim().isNotEmpty).length;
-    return Scaffold(
-      appBar: abcAppBar('নম্বর ইনপুট', widget.teacherSubject == null ? 'পরীক্ষা ও বিষয় বেছে নম্বর দিন' : 'শিক্ষক — শুধু ${widget.teacherSubject}'),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        DropdownButtonFormField<String>(
-          value: _exam,
-          decoration: fieldDec('পরীক্ষা'),
-          items: const [
-            DropdownMenuItem(value: 'মাসিক পরীক্ষা — ডিসেম্বর ২০২৬', child: Text('মাসিক পরীক্ষা — ডিসেম্বর ২০২৬')),
-            DropdownMenuItem(value: 'অর্ধবার্ষিক পরীক্ষা', child: Text('অর্ধবার্ষিক পরীক্ষা')),
-            DropdownMenuItem(value: 'বার্ষিক পরীক্ষা', child: Text('বার্ষিক পরীক্ষা')),
-          ],
-          onChanged: (v) => setState(() => _exam = v ?? _exam),
-        ),
-        const SizedBox(height: 14),
-        if (widget.teacherSubject == null)
-          DropdownButtonFormField<String>(
-            value: _subject,
-            decoration: fieldDec('বিষয়'),
-            items: [for (final s in subjects) DropdownMenuItem(value: s, child: Text(s))],
-            onChanged: (v) => setState(() => _subject = v ?? _subject),
-          )
-        else
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: const Color(0xFFE3F0FC), borderRadius: BorderRadius.circular(14)),
-            child: Text('বিষয়: $_subject (শিক্ষক শুধু নিজের বিষয়ের নম্বর দিতে পারবেন)',
-                style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF1565C0))),
-          ),
-        Padding(
-          padding: const EdgeInsets.only(top: 12, bottom: 4),
-          child: Text('ক্লাস ৮ • পূর্ণমান ${bn(100)} • নম্বর দেওয়া হয়েছে ${bn(entered)}/${bn(list.length)} জনের',
-              style: const TextStyle(color: kGrey, fontSize: 13)),
-        ),
-        for (final s in list)
-          Card(
-            margin: const EdgeInsets.only(bottom: 10),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-              child: Row(children: [
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(s.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5)),
-                  Text('ID ${s.id} • ${s.batch} ব্যাচ', style: const TextStyle(fontSize: 12.5, color: kGrey)),
-                ])),
-                SizedBox(
-                  width: 96,
-                  child: TextField(
-                    controller: _ctrl(s),
-                    keyboardType: TextInputType.number,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
-                    decoration: const InputDecoration(hintText: '০', contentPadding: EdgeInsets.symmetric(vertical: 12)),
-                    onChanged: (_) => setState(() {}),
+                const SizedBox(height: 16),
+                Field('মোবাইল নম্বর', controller: phone, hint: '01XXXXXXXXX', keyboard: TextInputType.phone),
+                Field('পাসওয়ার্ড',
+                    controller: pass,
+                    hint: 'পাসওয়ার্ড দিন',
+                    obscure: !showPass,
+                    suffix: IconButton(
+                      icon: Icon(showPass ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: cOutline),
+                      onPressed: () => setState(() => showPass = !showPass),
+                    )),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: InkWell(
+                    onTap: () => toast(context, 'ডেমো: পাসওয়ার্ড ছাড়াই লগইন করুন'),
+                    child: const Text('পাসওয়ার্ড ভুলে গেছেন?',
+                        style: TextStyle(color: cPrimaryContainer, fontWeight: FontWeight.w800)),
                   ),
                 ),
+                const SizedBox(height: 14),
+                FilledButton(onPressed: login, child: const Text('লগইন করুন')),
+                const SizedBox(height: 10),
+                const Center(
+                    child: Text('ডেমো বিল্ড: যেকোনো নম্বর দিয়ে বা খালি রেখেই লগইন হবে',
+                        style: TextStyle(fontSize: 12.5, color: cOutline))),
               ]),
-            ),
-          ),
-        const SizedBox(height: 6),
-        FilledButton(
-          onPressed: () {
-            final idx = subjects.indexOf(_subject);
-            var saved = 0;
-            for (final s in list) {
-              final v = int.tryParse(_ctrl(s).text.trim());
-              if (v != null && v >= 0 && v <= 100) { store.saveMark(s.id, idx, v); saved++; }
-            }
-            snack(context, '$_subject বিষয়ে ${bn(saved)} জনের নম্বর সংরক্ষণ হয়েছে। রেজাল্ট শীটে দেখুন।');
-          },
-          style: FilledButton.styleFrom(backgroundColor: kGreen, padding: const EdgeInsets.symmetric(vertical: 15)),
-          child: const Text('নম্বর সংরক্ষণ করুন', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-        ),
-        const SizedBox(height: 20),
-      ]),
-    );
-  }
-}
-
-// ---------- রেজাল্ট শীট: ব্যাচ ও সম্পূর্ণ ক্লাস ----------
-class ResultSheetPage extends StatefulWidget {
-  const ResultSheetPage({super.key});
-  @override
-  State<ResultSheetPage> createState() => _ResultSheetPageState();
-}
-
-class _ResultSheetPageState extends State<ResultSheetPage> {
-  bool _batchWise = true;
-  String _batch = 'Falcon';
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: abcAppBar('রেজাল্ট শীট', 'মাসিক পরীক্ষা • ডিসেম্বর ২০২৬'),
-      body: ListenableBuilder(
-        listenable: store,
-        builder: (context, _) {
-          final classPool = store.students.where((s) => s.cls == 8);
-          final pool = _batchWise ? classPool.where((s) => s.batch == _batch) : classPool;
-          final ranked = store.ranked(pool);
-          return ListView(padding: const EdgeInsets.all(16), children: [
-            SegmentedButton<bool>(
-              segments: const [
-                ButtonSegment(value: true, label: Text('ব্যাচ অনুযায়ী')),
-                ButtonSegment(value: false, label: Text('সম্পূর্ণ ক্লাস অনুযায়ী')),
-              ],
-              selected: {_batchWise},
-              onSelectionChanged: (v) => setState(() => _batchWise = v.first),
-            ),
-            const SizedBox(height: 14),
-            if (_batchWise)
-              DropdownButtonFormField<String>(
-                value: _batch,
-                decoration: fieldDec('ব্যাচ'),
-                items: [for (final b in store.batches.where((b) => b.cls == 8))
-                  DropdownMenuItem(value: b.name, child: Text('${b.name} ব্যাচ — ক্লাস ৮'))],
-                onChanged: (v) => setState(() => _batch = v ?? _batch),
-              ),
-            SectionTitle(
-              _batchWise ? '$_batch ব্যাচ — ক্লাস ৮' : 'সম্পূর্ণ ক্লাস ৮ — সব ব্যাচ মিলিয়ে',
-              right: _batchWise ? '${bn(42)} জন' : '${bn(class8TotalStudents)} জন',
-            ),
-            for (final s in ranked) _meritCard(s, classPool),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: const Color(0xFFFFF8E6), borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFF3DFAE))),
-              child: const Text('প্রতিটি ছাত্রের দুই অবস্থানই দেখায় — ব্যাচে কততম এবং সম্পূর্ণ ক্লাসে কততম। '
-                  'ডেমোতে নমুনা ছাত্রদের তালিকা, ফাইনালে সব ছাত্র আসবে। শীট PNG/PDF শেয়ার ফাইনালে হবে।',
-                  style: TextStyle(fontSize: 13, color: Color(0xFF7A5A00), height: 1.5)),
             ),
             const SizedBox(height: 20),
-          ]);
-        },
-      ),
-    );
-  }
-
-  Widget _meritCard(Student s, Iterable<Student> classPool) {
-    final batchPos = store.positionIn(s, store.students.where((x) => x.batch == s.batch && x.cls == s.cls));
-    final classPos = store.positionIn(s, classPool);
-    final shownPos = _batchWise ? batchPos : classPos;
-    final me = s.id == demoStudentId;
-    final posColor = shownPos == 1 ? kAmber : shownPos == 2 ? const Color(0xFFCFD8DC) : shownPos == 3 ? const Color(0xFFE8B08A) : const Color(0xFFEEF3F0);
-    return Card(
-      margin: const EdgeInsets.only(bottom: 9),
-      color: me ? const Color(0xFFFFFAF0) : Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: me ? kAmber : kLine, width: me ? 2 : 1)),
-      child: ListTile(
-        leading: CircleAvatar(backgroundColor: posColor,
-            child: Text(ordinal(shownPos), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: Color(0xFF37474F)))),
-        title: Text(s.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-        subtitle: Text('ID ${s.id} • ${s.batch} ব্যাচ • ব্যাচে ${ordinal(batchPos)} • ক্লাসে ${ordinal(classPos)}'),
-        trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text(bn(store.totalOf(s.id)), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-          Text('গড় ${bn(store.avgOf(s.id).toStringAsFixed(1))}', style: const TextStyle(fontSize: 12, color: kGrey)),
-        ]),
+            Center(
+              child: InkWell(
+                onTap: () => go(context, const RegisterScreen()),
+                child: const Text.rich(TextSpan(children: [
+                  TextSpan(text: 'অ্যাকাউন্ট নেই? ', style: TextStyle(color: cOnSurfaceVariant)),
+                  TextSpan(text: 'রেজিস্ট্রেশন করুন',
+                      style: TextStyle(color: cPrimaryContainer, fontWeight: FontWeight.w800)),
+                ])),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-// ---------- ছাত্র: আমার রেজাল্ট ও গ্রাফ ----------
-class StudentResultPage extends StatelessWidget {
-  const StudentResultPage({super.key});
+// ---------- 2. Registration ----------
+class RegisterScreen extends StatelessWidget {
+  const RegisterScreen({super.key});
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: abcAppBar('আমার রেজাল্ট', 'মোঃ আরিফুল ইসলাম • ID $demoStudentId', actions: [
-        IconButton(icon: const Icon(Icons.swap_horiz), tooltip: 'ভূমিকা বদল', onPressed: () => Navigator.pop(context)),
-      ]),
-      body: ListenableBuilder(
-        listenable: store,
-        builder: (context, _) {
-          final me = store.students.firstWhere((s) => s.id == demoStudentId);
-          final marks = store.marks[me.id] ?? List.filled(subjects.length, 0);
-          final classPool = store.students.where((s) => s.cls == me.cls);
-          final batchPool = classPool.where((s) => s.batch == me.batch);
-          final batchPos = store.positionIn(me, batchPool);
-          final classPos = store.positionIn(me, classPool);
-          final batchFirstAvg = store.avgOf(store.ranked(batchPool).first.id);
-          final classFirstAvg = store.avgOf(store.ranked(classPool).first.id);
-          final myAvg = store.avgOf(me.id);
-          final batchGap = batchFirstAvg - myAvg;
-          final classGap = classFirstAvg - myAvg;
-          var weakest = 0;
-          for (var i = 1; i < marks.length; i++) { if (marks[i] < marks[weakest]) weakest = i; }
-          final needInWeakest = ((batchGap * subjects.length)).ceil();
-          final colors = [kRed, kAmber, kBlue, kGreen, const Color(0xFF7B1FA2), const Color(0xFF00838F)];
-          return ListView(padding: const EdgeInsets.all(16), children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(gradient: const LinearGradient(colors: [kGreen, Color(0xFF0A4D2C)]),
-                  borderRadius: BorderRadius.circular(20)),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('মাসিক পরীক্ষা • ডিসেম্বর ২০২৬ • ক্লাস ৮, Falcon ব্যাচ',
-                    style: TextStyle(color: Color(0xFFD2EBDC), fontSize: 12.5)),
-                Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text(bn(store.totalOf(me.id)), style: const TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w800)),
-                  const Text('/৬০০', style: TextStyle(color: Color(0xFFD2EBDC), fontSize: 16)),
+      appBar: subBar(context, 'নতুন রেজিস্ট্রেশন', sub: 'অ্যাডমিন অ্যাকাউন্ট'),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
+        children: [
+          CardBox(
+            color: const Color(0xFFE3F0E6),
+            child: const Row(children: [
+              Icon(Icons.admin_panel_settings_outlined, color: cPrimaryContainer),
+              SizedBox(width: 10),
+              Expanded(
+                  child: Text('শুধুমাত্র অ্যাডমিন অ্যাকাউন্ট তৈরি করতে পারবেন',
+                      style: TextStyle(fontWeight: FontWeight.w800, color: cPrimary))),
+            ]),
+          ),
+          const SizedBox(height: 16),
+          const Field('পূর্ণ নাম', hint: 'আপনার নাম লিখুন'),
+          const Field('মোবাইল নম্বর', hint: '01XXXXXXXXX', keyboard: TextInputType.phone),
+          const Field('প্রতিষ্ঠান অনুমোদন কোড', hint: 'অনুমোদন কোড দিন'),
+          const Field('পাসওয়ার্ড', hint: 'পাসওয়ার্ড দিন', obscure: true),
+          const Field('পাসওয়ার্ড নিশ্চিত করুন', hint: 'আবার পাসওয়ার্ড দিন', obscure: true),
+          FilledButton(
+            onPressed: () {
+              toast(context, 'রেজিস্ট্রেশন সম্পন্ন (ডেমো)');
+              Navigator.pop(context);
+            },
+            child: const Text('রেজিস্ট্রেশন করুন'),
+          ),
+          const SizedBox(height: 16),
+          Center(
+            child: InkWell(
+              onTap: () => Navigator.pop(context),
+              child: const Text.rich(TextSpan(children: [
+                TextSpan(text: 'অ্যাকাউন্ট আছে? ', style: TextStyle(color: cOnSurfaceVariant)),
+                TextSpan(text: 'লগইন করুন',
+                    style: TextStyle(color: cPrimaryContainer, fontWeight: FontWeight.w800)),
+              ])),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------- shells ----------
+class AdminShell extends StatefulWidget {
+  const AdminShell({super.key});
+  @override
+  State<AdminShell> createState() => _AdminShellState();
+}
+
+class _AdminShellState extends State<AdminShell> {
+  int tab = 0;
+  @override
+  Widget build(BuildContext context) {
+    final pages = [
+      AdminDashboard(onTab: (i) => setState(() => tab = i)),
+      const StudentListScreen(),
+      const AttendanceScreen(),
+      const AccountsScreen(),
+    ];
+    return Scaffold(
+      body: pages[tab],
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: tab,
+        onDestinationSelected: (i) => setState(() => tab = i),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'হোম'),
+          NavigationDestination(icon: Icon(Icons.groups_outlined), selectedIcon: Icon(Icons.groups), label: 'শিক্ষার্থী'),
+          NavigationDestination(icon: Icon(Icons.fact_check_outlined), selectedIcon: Icon(Icons.fact_check), label: 'উপস্থিতি'),
+          NavigationDestination(icon: Icon(Icons.account_balance_wallet_outlined), selectedIcon: Icon(Icons.account_balance_wallet), label: 'হিসাব'),
+        ],
+      ),
+    );
+  }
+}
+
+class StudentShell extends StatefulWidget {
+  const StudentShell({super.key});
+  @override
+  State<StudentShell> createState() => _StudentShellState();
+}
+
+class _StudentShellState extends State<StudentShell> {
+  int tab = 0;
+  @override
+  Widget build(BuildContext context) {
+    final pages = [
+      const StudentDashboard(),
+      const RoutineScreen(studentMode: true),
+      const StudentResultsScreen(),
+      const StudentProfileScreen(),
+    ];
+    return Scaffold(
+      body: pages[tab],
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: tab,
+        onDestinationSelected: (i) => setState(() => tab = i),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'হোম'),
+          NavigationDestination(icon: Icon(Icons.calendar_month_outlined), selectedIcon: Icon(Icons.calendar_month), label: 'রুটিন'),
+          NavigationDestination(icon: Icon(Icons.emoji_events_outlined), selectedIcon: Icon(Icons.emoji_events), label: 'ফলাফল'),
+          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'প্রোফাইল'),
+        ],
+      ),
+    );
+  }
+}
+
+class TeacherShell extends StatefulWidget {
+  const TeacherShell({super.key});
+  @override
+  State<TeacherShell> createState() => _TeacherShellState();
+}
+
+class _TeacherShellState extends State<TeacherShell> {
+  int tab = 0;
+  @override
+  Widget build(BuildContext context) {
+    final pages = [
+      const TeacherHome(),
+      const RoutineScreen(),
+      const TeacherEntryScreen(),
+      const NoticesScreen(),
+    ];
+    return Scaffold(
+      body: pages[tab],
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: tab,
+        onDestinationSelected: (i) => setState(() => tab = i),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'হোম'),
+          NavigationDestination(icon: Icon(Icons.calendar_month_outlined), selectedIcon: Icon(Icons.calendar_month), label: 'রুটিন'),
+          NavigationDestination(icon: Icon(Icons.edit_note_outlined), selectedIcon: Icon(Icons.edit_note), label: 'ফলাফল এন্ট্রি'),
+          NavigationDestination(icon: Icon(Icons.campaign_outlined), selectedIcon: Icon(Icons.campaign), label: 'নোটিশ'),
+        ],
+      ),
+    );
+  }
+}
+
+Widget homeHeader(BuildContext ctx, String title, String sub, {bool bell = true}) {
+  return Padding(
+    padding: const EdgeInsets.fromLTRB(18, 14, 18, 4),
+    child: Row(children: [
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: cPrimary)),
+          Text(sub, style: const TextStyle(color: cOnSurfaceVariant, fontWeight: FontWeight.w600)),
+        ]),
+      ),
+      if (bell)
+        Stack(children: [
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined, color: cPrimary),
+            onPressed: () => go(ctx, const NoticesScreen()),
+          ),
+          Positioned(
+            right: 10,
+            top: 10,
+            child: Container(width: 9, height: 9, decoration: const BoxDecoration(color: cError, shape: BoxShape.circle)),
+          ),
+        ]),
+      const Logo(size: 42),
+    ]),
+  );
+}
+
+// ---------- 3. Admin dashboard ----------
+class AdminDashboard extends StatelessWidget {
+  final ValueChanged<int> onTab;
+  const AdminDashboard({super.key, required this.onTab});
+
+  Widget quick(BuildContext ctx, IconData icon, String label, Color tint, VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: CardBox(
+        padding: const EdgeInsets.all(14),
+        child: Row(children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(12)),
+            child: Icon(icon, color: cPrimaryContainer, size: 21),
+          ),
+          const SizedBox(width: 10),
+          Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w800))),
+        ]),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.only(bottom: 24),
+        children: [
+          homeHeader(context, 'স্বাগতম, পরিচালক', 'ABC UNIT-4 · অ্যাডমিন প্যানেল'),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 10, 18, 0),
+            child: InkWell(
+              onTap: () => go(context, const SmsScreen()),
+              borderRadius: BorderRadius.circular(99),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                decoration: BoxDecoration(color: cSecondaryContainer, borderRadius: BorderRadius.circular(99)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Icons.sms_outlined, size: 18, color: cPrimary),
+                  const SizedBox(width: 8),
+                  Text('এসএমএস ব্যালেন্স ${bn(grp(store.smsBalance))}',
+                      style: const TextStyle(fontWeight: FontWeight.w800, color: cPrimary)),
                   const Spacer(),
-                  Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    Text('ব্যাচে ${ordinal(batchPos)} / ${bn(42)}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16)),
-                    Text('ক্লাসে ${ordinal(classPos)} / ${bn(class8TotalStudents)}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16)),
-                  ]),
+                  const Icon(Icons.chevron_right, color: cPrimary),
                 ]),
-                Text('গড় ${bn(myAvg.toStringAsFixed(1))} • গ্রেড A', style: const TextStyle(color: Color(0xFFDCF0E4), fontSize: 13)),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 0),
+            child: GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 1.55,
+              children: [
+                StatCard('মোট শিক্ষার্থী', bn(store.totalStudents), sub: '৮টি ব্যাচে', icon: Icons.groups_outlined),
+                StatCard('মোট ব্যাচ', '${bn(store.batches.length)}টি', sub: 'ক্লাস ১–১২', icon: Icons.class_outlined),
+                StatCard('মোট বাকি', tk(store.dueTotal),
+                    sub: '${bn(store.dueCountP + store.dueCountH)} জন বকেয়া', subColor: cError, icon: Icons.pending_actions_outlined),
+                StatCard('মোট উত্তোলন', tk(store.collected), sub: '+১২% গত মাসের তুলনায়', icon: Icons.trending_up, dark: true),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 0),
+            child: CardBox(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  const Expanded(
+                      child: Text('আজকের উপস্থিতি', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
+                  Text('${bn('91.2')}%', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: cPrimaryContainer)),
+                ]),
+                const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(99),
+                  child: const LinearProgressIndicator(
+                      value: 0.912, minHeight: 10, backgroundColor: cSurfaceContainer, color: cPrimaryContainer),
+                ),
+                const SizedBox(height: 10),
+                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                  Text('উপস্থিত ${bn(312)}', style: const TextStyle(fontWeight: FontWeight.w700, color: cPrimaryContainer)),
+                  Text('অনুপস্থিত ${bn(24)}', style: const TextStyle(fontWeight: FontWeight.w700, color: cError)),
+                  Text('ছুটি ${bn(6)}', style: const TextStyle(fontWeight: FontWeight.w700, color: cAmber)),
+                  Text('মোট ${bn(342)}', style: const TextStyle(fontWeight: FontWeight.w700, color: cOnSurfaceVariant)),
+                ]),
               ]),
             ),
-            const SectionTitle('বিষয়ভিত্তিক নম্বর', right: 'গ্রাফ'),
-            Card(child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
-              child: Column(children: [
-                for (var i = 0; i < subjects.length; i++)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 13),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Row(children: [
-                        Expanded(child: Text(subjects[i], style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5))),
-                        Text(bn(marks[i]), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
-                      ]),
-                      const SizedBox(height: 5),
-                      ClipRRect(
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const SecTitle('দ্রুত কার্যক্রম'),
+              GridView.count(
+                crossAxisCount: 2,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 2.15,
+                children: [
+                  quick(context, Icons.fact_check_outlined, 'উপস্থিতি নিন', const Color(0xFFE3F0E6), () => onTab(2)),
+                  quick(context, Icons.person_add_alt_outlined, 'শিক্ষার্থী যোগ', const Color(0xFFE1F0FA),
+                      () => go(context, const AdmissionScreen())),
+                  quick(context, Icons.payments_outlined, 'ফি সংগ্রহ', const Color(0xFFFFF3E0),
+                      () => go(context, const FeeDepositScreen())),
+                  quick(context, Icons.calendar_month_outlined, 'রুটিন দেখুন', cSecondaryContainer,
+                      () => go(context, const RoutineScreen())),
+                ],
+              ),
+              const SecTitle('আরো সেবা'),
+              Wrap(spacing: 10, runSpacing: 10, children: [
+                for (final (icon, label, page) in <(IconData, String, Widget)>[
+                  (Icons.class_outlined, 'ব্যাচ', const BatchesScreen()),
+                  (Icons.school_outlined, 'শিক্ষক (বিষয়ভিত্তিক)', const TeachersScreen()),
+                  (Icons.emoji_events_outlined, 'পরীক্ষার ফলাফল', const AdminResultsScreen()),
+                  (Icons.table_chart_outlined, 'ব্যাচ মার্কশিট', const BatchMarksheetScreen()),
+                  (Icons.sms_outlined, 'এসএমএস সেন্টার', const SmsScreen()),
+                  (Icons.campaign_outlined, 'নোটিশ', const NoticesScreen()),
+                  (Icons.assignment_outlined, 'ভর্তি ফরম', const AdmissionScreen()),
+                  (Icons.logout, 'লগআউট', const LoginScreen()),
+                ])
+                  InkWell(
+                    onTap: () => label == 'লগআউট'
+                        ? Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => page))
+                        : go(context, page),
+                    borderRadius: BorderRadius.circular(99),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(99),
-                        child: LinearProgressIndicator(
-                          value: marks[i] / 100, minHeight: 11,
-                          backgroundColor: const Color(0xFFE7EFEA),
-                          valueColor: AlwaysStoppedAnimation(colors[i % colors.length]),
+                        border: Border.all(color: cOutlineVariant),
+                      ),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(icon, size: 18, color: cPrimaryContainer),
+                        const SizedBox(width: 7),
+                        Text(label, style: const TextStyle(fontWeight: FontWeight.w800)),
+                      ]),
+                    ),
+                  ),
+              ]),
+            ]),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------- 4. Student list ----------
+class StudentListScreen extends StatefulWidget {
+  const StudentListScreen({super.key});
+  @override
+  State<StudentListScreen> createState() => _StudentListScreenState();
+}
+
+class _StudentListScreenState extends State<StudentListScreen> {
+  String query = '';
+  int batchChip = 0;
+  int section = 0; // সব / প্রাইমারি / হাইস্কুল
+  final batchFilters = ['সকল', 'ব্যাচ ক', 'ব্যাচ খ', 'এসএসসি স্পেশাল'];
+
+  @override
+  Widget build(BuildContext context) {
+    var list = store.students.where((s) {
+      final q = query.isEmpty || s.name.contains(query) || s.roll.contains(query);
+      final b = batchChip == 0 || s.batch == batchFilters[batchChip];
+      final sec = section == 0 || (section == 1 ? s.primary : !s.primary);
+      return q && b && sec;
+    }).toList();
+
+    return Scaffold(
+      body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 6, 18, 24),
+        children: [
+          homeHeader(context, 'শিক্ষার্থী তালিকা', 'ABC UNIT-4 · মোট ${bn(store.totalStudents)} জন'),
+          const SizedBox(height: 10),
+          Row(children: [
+            Expanded(
+              child: TextField(
+                onChanged: (v) => setState(() => query = v),
+                decoration: const InputDecoration(
+                  hintText: 'নাম বা রোল দিয়ে খুঁজুন',
+                  prefixIcon: Icon(Icons.search, color: cOutline),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
+              onPressed: () => go(context, const AdmissionScreen()),
+              icon: const Icon(Icons.add),
+              label: const Text('নতুন'),
+            ),
+          ]),
+          const SizedBox(height: 12),
+          Chips(items: batchFilters, index: batchChip, onChanged: (i) => setState(() => batchChip = i)),
+          const SizedBox(height: 10),
+          Seg(
+            items: const ['সব সেকশন', 'প্রাইমারি ১–৫', 'হাইস্কুল ৬–১২'],
+            index: section,
+            onChanged: (i) => setState(() => section = i),
+          ),
+          const SizedBox(height: 14),
+          if (list.isEmpty)
+            const CardBox(child: Text('কোনো শিক্ষার্থী পাওয়া যায়নি', style: TextStyle(fontWeight: FontWeight.w700))),
+          for (final s in list)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: CardBox(
+                padding: const EdgeInsets.all(14),
+                child: Column(children: [
+                  Row(children: [
+                    Avatar(s.name),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(s.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                        Text('রোল ${s.roll} · ${s.batch} · ক্লাস ${bn(s.cls)}',
+                            style: const TextStyle(color: cOnSurfaceVariant, fontWeight: FontWeight.w600)),
+                        Text(s.phone, style: const TextStyle(color: cOnSurfaceVariant, fontSize: 12.5)),
+                      ]),
+                    ),
+                    if (s.due == 0)
+                      const Pill('পরিশোধিত', bg: Color(0xFFE3F0E6), fg: cPrimaryContainer)
+                    else
+                      Pill('বকেয়া ${tk(s.due)}', bg: cErrorContainer, fg: cError),
+                  ]),
+                  const SizedBox(height: 10),
+                  Row(children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => go(context, const AccountsScreen()),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: cPrimaryContainer,
+                          side: const BorderSide(color: cOutlineVariant),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
+                        child: const Text('ফি হিসাব', style: TextStyle(fontWeight: FontWeight.w800)),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: FilledButton(
+                        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(44)),
+                        onPressed: () => go(context, FeeDepositScreen(preselect: s)),
+                        child: const Text('ফি জমা নিন'),
+                      ),
+                    ),
+                  ]),
+                ]),
+              ),
+            ),
+        ],
+      ),
+      ),
+    );
+  }
+}
+
+// ---------- 5. Accounts (primary / high split) ----------
+class AccountsScreen extends StatefulWidget {
+  const AccountsScreen({super.key});
+  @override
+  State<AccountsScreen> createState() => _AccountsScreenState();
+}
+
+class _AccountsScreenState extends State<AccountsScreen> {
+  int section = 0; // সব / প্রাইমারি / হাইস্কুল
+  int tab = 0; // সাম্প্রতিক আদায় / বকেয়া তালিকা / খরচ
+
+  bool inSection(bool primary) => section == 0 || (section == 1 ? primary : !primary);
+
+  Widget sectionCard(String title, String sub, Color color, int today, int income, int expense, int balance, int dues) {
+    return CardBox(
+      padding: EdgeInsets.zero,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+          ),
+          child: Row(children: [
+            Expanded(child: Text(title, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800))),
+            Text(sub, style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w700)),
+          ]),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            childAspectRatio: 2.2,
+            children: [
+              _mini('আজ আদায়', tk(today)),
+              _mini('এ মাসে আয়', tk(income)),
+              _mini('এ মাসে খরচ', tk(expense)),
+              _mini('হাতে আছে', tk(balance)),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+          child: Text('বকেয়া ${tk(dues)}', style: const TextStyle(fontWeight: FontWeight.w800, color: cAmber)),
+        ),
+      ]),
+    );
+  }
+
+  Widget _mini(String label, String value) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(label, style: const TextStyle(color: cOnSurfaceVariant, fontSize: 12.5, fontWeight: FontWeight.w700)),
+        Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+      ]);
+
+  @override
+  Widget build(BuildContext context) {
+    final collected = section == 0 ? store.collected : section == 1 ? store.collectedP : store.collectedH;
+    final dues = section == 0 ? store.dueTotal : section == 1 ? store.dueP : store.dueH;
+    final txns = store.txns.where((t) => inSection(t.primary)).toList();
+    final dueStudents = store.students.where((s) => s.due > 0 && inSection(s.primary)).toList();
+    final expenses = store.expenses.where((e) {
+      if (section == 0) return true;
+      if (section == 1) return e.section == 'primary' || e.section == 'joint';
+      return e.section == 'high' || e.section == 'joint';
+    }).toList();
+
+    return Scaffold(
+      body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 6, 18, 24),
+        children: [
+          homeHeader(context, 'ফি হিসাব', 'ABC UNIT-4 · ডিসেম্বর ২০২৬'),
+          const SizedBox(height: 10),
+          Seg(
+            items: const ['সব মিলিয়ে', 'প্রাইমারি ১–৫', 'হাইস্কুল ৬–১২'],
+            index: section,
+            onChanged: (i) => setState(() => section = i),
+          ),
+          const SizedBox(height: 14),
+          Row(children: [
+            Expanded(child: StatCard('মোট আদায়', tk(collected), sub: 'এই মাসে', icon: Icons.payments_outlined, dark: true)),
+            const SizedBox(width: 12),
+            Expanded(
+                child: StatCard('মোট বকেয়া', tk(dues),
+                    sub: '${bn(section == 0 ? store.dueCountP + store.dueCountH : section == 1 ? store.dueCountP : store.dueCountH)} জন',
+                    subColor: cError,
+                    icon: Icons.pending_actions_outlined)),
+          ]),
+          const SizedBox(height: 14),
+          if (section != 2) ...[
+            sectionCard('প্রাইমারি সেকশন', 'ক্লাস ১–৫', const Color(0xFF1565C0), store.todayP, store.collectedP,
+                store.expP, store.balanceP, store.dueP),
+            const SizedBox(height: 12),
+          ],
+          if (section != 1) ...[
+            sectionCard('হাইস্কুল সেকশন', 'ক্লাস ৬–১২', cPrimaryContainer, store.todayH, store.collectedH,
+                store.expH, store.balanceH, store.dueH),
+            const SizedBox(height: 12),
+          ],
+          if (section == 0)
+            CardBox(
+              color: cSurfaceLow,
+              child: Text(
+                  'সব মিলিয়ে হাতে আছে ${tk(store.balance)} (আয় ${tk(store.collected)} − খরচ ${tk(store.expTotal)})। যৌথ খরচ ${tk(store.expJoint)} দুই সেকশনে অর্ধেক-অর্ধেক ভাগ হয়েছে।',
+                  style: const TextStyle(fontWeight: FontWeight.w700, color: cOnSurfaceVariant)),
+            ),
+          const SizedBox(height: 14),
+          FilledButton.icon(
+            onPressed: () => go(context, const FeeDepositScreen()),
+            icon: const Icon(Icons.add),
+            label: const Text('নতুন ফি জমা নিন'),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () => go(context, const ExpenseAddScreen()),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: cPrimaryContainer,
+              minimumSize: const Size.fromHeight(50),
+              side: const BorderSide(color: cPrimaryContainer),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            icon: const Icon(Icons.receipt_long_outlined),
+            label: const Text('খরচ যোগ করুন', style: TextStyle(fontWeight: FontWeight.w800)),
+          ),
+          const SizedBox(height: 16),
+          Seg(
+            items: const ['সাম্প্রতিক আদায়', 'বকেয়া তালিকা', 'খরচ'],
+            index: tab,
+            onChanged: (i) => setState(() => tab = i),
+          ),
+          const SizedBox(height: 14),
+          if (tab == 0) ...[
+            if (txns.isEmpty) const CardBox(child: Text('এই সেকশনে এখনো আদায় নেই')),
+            for (final t in txns)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: CardBox(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(children: [
+                    Avatar(t.name),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(t.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+                        Text('${t.batch} · ${t.method} · #${t.rcp}',
+                            style: const TextStyle(color: cOnSurfaceVariant, fontSize: 12.5)),
+                        Text(t.date, style: const TextStyle(color: cOutline, fontSize: 12.5)),
+                      ]),
+                    ),
+                    Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                      Text('+${tk(t.amt)}',
+                          style: const TextStyle(fontWeight: FontWeight.w800, color: cPrimaryContainer, fontSize: 16)),
+                      const SizedBox(height: 4),
+                      const Pill('পরিশোধিত', bg: Color(0xFFE3F0E6), fg: cPrimaryContainer),
+                    ]),
+                  ]),
+                ),
+              ),
+          ],
+          if (tab == 1) ...[
+            if (dueStudents.isEmpty) const CardBox(child: Text('বকেয়া নেই')),
+            for (final s in dueStudents)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: CardBox(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(children: [
+                    Avatar(s.name),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(s.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+                        Text('${s.batch} · ক্লাস ${bn(s.cls)} · ${s.primary ? 'প্রাইমারি' : 'হাইস্কুল'} সেকশন',
+                            style: const TextStyle(color: cOnSurfaceVariant, fontSize: 12.5)),
+                      ]),
+                    ),
+                    Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                      Text(tk(s.due), style: const TextStyle(fontWeight: FontWeight.w800, color: cError, fontSize: 16)),
+                      const SizedBox(height: 4),
+                      InkWell(
+                        onTap: () => go(context, FeeDepositScreen(preselect: s)),
+                        child: const Text('জমা নিন',
+                            style: TextStyle(fontWeight: FontWeight.w800, color: cPrimaryContainer)),
+                      ),
+                    ]),
+                  ]),
+                ),
+              ),
+          ],
+          if (tab == 2) ...[
+            for (final e in expenses)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: CardBox(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(color: cAmberBg, borderRadius: BorderRadius.circular(12)),
+                      child: const Icon(Icons.receipt_long_outlined, color: cAmber, size: 20),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(e.head, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+                        Text(e.date, style: const TextStyle(color: cOnSurfaceVariant, fontSize: 12.5)),
+                      ]),
+                    ),
+                    Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                      Text('-${tk(e.amt)}',
+                          style: const TextStyle(fontWeight: FontWeight.w800, color: cError, fontSize: 16)),
+                      const SizedBox(height: 4),
+                      Pill(
+                        e.section == 'joint' ? 'যৌথ' : e.section == 'primary' ? 'প্রাইমারি' : 'হাইস্কুল',
+                        bg: e.section == 'joint' ? cSecondaryContainer : cSurfaceContainer,
+                        fg: cPrimary,
+                      ),
+                    ]),
+                  ]),
+                ),
+              ),
+          ],
+        ],
+      ),
+      ),
+    );
+  }
+}
+
+// ---------- expense add ----------
+class ExpenseAddScreen extends StatefulWidget {
+  const ExpenseAddScreen({super.key});
+  @override
+  State<ExpenseAddScreen> createState() => _ExpenseAddScreenState();
+}
+
+class _ExpenseAddScreenState extends State<ExpenseAddScreen> {
+  String head = 'বাসা ভাড়া';
+  int section = 2; // প্রাইমারি / হাইস্কুল / যৌথ
+  final amt = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: subBar(context, 'খরচ যোগ করুন', sub: 'ABC UNIT-4 · হিসাব'),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
+        children: [
+          Drop('খরচের খাত',
+              value: head,
+              items: const ['বাসা ভাড়া', 'বিদ্যুৎ বিল', 'শিক্ষক বেতন', 'প্রচার', 'অন্যান্য'],
+              onChanged: (v) => setState(() => head = v)),
+          Field('পরিমাণ (টাকা)', controller: amt, hint: 'যেমন: ১০০০০', keyboard: TextInputType.number),
+          const Text('সেকশন সিলেক্ট করুন',
+              style: TextStyle(fontWeight: FontWeight.w700, color: cOnSurfaceVariant)),
+          const SizedBox(height: 8),
+          Seg(
+            items: const ['প্রাইমারি', 'হাইস্কুল', 'যৌথ'],
+            index: section,
+            onChanged: (i) => setState(() => section = i),
+          ),
+          const SizedBox(height: 12),
+          CardBox(
+            color: cSurfaceLow,
+            child: Text(
+              section == 2
+                  ? 'যৌথ খরচ দুই সেকশনে অর্ধেক-অর্ধেক ভাগ হবে, সব মিলিয়ে মোটে পুরো টাকা থাকবে।'
+                  : section == 0
+                      ? 'এই খরচ শুধু প্রাইমারি সেকশনের হিসাবে যাবে।'
+                      : 'এই খরচ শুধু হাইস্কুল সেকশনের হিসাবে যাবে।',
+              style: const TextStyle(fontWeight: FontWeight.w700, color: cOnSurfaceVariant),
+            ),
+          ),
+          const SizedBox(height: 18),
+          FilledButton(
+            onPressed: () {
+              final v = int.tryParse(amt.text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+              if (v <= 0) {
+                toast(context, 'সঠিক পরিমাণ দিন');
+                return;
+              }
+              store.expenses.insert(
+                  0,
+                  Expense(head, v,
+                      section == 0 ? 'primary' : section == 1 ? 'high' : 'joint', 'আজ'));
+              bump();
+              toast(context, 'খরচ যোগ হয়েছে: $head ${tk(v)}');
+              Navigator.pop(context);
+            },
+            child: const Text('খরচ সংরক্ষণ করুন'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------- 6. Fee deposit ----------
+class FeeDepositScreen extends StatefulWidget {
+  final Student? preselect;
+  const FeeDepositScreen({super.key, this.preselect});
+  @override
+  State<FeeDepositScreen> createState() => _FeeDepositScreenState();
+}
+
+class _FeeDepositScreenState extends State<FeeDepositScreen> {
+  late String batch;
+  late Student student;
+  String month = 'ডিসেম্বর ২০২৬';
+  int method = 0;
+  final amt = TextEditingController();
+  final note = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    student = widget.preselect ?? store.students.firstWhere((s) => s.due > 0);
+    batch = student.batch;
+    amt.text = student.due > 0 ? student.due.toString() : '';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final batchStudents = store.batchStudents(batch);
+    return Scaffold(
+      appBar: subBar(context, 'ফি জমা', sub: 'ABC UNIT-4 · হিসাব'),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
+        children: [
+          Drop('ব্যাচ',
+              value: batch,
+              items: store.batches.map((b) => b.name).toList(),
+              onChanged: (v) => setState(() {
+                    batch = v;
+                    final list = store.batchStudents(v);
+                    if (list.isNotEmpty) {
+                      student = list.first;
+                      amt.text = student.due > 0 ? student.due.toString() : '';
+                    }
+                  })),
+          if (batchStudents.isNotEmpty)
+            Drop('শিক্ষার্থী',
+                value: '${student.name} (${student.roll})',
+                items: batchStudents.map((s) => '${s.name} (${s.roll})').toList(),
+                onChanged: (v) => setState(() {
+                      student = batchStudents.firstWhere((s) => '${s.name} (${s.roll})' == v);
+                      amt.text = student.due > 0 ? student.due.toString() : '';
+                    })),
+          CardBox(
+            color: cErrorContainer,
+            child: Row(children: [
+              const Icon(Icons.info_outline, color: cError),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  student.due > 0
+                      ? 'বর্তমান বকেয়া ${tk(student.due)} · ${student.primary ? 'প্রাইমারি' : 'হাইস্কুল'} সেকশন (ক্লাস ${bn(student.cls)})'
+                      : 'এই শিক্ষার্থীর বকেয়া নেই · ${student.primary ? 'প্রাইমারি' : 'হাইস্কুল'} সেকশন',
+                  style: const TextStyle(fontWeight: FontWeight.w800, color: cError),
+                ),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 16),
+          Drop('মাস',
+              value: month,
+              items: const ['ডিসেম্বর ২০২৬', 'জানুয়ারি ২০২৭', 'ফেব্রুয়ারি ২০২৭'],
+              onChanged: (v) => setState(() => month = v)),
+          Field('জমার পরিমাণ (টাকা)', controller: amt, hint: 'পরিমাণ লিখুন', keyboard: TextInputType.number),
+          const Text('পেমেন্ট মাধ্যম',
+              style: TextStyle(fontWeight: FontWeight.w700, color: cOnSurfaceVariant)),
+          const SizedBox(height: 8),
+          Seg(
+            items: const ['নগদ', 'বিকাশ', 'নগদ অ্যাপ'],
+            index: method,
+            onChanged: (i) => setState(() => method = i),
+          ),
+          const SizedBox(height: 16),
+          Field('মন্তব্য (ঐচ্ছিক)', controller: note, hint: 'কিছু লিখতে চাইলে লিখুন'),
+          FilledButton(
+            onPressed: () {
+              final v = int.tryParse(amt.text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+              if (v <= 0) {
+                toast(context, 'সঠিক পরিমাণ দিন');
+                return;
+              }
+              final paid = v > student.due && student.due > 0 ? student.due : v;
+              student.due -= paid;
+              if (student.due < 0) student.due = 0;
+              if (student.primary) {
+                store.collectedP += v;
+                store.todayP += v;
+                store.dueP = (store.dueP - paid).clamp(0, 1 << 30);
+              } else {
+                store.collectedH += v;
+                store.todayH += v;
+                store.dueH = (store.dueH - paid).clamp(0, 1 << 30);
+              }
+              store.txns.insert(
+                  0,
+                  Txn(student.name, student.batch,
+                      ['নগদ', 'বিকাশ', 'নগদ অ্যাপ'][method],
+                      'RCP-${store.rcpSeq++}', 'আজ', v, student.cls));
+              bump();
+              toast(context, 'ফি জমা হয়েছে: ${student.name} ${tk(v)}');
+              Navigator.pop(context);
+            },
+            child: const Text('ফি জমা নিশ্চিত করুন'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------- 7. Attendance ----------
+class AttendanceScreen extends StatefulWidget {
+  const AttendanceScreen({super.key});
+  @override
+  State<AttendanceScreen> createState() => _AttendanceScreenState();
+}
+
+class _AttendanceScreenState extends State<AttendanceScreen> {
+  String batch = 'ব্যাচ ক';
+  final Map<String, int> status = {}; // 0 উপস্থিত 1 অনুপস্থিত 2 ছুটি
+
+  @override
+  Widget build(BuildContext context) {
+    final list = store.batchStudents(batch);
+    int count(int v) => list.where((s) => (status[s.roll] ?? 0) == v).length;
+
+    return Scaffold(
+      body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 6, 18, 24),
+        children: [
+          homeHeader(context, 'দৈনিক উপস্থিতি', 'ABC UNIT-4 · বুধবার, ২৩ ডিসেম্বর ২০২৬'),
+          const SizedBox(height: 10),
+          Drop('ক্লাস ও ব্যাচ',
+              value: batch,
+              items: store.batches.map((b) => b.name).toList(),
+              onChanged: (v) => setState(() => batch = v)),
+          Row(children: [
+            Expanded(child: StatCard('উপস্থিত', bn(count(0)), subColor: cPrimaryContainer)),
+            const SizedBox(width: 10),
+            Expanded(child: StatCard('অনুপস্থিত', bn(count(1)), subColor: cError)),
+            const SizedBox(width: 10),
+            Expanded(child: StatCard('ছুটি', bn(count(2)), subColor: cAmber)),
+          ]),
+          const SizedBox(height: 14),
+          if (list.isEmpty) const CardBox(child: Text('এই ব্যাচে নমুনা শিক্ষার্থী নেই, অন্য ব্যাচ বাছুন')),
+          for (final s in list)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: CardBox(
+                padding: const EdgeInsets.all(14),
+                child: Column(children: [
+                  Row(children: [
+                    Avatar(s.name),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(s.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+                        Text('রোল ${s.roll} · ক্লাস ${bn(s.cls)}',
+                            style: const TextStyle(color: cOnSurfaceVariant, fontSize: 12.5)),
+                      ]),
+                    ),
+                  ]),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: List.generate(3, (i) {
+                      final labels = ['উপস্থিত', 'অনুপস্থিত', 'ছুটি'];
+                      final colors = [cPrimaryContainer, cError, cAmber];
+                      final sel = (status[s.roll] ?? 0) == i;
+                      return Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.only(right: i == 2 ? 0 : 8),
+                          child: InkWell(
+                            onTap: () => setState(() => status[s.roll] = i),
+                            borderRadius: BorderRadius.circular(12),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              decoration: BoxDecoration(
+                                color: sel ? colors[i] : Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: sel ? colors[i] : cOutlineVariant),
+                              ),
+                              child: Text(labels[i],
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      color: sel ? Colors.white : cOnSurfaceVariant)),
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                ]),
+              ),
+            ),
+          const SizedBox(height: 6),
+          FilledButton(
+            onPressed: () => toast(context,
+                'উপস্থিতি সংরক্ষণ হয়েছে: উপস্থিত ${bn(count(0))}, অনুপস্থিত ${bn(count(1))}, ছুটি ${bn(count(2))} (অফলাইনে থাকলে পরে সিঙ্ক হবে)'),
+            child: const Text('উপস্থিতি সংরক্ষণ করুন'),
+          ),
+        ],
+      ),
+      ),
+    );
+  }
+}
+
+// ---------- 8. Routine ----------
+class RoutineScreen extends StatefulWidget {
+  final bool studentMode;
+  const RoutineScreen({super.key, this.studentMode = false});
+  @override
+  State<RoutineScreen> createState() => _RoutineScreenState();
+}
+
+class _RoutineScreenState extends State<RoutineScreen> {
+  int day = 3; // বুধবার
+  int batchChip = 0;
+  final days = ['শনি', 'রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ'];
+  final batchNames = ['ব্যাচ ক', 'ব্যাচ খ', 'এসএসসি স্পেশাল', 'Falcon', 'প্রাইমারি ক'];
+
+  @override
+  Widget build(BuildContext context) {
+    final batch = batchNames[batchChip];
+    final lessons = <(String, String, String, String)>[
+      ('বাংলা', 'শাহনাজ পারভীন', 'রুম ১০১', 'বিকাল ৪:০০–৪:৪৫'),
+      ('পদার্থ', 'রাফি আহমেদ', 'রুম ১০২', 'বিকাল ৪:৫০–৫:৩৫'),
+      ('উচ্চতর গণিত', 'কামরুল হাসান', 'রুম ১০১', 'বিকাল ৫:৪০–৬:২৫'),
+      ('ইংরেজি', 'নাজমুল হুদা', 'রুম ১০৩', 'সন্ধ্যা ৬:৩০–৭:১৫'),
+    ];
+    // দিন বদলালে বিষয়ের ক্রম ঘুরে যাবে (নমুনা)
+    final rotated = [...lessons.sublist(day % lessons.length), ...lessons.sublist(0, day % lessons.length)];
+
+    final body = ListView(
+      padding: const EdgeInsets.fromLTRB(18, 6, 18, 24),
+      children: [
+        if (widget.studentMode)
+          homeHeader(context, 'ক্লাস রুটিন', 'ABC UNIT-4 · ব্যাচ ক')
+        else
+          homeHeader(context, 'ক্লাস রুটিন', 'ABC UNIT-4 · বিষয়ভিত্তিক শিক্ষক'),
+        const SizedBox(height: 10),
+        Chips(items: days, index: day, onChanged: (i) => setState(() => day = i)),
+        const SizedBox(height: 10),
+        Chips(items: batchNames, index: batchChip, onChanged: (i) => setState(() => batchChip = i)),
+        const SizedBox(height: 16),
+        for (int i = 0; i < rotated.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Column(children: [
+                Container(
+                  width: 14,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    color: i == 1 ? cPrimaryContainer : Colors.white,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: cPrimaryContainer, width: 2),
+                  ),
+                ),
+                if (i != rotated.length - 1)
+                  Container(width: 2, height: 86, color: cOutlineVariant),
+              ]),
+              const SizedBox(width: 12),
+              Expanded(
+                child: CardBox(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      Expanded(
+                          child: Text('${rotated[i].$1} — $batch',
+                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
+                      Pill(
+                        i == 0 ? 'সম্পন্ন' : i == 1 ? 'চলমান' : 'আসন্ন',
+                        bg: i == 0 ? cSurfaceContainer : i == 1 ? const Color(0xFFE3F0E6) : cAmberBg,
+                        fg: i == 0 ? cOnSurfaceVariant : i == 1 ? cPrimaryContainer : cAmber,
+                      ),
+                    ]),
+                    const SizedBox(height: 4),
+                    Text('${bn(rotated[i].$4)} · ${rotated[i].$2} (${rotated[i].$1} শিক্ষক) · ${rotated[i].$3}',
+                        style: const TextStyle(color: cOnSurfaceVariant, fontWeight: FontWeight.w600)),
+                    if (i == 1 && !widget.studentMode)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: InkWell(
+                          onTap: () => go(context, const AttendanceScreen()),
+                          child: const Text('উপস্থিতি নিন ›',
+                              style: TextStyle(color: cPrimaryContainer, fontWeight: FontWeight.w800)),
+                        ),
+                      ),
+                  ]),
+                ),
+              ),
+            ]),
+          ),
+      ],
+    );
+    return widget.studentMode ? SafeArea(child: body) : Scaffold(body: SafeArea(child: body));
+  }
+}
+
+// ---------- 9. Admin results ----------
+class AdminResultsScreen extends StatefulWidget {
+  const AdminResultsScreen({super.key});
+  @override
+  State<AdminResultsScreen> createState() => _AdminResultsScreenState();
+}
+
+class _AdminResultsScreenState extends State<AdminResultsScreen> {
+  String exam = 'মাসিক পরীক্ষা — ডিসেম্বর';
+  String batch = 'ব্যাচ ক';
+  int mode = 0; // ব্যাচ / সম্পূর্ণ ক্লাস
+
+  @override
+  Widget build(BuildContext context) {
+    final batchObj = store.batches.firstWhere((b) => b.name == batch);
+    final pool = mode == 0 ? store.batchStudents(batch) : store.classStudents(batchObj.cls);
+    final sorted = [...pool]..sort((a, b) => b.total.compareTo(a.total));
+    final examinees = mode == 0
+        ? batchObj.count
+        : store.batches.where((b) => b.cls == batchObj.cls).fold(0, (a, b) => a + b.count);
+    final highest = sorted.isEmpty ? 0 : sorted.first.total;
+    final avg = sorted.isEmpty ? 0 : sorted.fold(0, (a, s) => a + s.total) ~/ sorted.length;
+
+    return Scaffold(
+      appBar: subBar(context, 'পরীক্ষার ফলাফল', sub: 'ABC UNIT-4 · অ্যাডমিন'),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
+        children: [
+          Drop('পরীক্ষা',
+              value: exam,
+              items: const ['মাসিক পরীক্ষা — ডিসেম্বর', 'মডেল টেস্ট — ১', 'অর্ধবার্ষিক পরীক্ষা'],
+              onChanged: (v) => setState(() => exam = v)),
+          Drop('ব্যাচ',
+              value: batch,
+              items: store.batches.map((b) => b.name).toList(),
+              onChanged: (v) => setState(() => batch = v)),
+          Seg(
+            items: const ['ব্যাচ অনুযায়ী', 'সম্পূর্ণ ক্লাস অনুযায়ী'],
+            index: mode,
+            onChanged: (i) => setState(() => mode = i),
+          ),
+          const SizedBox(height: 14),
+          Row(children: [
+            Expanded(child: StatCard('পরীক্ষার্থী', bn(examinees))),
+            const SizedBox(width: 10),
+            Expanded(child: StatCard('সর্বোচ্চ', bn(highest))),
+            const SizedBox(width: 10),
+            Expanded(child: StatCard('গড় নম্বর', bn(avg))),
+          ]),
+          SecTitle(mode == 0 ? 'মেধাক্রম তালিকা — $batch' : 'মেধাক্রম — সম্পূর্ণ ক্লাস ${bn(batchObj.cls)}',
+              action: 'প্রকাশিত'),
+          if (sorted.isEmpty) const CardBox(child: Text('এই ব্যাচে নমুনা ফলাফল নেই')),
+          for (int i = 0; i < sorted.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: CardBox(
+                padding: const EdgeInsets.all(14),
+                child: Row(children: [
+                  CircleAvatar(
+                    radius: 20,
+                    backgroundColor: i == 0 ? cPrimaryContainer : cSurfaceContainer,
+                    child: Text(bn(i + 1),
+                        style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            color: i == 0 ? Colors.white : cOnSurfaceVariant)),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(sorted[i].name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+                      Text(
+                          'রোল ${sorted[i].roll} · ${sorted[i].batch} · ব্যাচে ${posBn(store.rankIn(sorted[i], store.batchStudents(sorted[i].batch)))} · ক্লাসে ${posBn(store.rankIn(sorted[i], store.classStudents(sorted[i].cls)))}',
+                          style: const TextStyle(color: cOnSurfaceVariant, fontSize: 12.5)),
+                    ]),
+                  ),
+                  Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    Text(bn(sorted[i].total),
+                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: cPrimary)),
+                    Pill(gradeOf(sorted[i].avg), bg: const Color(0xFFE3F0E6), fg: cPrimaryContainer),
+                  ]),
+                ]),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------- 10. Student dashboard ----------
+class StudentDashboard extends StatelessWidget {
+  const StudentDashboard({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final me = store.me;
+    final batchRank = store.rankIn(me, store.batchStudents(me.batch));
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.only(bottom: 24),
+        children: [
+          homeHeader(context, 'স্বাগতম, তাসনিমুল', 'রোল ${me.roll} · ${me.batch} · ABC UNIT-4'),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
+            child: CardBox(
+              color: cPrimary,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('ডিসেম্বর ২০২৬ · আমার অগ্রগতি',
+                    style: TextStyle(color: cOnPrimaryContainer, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 6),
+                Text('ব্যাচে ${posBn(batchRank)} স্থান · মোট ${bn(me.total)}/${bn(600)}',
+                    style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 10),
+                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                  const Text('সিলেবাস সম্পন্ন', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w700)),
+                  Text('${bn(78)}%', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                ]),
+                const SizedBox(height: 6),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(99),
+                  child: const LinearProgressIndicator(
+                      value: 0.78, minHeight: 9, backgroundColor: Color(0xFF2E6B45), color: cSecondaryContainer),
+                ),
+              ]),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 0),
+            child: GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 1.55,
+              children: [
+                StatCard('মেধাক্রম', posBn(batchRank), sub: 'ব্যাচ ক-তে', icon: Icons.emoji_events_outlined),
+                StatCard('উপস্থিতি', '${bn(94)}%', sub: 'এই মাসে', icon: Icons.fact_check_outlined),
+                StatCard('শেষ পরীক্ষা', '${bn(96)}/${bn(100)}', sub: 'পদার্থ · A+', icon: Icons.assignment_outlined),
+                StatCard('গড় নম্বর', bn(me.avg.toStringAsFixed(1)), sub: gradeOf(me.avg), icon: Icons.trending_up),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const SecTitle('ফি অবস্থা'),
+              CardBox(
+                child: Row(children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(color: const Color(0xFFE3F0E6), borderRadius: BorderRadius.circular(12)),
+                    child: const Icon(Icons.payments_outlined, color: cPrimaryContainer),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(me.due == 0 ? 'ডিসেম্বর মাসের বেতন পরিশোধিত' : 'বকেয়া ${tk(me.due)}',
+                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+                      const Text('রসিদ #RCP-4082 · বিকাশ', style: TextStyle(color: cOnSurfaceVariant)),
+                    ]),
+                  ),
+                  InkWell(
+                    onTap: () => toast(context, 'রসিদ ডাউনলোড হচ্ছে (ডেমো)'),
+                    child: const Text('রসিদ', style: TextStyle(color: cPrimaryContainer, fontWeight: FontWeight.w800)),
+                  ),
+                ]),
+              ),
+              const SecTitle('আজকের ক্লাস'),
+              for (final (sub, time, teacher) in [
+                ('বাংলা', 'বিকাল ৪:০০', 'শাহনাজ পারভীন'),
+                ('পদার্থ', 'বিকাল ৪:৫০', 'রাফি আহমেদ'),
+                ('উচ্চতর গণিত', 'বিকাল ৫:৪০', 'কামরুল হাসান'),
+              ])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: CardBox(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(color: cSurfaceLow, borderRadius: BorderRadius.circular(12)),
+                        child: const Icon(Icons.menu_book_outlined, color: cPrimaryContainer, size: 20),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(sub, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+                          Text('$teacher · ${bn(time)}', style: const TextStyle(color: cOnSurfaceVariant)),
+                        ]),
                       ),
                     ]),
                   ),
+                ),
+              const SecTitle('ফলাফল ও নোটিশ'),
+              Row(children: [
+                Expanded(
+                  child: InkWell(
+                    onTap: () => go(context, const MarksheetScreen()),
+                    child: const CardBox(
+                      child: Column(children: [
+                        Icon(Icons.description_outlined, color: cPrimaryContainer, size: 26),
+                        SizedBox(height: 8),
+                        Text('মার্কশিট', style: TextStyle(fontWeight: FontWeight.w800)),
+                      ]),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: InkWell(
+                    onTap: () => go(context, const NoticesScreen()),
+                    child: const CardBox(
+                      child: Column(children: [
+                        Icon(Icons.campaign_outlined, color: cPrimaryContainer, size: 26),
+                        SizedBox(height: 8),
+                        Text('নোটিশ', style: TextStyle(fontWeight: FontWeight.w800)),
+                      ]),
+                    ),
+                  ),
+                ),
               ]),
-            )),
-            const SectionTitle('১ম হতে আর কত বাকি?'),
-            Row(children: [
-              Expanded(child: _gapCard('ব্যাচে ১ম হতে গড়ে আরো', batchGap, batchFirstAvg, myAvg, const Color(0xFF1565C0))),
-              const SizedBox(width: 11),
-              Expanded(child: _gapCard('ক্লাসে ১ম হতে গড়ে আরো', classGap, classFirstAvg, myAvg, kDarkGreen)),
             ]),
-            Container(
-              margin: const EdgeInsets.only(top: 13),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: const Color(0xFFFFF8E6), borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFF3DFAE))),
-              child: Text('সবচেয়ে কম ${subjects[weakest]}-এ (${bn(marks[weakest])}) — এই বিষয়ে ${bn(needInWeakest)} নম্বর বেশি পেলেই ব্যাচে ১ম হতে পারতে।',
-                  style: const TextStyle(fontSize: 13, color: Color(0xFF7A5A00), height: 1.5)),
-            ),
-            const SizedBox(height: 14),
-            FilledButton.icon(
-              onPressed: () => snack(context, 'ডেমোতে PDF হবে না, ফাইনালে রিপোর্ট কার্ড PDF হবে'),
-              style: FilledButton.styleFrom(backgroundColor: kGreen, padding: const EdgeInsets.symmetric(vertical: 15)),
-              icon: const Icon(Icons.download), label: const Text('রিপোর্ট কার্ড ডাউনলোড (PDF)'),
-            ),
-            const SizedBox(height: 20),
-          ]);
-        },
+          ),
+        ],
       ),
     );
   }
-
-  Widget _gapCard(String title, double gap, double firstAvg, double myAvg, Color color) => Container(
-        padding: const EdgeInsets.all(13),
-        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(16)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: const TextStyle(color: Colors.white70, fontSize: 12)),
-          Text('+${bn(gap.toStringAsFixed(1))}',
-              style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800)),
-          Text('প্রতি বিষয়ে বেশি পেলেই হতো\n(১ম-এর গড় ${bn(firstAvg.toStringAsFixed(1))}, তোমার ${bn(myAvg.toStringAsFixed(1))})',
-              style: const TextStyle(color: Colors.white70, fontSize: 11.5, height: 1.45)),
-        ]),
-      );
 }
 
-class StudentHomePage extends StatelessWidget {
-  const StudentHomePage({super.key});
+// ---------- 11. Student all results ----------
+class StudentResultsScreen extends StatefulWidget {
+  const StudentResultsScreen({super.key});
+  @override
+  State<StudentResultsScreen> createState() => _StudentResultsScreenState();
+}
+
+class _StudentResultsScreenState extends State<StudentResultsScreen> {
+  int chip = 0;
+  final filters = ['সব পরীক্ষা', 'মাসিক', 'মডেল টেস্ট', 'অর্ধবার্ষিক'];
+  final results = <(String, String, int, int, int, String)>[
+    // নাম, তারিখ, প্রাপ্ত, পূর্ণমান, মেধাক্রম, ধরন
+    ('মাসিক পরীক্ষা — ডিসেম্বর', '২০ ডিসেম্বর ২০২৬', 538, 600, 1, 'মাসিক'),
+    ('মডেল টেস্ট — ১', '১২ ডিসেম্বর ২০২৬', 512, 600, 2, 'মডেল টেস্ট'),
+    ('মাসিক পরীক্ষা — নভেম্বর', '২২ নভেম্বর ২০২৬', 521, 600, 1, 'মাসিক'),
+    ('অর্ধবার্ষিক পরীক্ষা', '১৫ অক্টোবর ২০২৬', 1045, 1200, 3, 'অর্ধবার্ষিক'),
+    ('মাসিক পরীক্ষা — সেপ্টেম্বর', '২০ সেপ্টেম্বর ২০২৬', 498, 600, 4, 'মাসিক'),
+  ];
+
   @override
   Widget build(BuildContext context) {
-    final me = store.students.firstWhere((s) => s.id == demoStudentId);
-    return Scaffold(
-      appBar: abcAppBar('ABC শিক্ষা পরিবার', 'ইউনিট-৪ • ছাত্র প্যানেল'),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        Card(child: ListTile(
-          leading: const CircleAvatar(radius: 28, backgroundColor: Color(0xFFE8F3EC),
-              child: Icon(Icons.person, color: kGreen, size: 30)),
-          title: Text(me.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
-          subtitle: Text('ID ${me.id} • ক্লাস ${bn(me.cls)} • ${me.batch} ব্যাচ • রোল ${me.roll}'),
-        )),
-        const SectionTitle('আজকের রুটিন'),
-        for (final r in [('বিকাল ৪টা', 'গণিত — মোঃ আলী আজম'), ('বিকাল ৫টা', 'ইংরেজি — ফাতেমা খাতুন'), ('সন্ধ্যা ৬টা', 'বিজ্ঞান — নাজমুল হুদা')])
-          Card(margin: const EdgeInsets.only(bottom: 10), child: ListTile(
-            leading: const Icon(Icons.schedule, color: kGreen),
-            title: Text(r.$2, style: const TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: Text(r.$1),
-          )),
-        const SectionTitle('ফি'),
-        Card(child: ListTile(
-          leading: const Icon(Icons.payments, color: kGreen),
-          title: Text('মাসিক বেতন ${money(me.monthlyFee)}', style: const TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: Text(me.due > 0 ? 'বকেয়া ${money(me.due)}' : 'কোনো বকেয়া নেই'),
-          trailing: me.due > 0
-              ? Pill('বকেয়া', const Color(0xFFFFF3E0), const Color(0xFFB26A00))
-              : const Pill('পরিশোধিত', Color(0xFFE6F4EC), kGreen),
-        )),
-        const SectionTitle('হাজিরা'),
-        const Card(child: ListTile(
-          leading: Icon(Icons.fact_check, color: kGreen),
-          title: Text('এ মাসে উপস্থিত ২২ দিন', style: TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: Text('অনুপস্থিত ২ দিন • উপস্থিতির হার ৯২%'),
-        )),
-      ]),
-    );
-  }
-}
-
-// ---------- হিসাব: প্রাইমারি / হাইস্কুল / সব মিলিয়ে ----------
-class AccountsPage extends StatefulWidget {
-  const AccountsPage({super.key});
-  @override
-  State<AccountsPage> createState() => _AccountsPageState();
-}
-
-class _AccountsPageState extends State<AccountsPage> {
-  String _tab = 'সব মিলিয়ে';
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: abcAppBar('হিসাব', 'ডিসেম্বর ২০২৬ • পরিচালক সব দেখবেন'),
-      body: ListenableBuilder(
-        listenable: store,
-        builder: (context, _) {
-          final income = store.incomePrimary() + store.incomeHigh();
-          final expense = store.expensePrimary() + store.expenseHigh();
-          return ListView(padding: const EdgeInsets.all(16), children: [
-            SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'সব মিলিয়ে', label: Text('সব মিলিয়ে')),
-                ButtonSegment(value: 'প্রাইমারি', label: Text('প্রাইমারি ১–৫')),
-                ButtonSegment(value: 'হাইস্কুল', label: Text('হাইস্কুল ৬–১২')),
-              ],
-              selected: {_tab},
-              onSelectionChanged: (v) => setState(() => _tab = v.first),
-            ),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: kDarkGreen, borderRadius: BorderRadius.circular(20)),
-              child: Row(children: [
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('সব মিলিয়ে এ মাসে হাতে আছে', style: TextStyle(color: Color(0xFFCDEBD8), fontSize: 13)),
-                  Text(money(income - expense),
-                      style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800)),
-                ])),
-                Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text('আয় ${money(income)}', style: const TextStyle(color: Color(0xFFDCF0E4), fontSize: 13)),
-                  Text('খরচ ${money(expense)}', style: const TextStyle(color: Color(0xFFDCF0E4), fontSize: 13)),
-                  Text('আজ আদায় ${money(store.todayPrimary() + store.todayHigh())}',
-                      style: const TextStyle(color: Color(0xFFBFE3CF), fontSize: 12.5)),
-                ]),
-              ]),
-            ),
-            const SizedBox(height: 14),
-            if (_tab != 'হাইস্কুল')
-              _sectionCard('প্রাইমারি সেকশন', 'ক্লাস ১–৫ • ${bn(Store.primaryStudents)} জন', kBlue,
-                  store.todayPrimary(), store.incomePrimary(), store.expensePrimary(), store.duePrimary()),
-            if (_tab != 'প্রাইমারি')
-              _sectionCard('হাইস্কুল সেকশন', 'ক্লাস ৬–১২ • ${bn(Store.highStudents)} জন', kGreen,
-                  store.todayHigh(), store.incomeHigh(), store.expenseHigh(), store.dueHigh()),
-            Row(children: [
-              Expanded(child: OutlinedButton.icon(
-                onPressed: () => openPage(context, const AddExpensePage()),
-                icon: const Icon(Icons.add), label: const Text('খরচ যোগ'),
-                style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 13), foregroundColor: kGreen),
-              )),
-              const SizedBox(width: 10),
-              Expanded(child: OutlinedButton.icon(
-                onPressed: () => openPage(context, const FeeCollectPage()),
-                icon: const Icon(Icons.payments), label: const Text('ফি আদায়'),
-                style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 13), foregroundColor: kGreen),
-              )),
-              const SizedBox(width: 10),
-              Expanded(child: OutlinedButton.icon(
-                onPressed: () => snack(context, 'ডেমোতে PDF হবে না, ফাইনালে সেকশনভিত্তিক মাসিক রিপোর্ট PDF হবে'),
-                icon: const Icon(Icons.picture_as_pdf), label: const Text('রিপোর্ট PDF'),
-                style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 13), foregroundColor: kGreen),
-              )),
+    final list = chip == 0 ? results : results.where((r) => r.$6 == filters[chip]).toList();
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 6, 18, 24),
+        children: [
+          homeHeader(context, 'আমার সকল ফলাফল', 'ABC UNIT-4 · তাসনিমুল হাসান'),
+          const SizedBox(height: 10),
+          CardBox(
+            color: cPrimary,
+            child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              _darkStat('গড়', '${bn('90.5')}% A+'),
+              _darkStat('মোট পরীক্ষা', bn(12)),
+              _darkStat('সেরা স্কোর', bn(96)),
+              _darkStat('সেরা স্থান', posBn(1)),
             ]),
-            const SectionTitle('চলতি মাসের খরচ'),
-            for (final e in [...store.addedExpenses, ...store.sampleExpenses])
-              Card(
-                margin: const EdgeInsets.only(bottom: 9),
-                child: ListTile(
-                  leading: const CircleAvatar(backgroundColor: Color(0xFFFDECEA),
-                      child: Icon(Icons.receipt_long, color: Color(0xFFC62828), size: 20)),
-                  title: Text(e.head, style: const TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: Text('${e.date}${e.sample ? ' • নমুনা' : ''}'),
-                  trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    Text(money(e.amount), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-                    const SizedBox(height: 3),
-                    Pill(e.section,
-                        e.section == 'যৌথ' ? const Color(0xFFFFF3E0) : e.section == 'প্রাইমারি' ? const Color(0xFFE3F0FC) : const Color(0xFFE6F4EC),
-                        e.section == 'যৌথ' ? const Color(0xFFB26A00) : e.section == 'প্রাইমারি' ? const Color(0xFF1565C0) : kGreen),
+          ),
+          const SizedBox(height: 14),
+          Chips(items: filters, index: chip, onChanged: (i) => setState(() => chip = i)),
+          const SizedBox(height: 14),
+          for (final r in list)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: InkWell(
+                onTap: () => go(context, const MarksheetScreen()),
+                child: CardBox(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(children: [
+                    CircleAvatar(
+                      radius: 20,
+                      backgroundColor: r.$5 == 1 ? cPrimaryContainer : cSurfaceContainer,
+                      child: Text(bn(r.$5),
+                          style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: r.$5 == 1 ? Colors.white : cOnSurfaceVariant)),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(r.$1, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+                        Text('${bn(r.$2)} · মেধাক্রম ${posBn(r.$5)}',
+                            style: const TextStyle(color: cOnSurfaceVariant, fontSize: 12.5)),
+                      ]),
+                    ),
+                    Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                      Text('${bn(r.$3)}/${bn(r.$4)}',
+                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: cPrimary)),
+                      Pill(gradeOf(r.$3 / r.$4 * 100), bg: const Color(0xFFE3F0E6), fg: cPrimaryContainer),
+                    ]),
                   ]),
                 ),
               ),
-            const SizedBox(height: 20),
-          ]);
-        },
+            ),
+        ],
       ),
     );
   }
 
-  Widget _sectionCard(String title, String sub, Color color, double today, double income, double expense, double due) {
-    final cells = <(String, String)>[
-      ('আজ আদায়', money(today)), ('এ মাসে আয়', money(income)),
-      ('এ মাসে খরচ', money(expense)), ('হাতে আছে', money(income - expense)),
-    ];
-    return Card(
-      margin: const EdgeInsets.only(bottom: 14),
-      clipBehavior: Clip.antiAlias,
-      child: Column(children: [
-        Container(
-          width: double.infinity, color: color,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(children: [
-            Expanded(child: Text(title, style: const TextStyle(color: Colors.white, fontSize: 16.5, fontWeight: FontWeight.w800))),
-            Text(sub, style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
-          ]),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(children: [
-            GridView.count(
-              crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 14, crossAxisSpacing: 14, childAspectRatio: 2.6,
+  Widget _darkStat(String label, String value) => Column(children: [
+        Text(value, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 17)),
+        Text(label, style: const TextStyle(color: cOnPrimaryContainer, fontSize: 12, fontWeight: FontWeight.w700)),
+      ]);
+}
+
+// ---------- 13. Student marksheet ----------
+class MarksheetScreen extends StatelessWidget {
+  const MarksheetScreen({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final me = store.me;
+    final batchPool = store.batchStudents(me.batch);
+    final classPool = store.classStudents(me.cls);
+    final batchRank = store.rankIn(me, batchPool);
+    final classRank = store.rankIn(me, classPool);
+    final batchTop = ([...batchPool]..sort((a, b) => b.total.compareTo(a.total))).first;
+    final classTop = ([...classPool]..sort((a, b) => b.total.compareTo(a.total))).first;
+    final batchGap = batchTop.avg - me.avg;
+    final classGap = classTop.avg - me.avg;
+    final pct = me.total / 600 * 100;
+
+    return Scaffold(
+      appBar: subBar(context, 'সমন্বিত মার্কশিট', sub: 'ABC UNIT-4 · মাসিক পরীক্ষা ডিসেম্বর'),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
+        children: [
+          CardBox(
+            color: cPrimary,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('${me.name} · রোল ${me.roll}',
+                  style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 8),
+              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                Text('${bn(me.total)}/${bn(600)}',
+                    style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800)),
+                Text('${bn(pct.toStringAsFixed(1))}% · GPA ${bn('5.00')} · A+',
+                    style: const TextStyle(color: cSecondaryContainer, fontWeight: FontWeight.w800)),
+              ]),
+              const SizedBox(height: 6),
+              Text('ব্যাচে মেধাক্রম ${posBn(batchRank)} · সম্পূর্ণ ক্লাসে ${posBn(classRank)}',
+                  style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w700)),
+            ]),
+          ),
+          const SizedBox(height: 14),
+          CardBox(
+            padding: EdgeInsets.zero,
+            child: Column(
               children: [
-                for (final c in cells)
-                  Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(c.$1, style: const TextStyle(fontSize: 12, color: kGrey)),
-                    Text(c.$2, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                for (int i = 0; i < subjects.length; i++) ...[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    child: Row(children: [
+                      Expanded(child: Text(subjects[i], style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5))),
+                      Text(bn(me.marks[i]), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                      const SizedBox(width: 10),
+                      Pill(gradeOf(me.marks[i]), bg: const Color(0xFFE3F0E6), fg: cPrimaryContainer),
+                    ]),
+                  ),
+                  if (i != subjects.length - 1) const Divider(height: 1, color: cSurfaceContainer),
+                ],
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                  decoration: const BoxDecoration(
+                    color: cSurfaceLow,
+                    borderRadius: BorderRadius.vertical(bottom: Radius.circular(16)),
+                  ),
+                  child: Row(children: [
+                    const Expanded(child: Text('সর্বমোট', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16))),
+                    Text('${bn(me.total)}/${bn(600)}',
+                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: cPrimary)),
                   ]),
+                ),
               ],
             ),
-            const SizedBox(height: 10),
-            Align(alignment: Alignment.centerLeft,
-                child: Text('বকেয়া ${money(due)}',
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFFB26A00)))),
-          ]),
-        ),
-      ]),
-    );
-  }
-}
-
-// ---------- খরচ যোগ: সেকশন সিলেক্ট প্রাইমারি / হাইস্কুল / যৌথ ----------
-class AddExpensePage extends StatefulWidget {
-  const AddExpensePage({super.key});
-  @override
-  State<AddExpensePage> createState() => _AddExpensePageState();
-}
-
-class _AddExpensePageState extends State<AddExpensePage> {
-  String _head = 'বাসা ভাড়া';
-  String _section = 'যৌথ';
-  final _amount = TextEditingController();
-  final _date = TextEditingController(text: '২৩/১২/২০২৬');
-  int get _amt => int.tryParse(_amount.text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: abcAppBar('খরচ যোগ করুন', 'সেকশন বেছে দিন'),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        DropdownButtonFormField<String>(
-          value: _head,
-          decoration: fieldDec('খরচের খাত'),
-          items: const [
-            DropdownMenuItem(value: 'বাসা ভাড়া', child: Text('বাসা ভাড়া')),
-            DropdownMenuItem(value: 'বিদ্যুৎ বিল', child: Text('বিদ্যুৎ বিল')),
-            DropdownMenuItem(value: 'শিক্ষক বেতন', child: Text('শিক্ষক বেতন')),
-            DropdownMenuItem(value: 'প্রচার ও লিফলেট', child: Text('প্রচার ও লিফলেট')),
-            DropdownMenuItem(value: 'অন্যান্য', child: Text('অন্যান্য')),
-          ],
-          onChanged: (v) => setState(() => _head = v ?? _head),
-        ),
-        const SizedBox(height: 14),
-        TextField(controller: _amount, keyboardType: TextInputType.number,
-            decoration: fieldDec('পরিমাণ (টাকা)', hint: 'যেমন: 10000'),
-            onChanged: (_) => setState(() {})),
-        const SizedBox(height: 14),
-        TextField(controller: _date, decoration: fieldDec('তারিখ')),
-        const SizedBox(height: 18),
-        const Text('কোন সেকশনের খরচ?', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 10),
-        for (final s in ['প্রাইমারি', 'হাইস্কুল', 'যৌথ'])
-          Card(
-            margin: const EdgeInsets.only(bottom: 10),
-            color: _section == s ? const Color(0xFFF0F8F3) : Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: _section == s ? kGreen : kLine, width: _section == s ? 2 : 1)),
-            child: RadioListTile<String>(
-              value: s, groupValue: _section,
-              onChanged: (v) => setState(() => _section = v ?? _section),
-              title: Text(s == 'যৌথ' ? 'যৌথ (দুই সেকশনেই)' : '$s সেকশন',
-                  style: const TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: Text(s == 'প্রাইমারি' ? 'ক্লাস ১–৫-এর খরচে যোগ হবে'
-                  : s == 'হাইস্কুল' ? 'ক্লাস ৬–১২-এর খরচে যোগ হবে'
-                  : 'অর্ধেক প্রাইমারি, অর্ধেক হাইস্কুলে ভাগ হবে'),
-            ),
           ),
-        if (_amt > 0)
-          Container(
-            padding: const EdgeInsets.all(13),
-            decoration: BoxDecoration(color: const Color(0xFFE6F4EC), borderRadius: BorderRadius.circular(14)),
-            child: Text(
-              _section == 'যৌথ'
-                  ? '${money(_amt)} যৌথ খরচ: প্রাইমারিতে ${money(_amt / 2)}, হাইস্কুলে ${money(_amt / 2)} যোগ হবে। সব মিলিয়ে খরচ বাড়বে ${money(_amt)}।'
-                  : '${money(_amt)} শুধু $_section সেকশনের খরচে যোগ হবে।',
-              style: const TextStyle(fontSize: 13.5, height: 1.5),
-            ),
-          ),
-        const SizedBox(height: 18),
-        FilledButton(
-          onPressed: () {
-            if (_amt <= 0) { snack(context, 'খরচের পরিমাণ লিখুন'); return; }
-            store.addExpense(Expense(_head, _amt, _section, _date.text.trim()));
-            snack(context, '$_head ${money(_amt)} ($_section) যোগ হয়েছে, হিসাব আপডেট হয়েছে');
-            Navigator.pop(context);
-          },
-          style: FilledButton.styleFrom(backgroundColor: kGreen, padding: const EdgeInsets.symmetric(vertical: 15)),
-          child: const Text('খরচ যোগ করুন', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-        ),
-      ]),
-    );
-  }
-}
-
-// ---------- ফি আদায় (সেকশন অটো) ----------
-class FeeCollectPage extends StatefulWidget {
-  const FeeCollectPage({super.key});
-  @override
-  State<FeeCollectPage> createState() => _FeeCollectPageState();
-}
-
-class _FeeCollectPageState extends State<FeeCollectPage> {
-  String? _studentId;
-  final _amount = TextEditingController();
-  @override
-  Widget build(BuildContext context) {
-    final student = _studentId == null ? null : store.students.firstWhere((s) => s.id == _studentId);
-    return Scaffold(
-      appBar: abcAppBar('ফি আদায়', 'ছাত্রের ক্লাস অনুযায়ী সেকশন অটো'),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        DropdownButtonFormField<String>(
-          value: _studentId,
-          decoration: fieldDec('ছাত্র বাছুন'),
-          items: [for (final s in store.students)
-            DropdownMenuItem(value: s.id, child: Text('${s.name} — ID ${s.id}, ক্লাস ${bn(s.cls)}'))],
-          onChanged: (v) => setState(() {
-            _studentId = v;
-            final s = store.students.firstWhere((x) => x.id == v);
-            _amount.text = (s.due > 0 ? s.due : s.monthlyFee).toString();
-          }),
-        ),
-        if (student != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Container(
-              padding: const EdgeInsets.all(13),
-              decoration: BoxDecoration(color: const Color(0xFFE6F4EC), borderRadius: BorderRadius.circular(14)),
-              child: Text('${student.name} ক্লাস ${bn(student.cls)} — এই আদায় ${student.section} সেকশনের হিসাবে যাবে। '
-                  'মাসিক বেতন ${money(student.monthlyFee)}, বকেয়া ${money(student.due)}।',
-                  style: const TextStyle(fontSize: 13.5, height: 1.5)),
-            ),
-          ),
-        const SizedBox(height: 14),
-        TextField(controller: _amount, keyboardType: TextInputType.number,
-            decoration: fieldDec('আদায়ের পরিমাণ (টাকা)')),
-        const SizedBox(height: 18),
-        FilledButton(
-          onPressed: () {
-            final amt = int.tryParse(_amount.text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
-            if (student == null) { snack(context, 'আগে ছাত্র বাছুন'); return; }
-            if (amt <= 0) { snack(context, 'পরিমাণ লিখুন'); return; }
-            store.collectFee(student, amt);
-            snack(context, '${student.name}-এর ${money(amt)} আদায় হয়েছে (${student.section} সেকশন)');
-            Navigator.pop(context);
-          },
-          style: FilledButton.styleFrom(backgroundColor: kGreen, padding: const EdgeInsets.symmetric(vertical: 15)),
-          child: const Text('আদায় সংরক্ষণ করুন', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-        ),
-      ]),
-    );
-  }
-}
-
-// ---------- নোটিশ ----------
-class NoticesPage extends StatelessWidget {
-  const NoticesPage({super.key});
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: abcAppBar('নোটিশ', 'ABC শিক্ষা পরিবার ইউনিট-৪'),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: kGreen, foregroundColor: Colors.white,
-        onPressed: () => openPage(context, const AddNoticePage()),
-        icon: const Icon(Icons.add), label: const Text('নোটিশ যোগ'),
-      ),
-      body: ListenableBuilder(
-        listenable: store,
-        builder: (context, _) => ListView(padding: const EdgeInsets.all(16), children: [
-          for (final n in store.notices)
-            Card(
-              margin: const EdgeInsets.only(bottom: 11),
-              child: Padding(
-                padding: const EdgeInsets.all(15),
+          const SizedBox(height: 14),
+          Row(children: [
+            Expanded(
+              child: CardBox(
+                color: const Color(0xFFE1F0FA),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    const Icon(Icons.campaign, color: kGreen, size: 20),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text(n.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
-                    Text(n.date, style: const TextStyle(fontSize: 12, color: kGrey)),
-                  ]),
-                  const SizedBox(height: 7),
-                  Text(n.body, style: const TextStyle(fontSize: 14, height: 1.55, color: Color(0xFF44554C))),
+                  const Text('ব্যাচে ১ম হতে', style: TextStyle(fontWeight: FontWeight.w700, color: cOnSurfaceVariant)),
+                  Text(batchGap <= 0 ? 'অভিনন্দন! তুমিই ১ম' : 'গড়ে +${bn(batchGap.toStringAsFixed(1))} বেশি',
+                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF1565C0))),
+                  Text(batchGap <= 0 ? 'ব্যাচ ক-তে সবার ওপরে' : 'প্রতি বিষয়ে পেলেই হতে',
+                      style: const TextStyle(color: cOnSurfaceVariant, fontSize: 12.5)),
                 ]),
               ),
             ),
-          const SizedBox(height: 70),
+            const SizedBox(width: 12),
+            Expanded(
+              child: CardBox(
+                color: const Color(0xFFE3F0E6),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('ক্লাসে ১ম হতে', style: TextStyle(fontWeight: FontWeight.w700, color: cOnSurfaceVariant)),
+                  Text(classGap <= 0 ? 'অভিনন্দন! তুমিই ১ম' : 'গড়ে +${bn(classGap.toStringAsFixed(1))} বেশি',
+                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: cPrimaryContainer)),
+                  Text(classGap <= 0 ? 'সম্পূর্ণ ক্লাসে সবার ওপরে' : 'প্রতি বিষয়ে পেলেই হতে (${classTop.batch}-এর ${classTop.name} এগিয়ে)',
+                      style: const TextStyle(color: cOnSurfaceVariant, fontSize: 12.5)),
+                ]),
+              ),
+            ),
+          ]),
+          const SecTitle('শ্রেণি শিক্ষকের মন্তব্য'),
+          const CardBox(
+            child: Text('খুব ভালো ফলাফল। পদার্থে অসাধারণ। ইংরেজিতে আরেকটু মনোযোগ দিলে সম্পূর্ণ ক্লাসেও ১ম হওয়া সম্ভব।',
+                style: TextStyle(fontWeight: FontWeight.w600, height: 1.5)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------- 14. Batch marksheet ----------
+class BatchMarksheetScreen extends StatefulWidget {
+  const BatchMarksheetScreen({super.key});
+  @override
+  State<BatchMarksheetScreen> createState() => _BatchMarksheetScreenState();
+}
+
+class _BatchMarksheetScreenState extends State<BatchMarksheetScreen> {
+  int chip = 0;
+  int view = 1; // কার্ড / টেবিল
+  String query = '';
+  final batchNames = ['ব্যাচ ক', 'ব্যাচ খ', 'এসএসসি স্পেশাল'];
+
+  @override
+  Widget build(BuildContext context) {
+    final batch = batchNames[chip];
+    final batchObj = store.batches.firstWhere((b) => b.name == batch);
+    var list = store.batchStudents(batch).where((s) => query.isEmpty || s.name.contains(query) || s.roll.contains(query)).toList()
+      ..sort((a, b) => b.total.compareTo(a.total));
+    final highest = list.isEmpty ? 0 : list.first.total;
+
+    return Scaffold(
+      appBar: subBar(context, 'ব্যাচভিত্তিক মার্কশিট', sub: 'ABC UNIT-4 · মাসিক পরীক্ষা ডিসেম্বর'),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
+        children: [
+          Chips(
+            items: ['ব্যাচ ক (${bn(45)})', 'ব্যাচ খ (${bn(38)})', 'এসএসসি স্পেশাল (${bn(52)})'],
+            index: chip,
+            onChanged: (i) => setState(() => chip = i),
+          ),
+          const SizedBox(height: 14),
+          CardBox(
+            color: cPrimary,
+            child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              _d('সর্বোচ্চ', '${bn(highest)}/${bn(600)}'),
+              _d('পাসের হার', '${bn('95.6')}%'),
+              _d('গড় GPA', bn('4.62')),
+              _d('A+ পেয়েছে', '${bn(14)} জন'),
+            ]),
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            onChanged: (v) => setState(() => query = v),
+            decoration: const InputDecoration(
+              hintText: 'নাম বা রোল দিয়ে খুঁজুন',
+              prefixIcon: Icon(Icons.search, color: cOutline),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Seg(items: const ['কার্ড ভিউ', 'টেবিল ভিউ'], index: view, onChanged: (i) => setState(() => view = i)),
+          const SizedBox(height: 14),
+          if (list.isEmpty) const CardBox(child: Text('কোনো শিক্ষার্থী পাওয়া যায়নি')),
+          if (view == 0)
+            for (int i = 0; i < list.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: CardBox(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(children: [
+                    CircleAvatar(
+                      radius: 20,
+                      backgroundColor: i == 0 ? cPrimaryContainer : cSurfaceContainer,
+                      child: Text(bn(i + 1),
+                          style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: i == 0 ? Colors.white : cOnSurfaceVariant)),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(list[i].name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+                        Text('রোল ${list[i].roll} · $batch · ক্লাস ${bn(batchObj.cls)}',
+                            style: const TextStyle(color: cOnSurfaceVariant, fontSize: 12.5)),
+                      ]),
+                    ),
+                    Text(bn(list[i].total),
+                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: cPrimary)),
+                  ]),
+                ),
+              ),
+          if (view == 1)
+            CardBox(
+              padding: EdgeInsets.zero,
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: DataTable(
+                  headingRowColor: WidgetStateProperty.all(cSurfaceLow),
+                  columns: [
+                    const DataColumn(label: Text('রোল ও নাম', style: TextStyle(fontWeight: FontWeight.w800))),
+                    for (final s in ['বাংলা', 'ইংরেজি', 'পদার্থ', 'রসায়ন', 'গণিত', 'আইসিটি'])
+                      DataColumn(label: Text(s, style: const TextStyle(fontWeight: FontWeight.w800)), numeric: true),
+                    const DataColumn(label: Text('মোট', style: TextStyle(fontWeight: FontWeight.w800)), numeric: true),
+                  ],
+                  rows: [
+                    for (int i = 0; i < list.length; i++)
+                      DataRow(cells: [
+                        DataCell(Text('${bn(i + 1)}. ${list[i].name}\n${list[i].roll}')),
+                        for (final m in list[i].marks) DataCell(Text(bn(m))),
+                        DataCell(Text(bn(list[i].total),
+                            style: const TextStyle(fontWeight: FontWeight.w800, color: cPrimary))),
+                      ]),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _d(String label, String value) => Column(children: [
+        Text(value, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
+        Text(label, style: const TextStyle(color: cOnPrimaryContainer, fontSize: 12, fontWeight: FontWeight.w700)),
+      ]);
+}
+
+// ---------- teacher home + 12. result entry ----------
+class TeacherHome extends StatelessWidget {
+  const TeacherHome({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.only(bottom: 24),
+        children: [
+          homeHeader(context, 'স্বাগতম, রাফি আহমেদ', 'ABC UNIT-4 · শিক্ষক প্যানেল · পদার্থ শিক্ষক'),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              CardBox(
+                color: cPrimary,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('আমার বিষয়', style: TextStyle(color: cOnPrimaryContainer, fontWeight: FontWeight.w700)),
+                  const Text('পদার্থ · ক্লাস ৯–১০',
+                      style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 4),
+                  const Text('বিষয়ভিত্তিক শিক্ষক — সব ব্যাচে পদার্থ পড়ান, শুধু পদার্থের নম্বর এন্ট্রি করতে পারবেন',
+                      style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600)),
+                ]),
+              ),
+              const SecTitle('আজকের ক্লাস'),
+              for (final (batch, time) in [('ব্যাচ ক', 'বিকাল ৪:৫০'), ('এসএসসি স্পেশাল', 'সন্ধ্যা ৬:০০'), ('ব্যাচ খ', 'বিকাল ৫:৪০')])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: CardBox(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(color: cSurfaceLow, borderRadius: BorderRadius.circular(12)),
+                        child: const Icon(Icons.science_outlined, color: cPrimaryContainer, size: 20),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('পদার্থ — $batch', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+                          Text(bn(time), style: const TextStyle(color: cOnSurfaceVariant)),
+                        ]),
+                      ),
+                      InkWell(
+                        onTap: () => go(context, const AttendanceScreen()),
+                        child: const Text('উপস্থিতি নিন',
+                            style: TextStyle(color: cPrimaryContainer, fontWeight: FontWeight.w800)),
+                      ),
+                    ]),
+                  ),
+                ),
+              const SizedBox(height: 8),
+              FilledButton.icon(
+                onPressed: () => go(context, const TeacherEntryScreen()),
+                icon: const Icon(Icons.edit_note_outlined),
+                label: const Text('ফলাফল এন্ট্রি করুন'),
+              ),
+            ]),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class TeacherEntryScreen extends StatefulWidget {
+  const TeacherEntryScreen({super.key});
+  @override
+  State<TeacherEntryScreen> createState() => _TeacherEntryScreenState();
+}
+
+class _TeacherEntryScreenState extends State<TeacherEntryScreen> {
+  String batch = 'ব্যাচ ক';
+  final subject = 'পদার্থ'; // শিক্ষকের নিজের বিষয়
+  final exam = TextEditingController(text: 'মাসিক পরীক্ষা — ডিসেম্বর');
+  final full = TextEditingController(text: '100');
+  final Map<String, TextEditingController> ctrls = {};
+
+  @override
+  Widget build(BuildContext context) {
+    final list = store.batchStudents(batch);
+    final subjIdx = subjects.indexOf(subject);
+    for (final s in list) {
+      ctrls.putIfAbsent('${s.roll}-$batch', () => TextEditingController(text: s.marks[subjIdx].toString()));
+    }
+    final done = list.where((s) => (ctrls['${s.roll}-$batch']?.text.trim().isNotEmpty ?? false)).length;
+
+    return Scaffold(
+      appBar: subBar(context, 'শিক্ষকের ফলাফল এন্ট্রি', sub: 'শিক্ষক প্যানেল · রাফি আহমেদ'),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
+        children: [
+          Drop('ব্যাচ',
+              value: batch,
+              items: store.batches.map((b) => b.name).toList(),
+              onChanged: (v) => setState(() => batch = v)),
+          Drop('বিষয় (আপনার বিষয়)', value: subject, items: [subject], onChanged: (_) {}),
+          Field('পরীক্ষার নাম', controller: exam),
+          Field('পূর্ণমান', controller: full, keyboard: TextInputType.number),
+          CardBox(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                const Expanded(
+                    child: Text('এন্ট্রি সম্পন্ন', style: TextStyle(fontWeight: FontWeight.w800))),
+                Text('${bn(done)}/${bn(list.length)}',
+                    style: const TextStyle(fontWeight: FontWeight.w800, color: cPrimaryContainer)),
+              ]),
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(99),
+                child: LinearProgressIndicator(
+                  value: list.isEmpty ? 0 : done / list.length,
+                  minHeight: 9,
+                  backgroundColor: cSurfaceContainer,
+                  color: cPrimaryContainer,
+                ),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 14),
+          if (list.isEmpty) const CardBox(child: Text('এই ব্যাচে নমুনা শিক্ষার্থী নেই')),
+          for (final s in list)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: CardBox(
+                padding: const EdgeInsets.all(14),
+                child: Row(children: [
+                  Avatar(s.name),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(s.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+                      Text('রোল ${s.roll}', style: const TextStyle(color: cOnSurfaceVariant, fontSize: 12.5)),
+                    ]),
+                  ),
+                  SizedBox(
+                    width: 84,
+                    child: TextField(
+                      controller: ctrls['${s.roll}-$batch'],
+                      keyboardType: TextInputType.number,
+                      textAlign: TextAlign.center,
+                      onChanged: (_) => setState(() {}),
+                      decoration: const InputDecoration(hintText: 'নম্বর'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Builder(builder: (_) {
+                    final v = int.tryParse(ctrls['${s.roll}-$batch']?.text.trim() ?? '');
+                    if (v == null) return const Pill('বাকি', bg: cAmberBg, fg: cAmber);
+                    return Pill(gradeOf(v), bg: const Color(0xFFE3F0E6), fg: cPrimaryContainer);
+                  }),
+                ]),
+              ),
+            ),
+          const SizedBox(height: 8),
+          Row(children: [
+            Expanded(
+              child: OutlinedButton(
+                onPressed: () => toast(context, 'খসড়া রাখা হয়েছে'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: cPrimaryContainer,
+                  minimumSize: const Size.fromHeight(52),
+                  side: const BorderSide(color: cPrimaryContainer),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                child: const Text('খসড়া রাখুন', style: TextStyle(fontWeight: FontWeight.w800)),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: FilledButton(
+                onPressed: () {
+                  for (final s in list) {
+                    final v = int.tryParse(ctrls['${s.roll}-$batch']?.text.trim() ?? '');
+                    if (v != null) s.marks[subjIdx] = v.clamp(0, 100);
+                  }
+                  bump();
+                  toast(context, 'ফলাফল প্রকাশিত হয়েছে — রেজাল্ট শীটে দেখা যাবে');
+                },
+                child: const Text('প্রকাশ করুন'),
+              ),
+            ),
+          ]),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------- 15. SMS center ----------
+class SmsScreen extends StatefulWidget {
+  const SmsScreen({super.key});
+  @override
+  State<SmsScreen> createState() => _SmsScreenState();
+}
+
+class _SmsScreenState extends State<SmsScreen> {
+  int cat = 0;
+  String batch = 'ব্যাচ ক';
+  int target = 0;
+  final msg = TextEditingController(
+      text: 'প্রিয় অভিভাবক, {নাম} মাসিক পরীক্ষায় {নম্বর} পেয়েছে। জিপিএ {জিপিএ}। — ABC UNIT-4');
+
+  @override
+  Widget build(BuildContext context) {
+    final batchObj = store.batches.firstWhere((b) => b.name == batch);
+    final chars = msg.text.length;
+    final smsCount = chars == 0 ? 0 : (chars / 70).ceil();
+    return Scaffold(
+      appBar: subBar(context, 'এসএমএস সেন্টার', sub: 'ABC UNIT-4 · অ্যাডমিন'),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
+        children: [
+          CardBox(
+            color: cPrimary,
+            child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('এসএমএস ব্যালেন্স', style: TextStyle(color: cOnPrimaryContainer, fontWeight: FontWeight.w700)),
+                Text(bn(grp(store.smsBalance)),
+                    style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w800)),
+              ]),
+              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                const Text('আজ পাঠানো', style: TextStyle(color: cOnPrimaryContainer, fontWeight: FontWeight.w700)),
+                Text(bn(store.smsToday),
+                    style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
+              ]),
+            ]),
+          ),
+          const SizedBox(height: 16),
+          Seg(items: const ['ফলাফল', 'অনুপস্থিতি', 'নোটিশ'], index: cat, onChanged: (i) => setState(() => cat = i)),
+          const SizedBox(height: 16),
+          Drop('প্রাপক / ব্যাচ',
+              value: batch,
+              items: store.batches.map((b) => b.name).toList(),
+              onChanged: (v) => setState(() => batch = v)),
+          const Text('কোন নম্বরে যাবে',
+              style: TextStyle(fontWeight: FontWeight.w700, color: cOnSurfaceVariant)),
+          const SizedBox(height: 8),
+          Seg(items: const ['অভিভাবক', 'শিক্ষার্থী', 'উভয়'], index: target, onChanged: (i) => setState(() => target = i)),
+          const SizedBox(height: 16),
+          Field('বার্তা',
+              controller: msg,
+              maxLines: 4,
+              onChanged: (_) => setState(() {})),
+          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            Text('${bn(chars)} অক্ষর · ${bn(smsCount)}টি এসএমএস',
+                style: const TextStyle(color: cOnSurfaceVariant, fontWeight: FontWeight.w700)),
+            const Text('{নাম} {নম্বর} {জিপিএ}',
+                style: TextStyle(color: cPrimaryContainer, fontWeight: FontWeight.w800)),
+          ]),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: () {
+              final n = batchObj.count * (target == 2 ? 2 : 1);
+              if (store.smsBalance < n) {
+                toast(context, 'ব্যালেন্স যথেষ্ট নয়');
+                return;
+              }
+              store.smsBalance -= n;
+              store.smsToday += n;
+              store.smsRecent.insert(0, {
+                't': '${['ফলাফল', 'অনুপস্থিতি', 'নোটিশ'][cat]} এসএমএস — $batch (${bn(n)} জন)',
+                'd': 'আজ',
+              });
+              bump();
+              toast(context, '${bn(n)} জনকে এসএমএস পাঠানো হয়েছে (ডেমো)');
+              setState(() {});
+            },
+            icon: const Icon(Icons.send_outlined),
+            label: Text('${bn(batchObj.count * (target == 2 ? 2 : 1))} জনকে এসএমএস পাঠান'),
+          ),
+          const SecTitle('সাম্প্রতিক পাঠানো'),
+          for (final r in store.smsRecent)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: CardBox(
+                padding: const EdgeInsets.all(14),
+                child: Row(children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(color: cSurfaceLow, borderRadius: BorderRadius.circular(12)),
+                    child: const Icon(Icons.sms_outlined, color: cPrimaryContainer, size: 20),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(r['t']!, style: const TextStyle(fontWeight: FontWeight.w800)),
+                      Text(bn(r['d']!), style: const TextStyle(color: cOnSurfaceVariant, fontSize: 12.5)),
+                    ]),
+                  ),
+                  const Pill('সফল', bg: Color(0xFFE3F0E6), fg: cPrimaryContainer),
+                ]),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------- 16. Admission form (long scroll) ----------
+class AdmissionScreen extends StatefulWidget {
+  const AdmissionScreen({super.key});
+  @override
+  State<AdmissionScreen> createState() => _AdmissionScreenState();
+}
+
+class _AdmissionScreenState extends State<AdmissionScreen> {
+  String batch = 'ব্যাচ ক';
+  int cls = 10;
+  int school = 0; // BMSC / BLSC / অন্যান্য
+  int gender = 0;
+  String blood = 'B';
+  String bloodSign = '+';
+  bool gift = false;
+  bool agree = false;
+  final idCtrl = TextEditingController();
+  final rollCtrl = TextEditingController();
+  final nameCtrl = TextEditingController();
+  final schoolCtrl = TextEditingController();
+  final dobCtrl = TextEditingController();
+  String religion = 'ইসলাম';
+  final whatsapp = TextEditingController();
+  final address = TextEditingController();
+  final guardian = TextEditingController();
+  final fatherMob = TextEditingController();
+  final motherMob = TextEditingController();
+  final refer = TextEditingController();
+  final admFee = TextEditingController(text: '1000');
+  final monFee = TextEditingController(text: '1200');
+  final admDate = TextEditingController(text: '২৩/১২/২০২৬');
+  final downPay = TextEditingController(text: '1500');
+
+  int _num(TextEditingController c) => int.tryParse(c.text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+  bool get dupId =>
+      idCtrl.text.trim().isNotEmpty &&
+      store.students.any((s) => s.roll.toLowerCase() == idCtrl.text.trim().toLowerCase());
+
+  Widget sectionCard(String title, IconData icon, List<Widget> children) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: CardBox(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Icon(icon, color: cPrimaryContainer, size: 20),
+            const SizedBox(width: 8),
+            Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: cPrimary)),
+          ]),
+          const SizedBox(height: 14),
+          ...children,
         ]),
       ),
     );
   }
-}
 
-class AddNoticePage extends StatefulWidget {
-  const AddNoticePage({super.key});
   @override
-  State<AddNoticePage> createState() => _AddNoticePageState();
+  Widget build(BuildContext context) {
+    final totalFee = _num(admFee) + _num(monFee);
+    final due = totalFee - _num(downPay);
+    return Scaffold(
+      appBar: subBar(context, 'শিক্ষার্থী ভর্তি ফরম', sub: 'ABC UNIT-4 · STUDENT ADMISSION FORM'),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
+        children: [
+          sectionCard('প্রাতিষ্ঠানিক তথ্য', Icons.business_outlined, [
+            InkWell(
+              onTap: () => toast(context, 'ছবি যোগ করা ডেমোতে বন্ধ আছে'),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 22),
+                decoration: BoxDecoration(
+                  color: cSurfaceLow,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: cOutlineVariant),
+                ),
+                child: const Column(children: [
+                  Icon(Icons.add_a_photo_outlined, color: cPrimaryContainer, size: 30),
+                  SizedBox(height: 6),
+                  Text('ছবি দিন', style: TextStyle(fontWeight: FontWeight.w800)),
+                  Text('পাসপোর্ট সাইজের রঙিন ছবি', style: TextStyle(color: cOnSurfaceVariant, fontSize: 12.5)),
+                ]),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Drop('ব্যাচ',
+                value: batch,
+                items: store.batches.map((b) => b.name).toList(),
+                onChanged: (v) => setState(() {
+                      batch = v;
+                      cls = store.batches.firstWhere((b) => b.name == v).cls;
+                    })),
+            const Text('শ্রেণি (১–১২)', style: TextStyle(fontWeight: FontWeight.w700, color: cOnSurfaceVariant)),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: List.generate(12, (i) {
+                final sel = cls == i + 1;
+                return InkWell(
+                  onTap: () => setState(() => cls = i + 1),
+                  borderRadius: BorderRadius.circular(99),
+                  child: CircleAvatar(
+                    radius: 19,
+                    backgroundColor: sel ? cPrimaryContainer : cSurfaceContainer,
+                    child: Text(bn(i + 1),
+                        style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            color: sel ? Colors.white : cOnSurfaceVariant)),
+                  ),
+                );
+              }),
+            ),
+            const SizedBox(height: 6),
+            Text(cls <= 5 ? 'সেকশন: প্রাইমারি (ক্লাস ১–৫)' : 'সেকশন: হাইস্কুল (ক্লাস ৬–১২)',
+                style: const TextStyle(fontWeight: FontWeight.w800, color: cPrimaryContainer)),
+            const SizedBox(height: 14),
+            Field('শিক্ষার্থী আইডি (ম্যানুয়ালি লিখুন)',
+                controller: idCtrl, hint: 'যেমন: U4-107', onChanged: (_) => setState(() {})),
+            if (dupId)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 14),
+                child: Row(children: [
+                  Icon(Icons.warning_amber_outlined, color: cError, size: 18),
+                  SizedBox(width: 6),
+                  Expanded(
+                      child: Text('এই আইডি আগেই আছে, অন্য আইডি দিন',
+                          style: TextStyle(color: cError, fontWeight: FontWeight.w800))),
+                ]),
+              ),
+            Field('রোল', controller: rollCtrl, hint: 'রোল নম্বর', keyboard: TextInputType.number),
+          ]),
+          sectionCard('শিক্ষার্থীর তথ্য', Icons.person_outline, [
+            Field('নাম (বাংলা) *', controller: nameCtrl, hint: 'শিক্ষার্থীর পূর্ণ নাম'),
+            const Text('স্কুল', style: TextStyle(fontWeight: FontWeight.w700, color: cOnSurfaceVariant)),
+            const SizedBox(height: 8),
+            Seg(items: const ['BMSC', 'BLSC', 'অন্যান্য'], index: school, onChanged: (i) => setState(() => school = i)),
+            const SizedBox(height: 14),
+            if (school == 2)
+              Field('স্কুলের নাম লিখুন', controller: schoolCtrl, hint: 'যেমন: বগুড়া জিলা স্কুল'),
+            Field('জন্ম তারিখ', controller: dobCtrl, hint: 'দিন/মাস/বছর'),
+            Drop('ধর্ম',
+                value: religion,
+                items: const ['ইসলাম', 'হিন্দু', 'খ্রিস্টান', 'বৌদ্ধ', 'অন্যান্য'],
+                onChanged: (v) => setState(() => religion = v)),
+            const Text('লিঙ্গ', style: TextStyle(fontWeight: FontWeight.w700, color: cOnSurfaceVariant)),
+            const SizedBox(height: 8),
+            Seg(items: const ['ছেলে', 'মেয়ে'], index: gender, onChanged: (i) => setState(() => gender = i)),
+            const SizedBox(height: 14),
+            const Text('রক্তের গ্রুপ', style: TextStyle(fontWeight: FontWeight.w700, color: cOnSurfaceVariant)),
+            const SizedBox(height: 8),
+            Row(children: [
+              for (final g in ['A', 'B', 'AB', 'O'])
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: InkWell(
+                    onTap: () => setState(() => blood = g),
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      width: 48,
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      decoration: BoxDecoration(
+                        color: blood == g ? cPrimaryContainer : Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: blood == g ? cPrimaryContainer : cOutlineVariant),
+                      ),
+                      child: Text(g,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: blood == g ? Colors.white : cOnSurfaceVariant)),
+                    ),
+                  ),
+                ),
+              for (final sgn in ['+', '-'])
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: InkWell(
+                    onTap: () => setState(() => bloodSign = sgn),
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      width: 42,
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      decoration: BoxDecoration(
+                        color: bloodSign == sgn ? cPrimaryContainer : Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: bloodSign == sgn ? cPrimaryContainer : cOutlineVariant),
+                      ),
+                      child: Text(sgn,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: bloodSign == sgn ? Colors.white : cOnSurfaceVariant)),
+                    ),
+                  ),
+                ),
+            ]),
+            const SizedBox(height: 14),
+            Field('হোয়াটসঅ্যাপ নম্বর', controller: whatsapp, hint: '01XXXXXXXXX', keyboard: TextInputType.phone),
+            Field('বর্তমান ঠিকানা', controller: address, hint: 'বাসা/গ্রাম, এলাকা, বগুড়া', maxLines: 2),
+          ]),
+          sectionCard('অভিভাবকের তথ্য', Icons.family_restroom_outlined, [
+            Field('অভিভাবকের নাম', controller: guardian, hint: 'অভিভাবকের পূর্ণ নাম'),
+            Field('পিতার মোবাইল *', controller: fatherMob, hint: '01XXXXXXXXX', keyboard: TextInputType.phone),
+            Field('মাতার মোবাইল', controller: motherMob, hint: '01XXXXXXXXX', keyboard: TextInputType.phone),
+            Field('রেফার করেছেন', controller: refer, hint: 'কার মাধ্যমে এসেছেন'),
+          ]),
+          sectionCard('পেমেন্ট তথ্য', Icons.payments_outlined, [
+            CardBox(
+              color: cAmberBg,
+              padding: const EdgeInsets.all(12),
+              child: const Row(children: [
+                Icon(Icons.info_outline, color: cAmber, size: 19),
+                SizedBox(width: 8),
+                Expanded(
+                    child: Text('বেতন অগ্রিম পরিশোধযোগ্য',
+                        style: TextStyle(fontWeight: FontWeight.w800, color: cTertiary))),
+              ]),
+            ),
+            const SizedBox(height: 14),
+            Field('ভর্তি ফি (টাকা)',
+                controller: admFee, keyboard: TextInputType.number, onChanged: (_) => setState(() {})),
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              activeColor: cPrimaryContainer,
+              value: gift,
+              onChanged: (v) => setState(() => gift = v ?? false),
+              title: const Text('গিফট দেওয়া হয়েছে', style: TextStyle(fontWeight: FontWeight.w700)),
+            ),
+            Field('মাসিক বেতন (টাকা)',
+                controller: monFee, keyboard: TextInputType.number, onChanged: (_) => setState(() {})),
+            Field('ভর্তির তারিখ', controller: admDate, hint: 'দিন/মাস/বছর'),
+            Field('ডাউন পেমেন্ট (টাকা)',
+                controller: downPay, keyboard: TextInputType.number, onChanged: (_) => setState(() {})),
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              const Text('মোট ফি', style: TextStyle(fontWeight: FontWeight.w700, color: cOnSurfaceVariant)),
+              Text(tk(totalFee), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+            ]),
+            const SizedBox(height: 6),
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              const Text('বাকি (Due)', style: TextStyle(fontWeight: FontWeight.w700, color: cOnSurfaceVariant)),
+              Text(tk(due < 0 ? 0 : due),
+                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: cError)),
+            ]),
+          ]),
+          sectionCard('শর্তাবলী', Icons.gavel_outlined, [
+            for (final t in [
+              'নোট ফি ও মাসিক ফি জমা দেওয়ার পর অফেরতযোগ্য।',
+              'নির্ধারিত সময়ের মধ্যে মাসিক ফি পরিশোধ করতে হবে।',
+              'একাধিক মাসের বেতন বকেয়া থাকলে কোচিংয়ের সকল সুবিধা স্থগিত করা হবে।',
+              'ভর্তির পর যেকোনো কারণে অনুপস্থিত থাকলেও প্রতি মাসের নির্ধারিত বেতন পরিশোধ করতে হবে।',
+              'প্রতিষ্ঠানের নিয়ম-কানুন মেনে চলতে হবে এবং শৃঙ্খলা বজায় রাখতে হবে।',
+            ])
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Padding(
+                    padding: EdgeInsets.only(top: 7),
+                    child: CircleAvatar(radius: 3.5, backgroundColor: cPrimaryContainer),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(t, style: const TextStyle(fontWeight: FontWeight.w600, height: 1.45))),
+                ]),
+              ),
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              activeColor: cPrimaryContainer,
+              value: agree,
+              onChanged: (v) => setState(() => agree = v ?? false),
+              title: const Text('আমি সত্য তথ্য প্রদান করেছি ও শর্তে সম্মত',
+                  style: TextStyle(fontWeight: FontWeight.w800)),
+            ),
+          ]),
+          FilledButton(
+            onPressed: () {
+              if (nameCtrl.text.trim().isEmpty) {
+                toast(context, 'শিক্ষার্থীর নাম দিন');
+                return;
+              }
+              if (idCtrl.text.trim().isEmpty) {
+                toast(context, 'শিক্ষার্থী আইডি ম্যানুয়ালি লিখুন');
+                return;
+              }
+              if (dupId) {
+                toast(context, 'এই আইডি আগেই আছে, অন্য আইডি দিন');
+                return;
+              }
+              if (!agree) {
+                toast(context, 'শর্তাবলীতে সম্মতির টিক দিন');
+                return;
+              }
+              final dueAmt = due < 0 ? 0 : due;
+              store.students.insert(
+                0,
+                Student(nameCtrl.text.trim(), idCtrl.text.trim(), batch, cls,
+                    whatsapp.text.trim().isEmpty ? fatherMob.text.trim() : whatsapp.text.trim(),
+                    dueAmt, [0, 0, 0, 0, 0, 0]),
+              );
+              final b = store.batches.firstWhere((e) => e.name == batch);
+              b.count++;
+              if (dueAmt > 0) {
+                if (cls <= 5) {
+                  store.dueP += dueAmt;
+                  store.dueCountP++;
+                } else {
+                  store.dueH += dueAmt;
+                  store.dueCountH++;
+                }
+              }
+              bump();
+              toast(context, 'ভর্তি সম্পন্ন: ${nameCtrl.text.trim()} (${cls <= 5 ? 'প্রাইমারি' : 'হাইস্কুল'} সেকশন)');
+              Navigator.pop(context);
+            },
+            child: const Text('ভর্তি সম্পন্ন করুন'),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-class _AddNoticePageState extends State<AddNoticePage> {
-  final _title = TextEditingController();
-  final _body = TextEditingController();
+// ---------- batches (admin add) ----------
+class BatchesScreen extends StatefulWidget {
+  const BatchesScreen({super.key});
+  @override
+  State<BatchesScreen> createState() => _BatchesScreenState();
+}
+
+class _BatchesScreenState extends State<BatchesScreen> {
+  final name = TextEditingController();
+  int cls = 8;
+  final time = TextEditingController();
+  final admFee = TextEditingController();
+  final monFee = TextEditingController();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: abcAppBar('নোটিশ যোগ করুন', 'ABC শিক্ষা পরিবার ইউনিট-৪'),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        TextField(controller: _title, decoration: fieldDec('নোটিশের শিরোনাম')),
-        const SizedBox(height: 14),
-        TextField(controller: _body, maxLines: 5, decoration: fieldDec('বিস্তারিত')),
-        const SizedBox(height: 18),
-        FilledButton(
-          onPressed: () {
-            if (_title.text.trim().isEmpty) { snack(context, 'শিরোনাম লিখুন'); return; }
-            store.addNotice(Notice(_title.text.trim(), _body.text.trim(), '২৩/১২/২০২৬'));
-            snack(context, 'নোটিশ প্রকাশ হয়েছে');
-            Navigator.pop(context);
-          },
-          style: FilledButton.styleFrom(backgroundColor: kGreen, padding: const EdgeInsets.symmetric(vertical: 15)),
-          child: const Text('প্রকাশ করুন', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-        ),
-      ]),
+      appBar: subBar(context, 'ব্যাচ ব্যবস্থাপনা', sub: 'ABC UNIT-4 · মোট ${bn(store.batches.length)}টি ব্যাচ'),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
+        children: [
+          CardBox(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('নতুন ব্যাচ যোগ করুন', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: cPrimary)),
+              const SizedBox(height: 14),
+              Field('ব্যাচের নাম', controller: name, hint: 'যেমন: Falcon'),
+              const Text('ক্লাস (১–১২)', style: TextStyle(fontWeight: FontWeight.w700, color: cOnSurfaceVariant)),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: List.generate(12, (i) {
+                  final sel = cls == i + 1;
+                  return InkWell(
+                    onTap: () => setState(() => cls = i + 1),
+                    child: CircleAvatar(
+                      radius: 19,
+                      backgroundColor: sel ? cPrimaryContainer : cSurfaceContainer,
+                      child: Text(bn(i + 1),
+                          style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: sel ? Colors.white : cOnSurfaceVariant)),
+                    ),
+                  );
+                }),
+              ),
+              const SizedBox(height: 14),
+              Field('সময় ও দিন', controller: time, hint: 'যেমন: শনি–বৃহঃ, বিকাল ৪টা'),
+              Row(children: [
+                Expanded(child: Field('ভর্তি ফি', controller: admFee, keyboard: TextInputType.number)),
+                const SizedBox(width: 12),
+                Expanded(child: Field('মাসিক বেতন', controller: monFee, keyboard: TextInputType.number)),
+              ]),
+              FilledButton.icon(
+                onPressed: () {
+                  if (name.text.trim().isEmpty) {
+                    toast(context, 'ব্যাচের নাম দিন');
+                    return;
+                  }
+                  store.batches.add(Batch(
+                    name.text.trim(),
+                    cls,
+                    0,
+                    time.text.trim().isEmpty ? 'সময় পরে ঠিক হবে' : time.text.trim(),
+                    int.tryParse(admFee.text) ?? 0,
+                    int.tryParse(monFee.text) ?? 0,
+                  ));
+                  bump();
+                  toast(context, 'ব্যাচ যোগ হয়েছে: ${name.text.trim()}');
+                  setState(() => name.clear());
+                },
+                icon: const Icon(Icons.add),
+                label: const Text('ব্যাচ যোগ করুন'),
+              ),
+            ]),
+          ),
+          const SecTitle('চলমান ব্যাচ'),
+          for (final b in store.batches)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: CardBox(
+                padding: const EdgeInsets.all(14),
+                child: Row(children: [
+                  Container(
+                    width: 50,
+                    height: 50,
+                    decoration: BoxDecoration(
+                      color: b.primary ? const Color(0xFFE1F0FA) : const Color(0xFFE3F0E6),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Icon(Icons.class_outlined,
+                        color: b.primary ? const Color(0xFF1565C0) : cPrimaryContainer),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('${b.name} — ক্লাস ${bn(b.cls)}',
+                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+                      Text('${bn(b.time)} · ${bn(b.count)} জন · মাসিক ${tk(b.monFee)}',
+                          style: const TextStyle(color: cOnSurfaceVariant, fontSize: 12.5)),
+                    ]),
+                  ),
+                  Pill(b.primary ? 'প্রাইমারি' : 'হাইস্কুল',
+                      bg: b.primary ? const Color(0xFFE1F0FA) : const Color(0xFFE3F0E6),
+                      fg: b.primary ? const Color(0xFF1565C0) : cPrimaryContainer),
+                ]),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------- teachers (subject-based) ----------
+class TeachersScreen extends StatefulWidget {
+  const TeachersScreen({super.key});
+  @override
+  State<TeachersScreen> createState() => _TeachersScreenState();
+}
+
+class _TeachersScreenState extends State<TeachersScreen> {
+  final name = TextEditingController();
+  String subject = 'পদার্থ';
+  final classes = TextEditingController();
+  final phone = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: subBar(context, 'শিক্ষক তালিকা', sub: 'ABC UNIT-4 · বিষয়ভিত্তিক শিক্ষক'),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
+        children: [
+          CardBox(
+            color: cSurfaceLow,
+            child: const Text('শিক্ষক ব্যাচভিত্তিক নন — প্রত্যেকে নিজের বিষয় পড়ান নির্দিষ্ট ক্লাসে, নম্বর এন্ট্রিও শুধু নিজের বিষয়ের।',
+                style: TextStyle(fontWeight: FontWeight.w700, color: cOnSurfaceVariant)),
+          ),
+          const SecTitle('শিক্ষকগণ'),
+          for (final t in store.teachers)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: CardBox(
+                padding: const EdgeInsets.all(14),
+                child: Row(children: [
+                  Avatar(t.name),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(t.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+                      Text('${t.subject} শিক্ষক · ${bn(t.classes)}',
+                          style: const TextStyle(color: cOnSurfaceVariant, fontSize: 12.5)),
+                      Text(t.phone, style: const TextStyle(color: cOutline, fontSize: 12.5)),
+                    ]),
+                  ),
+                  Pill(t.subject, bg: cSecondaryContainer, fg: cPrimary),
+                ]),
+              ),
+            ),
+          const SecTitle('নতুন শিক্ষক যোগ করুন'),
+          CardBox(
+            child: Column(children: [
+              Field('শিক্ষকের নাম', controller: name, hint: 'পূর্ণ নাম'),
+              Drop('বিষয়',
+                  value: subject,
+                  items: const ['বাংলা', 'ইংরেজি', 'পদার্থ', 'রসায়ন', 'উচ্চতর গণিত', 'গণিত', 'আইসিটি', 'জীববিজ্ঞান'],
+                  onChanged: (v) => setState(() => subject = v)),
+              Field('কোন ক্লাসে পড়াবেন', controller: classes, hint: 'যেমন: ক্লাস ৯–১০'),
+              Field('মোবাইল নম্বর', controller: phone, hint: '01XXXXXXXXX', keyboard: TextInputType.phone),
+              FilledButton.icon(
+                onPressed: () {
+                  if (name.text.trim().isEmpty) {
+                    toast(context, 'শিক্ষকের নাম দিন');
+                    return;
+                  }
+                  store.teachers.add(Teacher(name.text.trim(), subject,
+                      classes.text.trim().isEmpty ? 'ক্লাস পরে ঠিক হবে' : classes.text.trim(),
+                      phone.text.trim()));
+                  bump();
+                  toast(context, 'শিক্ষক যোগ হয়েছে: ${name.text.trim()} ($subject)');
+                  setState(() => name.clear());
+                },
+                icon: const Icon(Icons.add),
+                label: const Text('শিক্ষক যোগ করুন'),
+              ),
+            ]),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------- notices ----------
+class NoticesScreen extends StatefulWidget {
+  const NoticesScreen({super.key});
+  @override
+  State<NoticesScreen> createState() => _NoticesScreenState();
+}
+
+class _NoticesScreenState extends State<NoticesScreen> {
+  final ctrl = TextEditingController();
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: subBar(context, 'নোটিশ', sub: 'ABC UNIT-4'),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
+        children: [
+          for (final n in store.notices)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: CardBox(
+                padding: const EdgeInsets.all(14),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(color: cAmberBg, borderRadius: BorderRadius.circular(12)),
+                    child: const Icon(Icons.campaign_outlined, color: cAmber, size: 20),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(n, style: const TextStyle(fontWeight: FontWeight.w700, height: 1.45))),
+                ]),
+              ),
+            ),
+          const SecTitle('নতুন নোটিশ'),
+          CardBox(
+            child: Column(children: [
+              Field('নোটিশ লিখুন', controller: ctrl, hint: 'নোটিশের লেখা', maxLines: 3),
+              FilledButton.icon(
+                onPressed: () {
+                  if (ctrl.text.trim().isEmpty) {
+                    toast(context, 'নোটিশ লিখুন');
+                    return;
+                  }
+                  store.notices.insert(0, ctrl.text.trim());
+                  bump();
+                  toast(context, 'নোটিশ প্রকাশিত হয়েছে');
+                  setState(() => ctrl.clear());
+                },
+                icon: const Icon(Icons.campaign_outlined),
+                label: const Text('নোটিশ প্রকাশ করুন'),
+              ),
+            ]),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------- student profile ----------
+class StudentProfileScreen extends StatelessWidget {
+  const StudentProfileScreen({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final me = store.me;
+    Widget row(String k, String v) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 9),
+          child: Row(children: [
+            Expanded(child: Text(k, style: const TextStyle(color: cOnSurfaceVariant, fontWeight: FontWeight.w700))),
+            Text(v, style: const TextStyle(fontWeight: FontWeight.w800)),
+          ]),
+        );
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 6, 18, 24),
+        children: [
+          homeHeader(context, 'প্রোফাইল', 'ABC UNIT-4 · শিক্ষার্থী'),
+          const SizedBox(height: 12),
+          CardBox(
+            child: Column(children: [
+              const Logo(size: 72),
+              const SizedBox(height: 10),
+              Text(me.name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+              Text('রোল ${me.roll} · ${me.batch} · ক্লাস ${bn(me.cls)}',
+                  style: const TextStyle(color: cOnSurfaceVariant, fontWeight: FontWeight.w600)),
+            ]),
+          ),
+          const SizedBox(height: 14),
+          CardBox(
+            child: Column(children: [
+              row('মোবাইল', me.phone),
+              row('সেকশন', me.primary ? 'প্রাইমারি' : 'হাইস্কুল'),
+              row('বকেয়া', me.due == 0 ? 'নেই' : tk(me.due)),
+              row('ব্যাচে মেধাক্রম', posBn(store.rankIn(me, store.batchStudents(me.batch)))),
+              row('ক্লাসে মেধাক্রম', posBn(store.rankIn(me, store.classStudents(me.cls)))),
+            ]),
+          ),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: () => go(context, const MarksheetScreen()),
+            icon: const Icon(Icons.description_outlined),
+            label: const Text('আমার মার্কশিট দেখুন'),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () => Navigator.pushReplacement(
+                context, MaterialPageRoute(builder: (_) => const LoginScreen())),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: cError,
+              minimumSize: const Size.fromHeight(52),
+              side: const BorderSide(color: cErrorContainer),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            icon: const Icon(Icons.logout),
+            label: const Text('লগআউট', style: TextStyle(fontWeight: FontWeight.w800)),
+          ),
+        ],
+      ),
     );
   }
 }
