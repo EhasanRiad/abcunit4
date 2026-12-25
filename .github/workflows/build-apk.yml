@@ -58,6 +58,10 @@ jobs:
           rm -rf assets && cp -r /tmp/assets_bak assets
           rm -f android/app/build.gradle.kts
           cp /tmp/app_build_gradle_bak android/app/build.gradle
+          # flutter create-এর ডিফল্ট টেস্ট (MyApp খোঁজে) ও flutter_lints include বাদ —
+          # আমাদের অ্যাপ ক্লাস AbcApp, টেস্ট ফোল্ডার রিপোতে নেই
+          rm -rf test
+          printf '# ABC Unit-4 analyzer config (flutter_lints ব্যবহার হয় না)\nanalyzer:\n  language:\n    strict-casts: false\n' > analysis_options.yaml
 
       - name: OTA ইনস্টলার (MainActivity + FileProvider) বসানো
         run: |
