@@ -146,6 +146,56 @@ class DueInfo {
   }
 }
 
+
+/// সুপার অ্যাডমিনের রিমোট কনফিগ (app_config টেবিল)। টেবিল না থাকলে/অফলাইনে
+/// সব ফিচার চালু ধরে নেওয়া হয় — SQL Run করার আগেও অ্যাপ ভাঙবে না।
+class AppConfig {
+  Map<String, bool> features;
+  bool maintenance;
+  String announcement;
+  double smsPrice;
+  AppConfig({
+    Map<String, bool>? features,
+    this.maintenance = false,
+    this.announcement = '',
+    this.smsPrice = 0.5,
+  }) : features = features ?? {for (final k in featureKeys) k: true};
+
+  static const featureKeys = [
+    'sms', 'notice', 'sheet', 'results', 'attendance',
+    'fee', 'backup', 'registration', 'student_portal',
+  ];
+  static const featureNames = {
+    'sms': 'এসএমএস সেন্টার',
+    'notice': 'নোটিশ',
+    'sheet': 'শীট প্রদান',
+    'results': 'ফলাফল প্রকাশ',
+    'attendance': 'উপস্থিতি',
+    'fee': 'ফি সংগ্রহ',
+    'backup': 'ব্যাকাপ',
+    'registration': 'নতুন রেজিস্ট্রেশন',
+    'student_portal': 'শিক্ষার্থী পোর্টাল',
+  };
+
+  bool on(String key) => features[key] != false;
+
+  factory AppConfig.fromRow(DbRow r) {
+    final f = <String, bool>{for (final k in featureKeys) k: true};
+    final raw = r['features'];
+    if (raw is Map) {
+      for (final k in featureKeys) {
+        if (raw[k] is bool) f[k] = raw[k] as bool;
+      }
+    }
+    return AppConfig(
+      features: f,
+      maintenance: r['maintenance'] == true,
+      announcement: str(r['announcement']),
+      smsPrice: numv(r['sms_price']) == 0 ? 0.5 : numv(r['sms_price']),
+    );
+  }
+}
+
 class Store extends ChangeNotifier {
   DbRow? profile;
   String? role;
@@ -156,8 +206,116 @@ class Store extends ChangeNotifier {
       smsLog = [], attendance = [], sheets = [], sheetDists = [], activityLog = [];
   Map<String, String> settings = {};
 
-  bool get isAdmin => role == 'admin';
-  bool get isTeacher => role == 'teacher';
+  AppConfig config = AppConfig();
+
+  /// সুপার অ্যাডমিনের টেস্ট মোড: null = আসল রোল, নইলে
+  /// 'admin' | 'teacher' | 'staff' | 'student' হিসেবে দেখা।
+  /// ডাটাবেজে আসল প্রোফাইল/রোল বদলায় না।
+  String? viewAs;
+  Map<String, dynamic>? _realPortal;
+
+  bool get isSuper => role == 'super_admin';
+  String? get effRole =>
+      viewAs ?? (role == 'super_admin' ? 'admin' : role);
+  bool get isAdmin => effRole == 'admin';
+  bool get isTeacher => effRole == 'teacher';
+  bool get isStaff => effRole == 'staff';
+  bool featureOn(String key) => config.on(key);
+  void refresh() => notifyListeners();
+
+  /// টেস্ট মোডে শিক্ষক হলে আসল শিক্ষক প্রোফাইলের বিষয়/ক্লাস ব্যবহার হয়,
+  /// যাতে নম্বর এন্ট্রির নিজ-বিষয় লজিক ঠিকভাবে টেস্ট করা যায়।
+  DbRow? get effProfile {
+    if (viewAs == 'teacher') {
+      final t = teachers.where((x) => x['active'] != false).toList();
+      if (t.isNotEmpty) return t.first;
+      return {
+        ...?profile,
+        'name': 'টেস্ট শিক্ষক',
+        'role': 'teacher',
+        'subject': subjects.first,
+        'classes': [for (var i = 1; i <= 12; i++) i],
+      };
+    }
+    if (viewAs == 'staff') {
+      return {...?profile, 'name': 'টেস্ট স্টাফ', 'role': 'staff'};
+    }
+    return profile;
+  }
+
+  String get roleLabel => switch (effRole) {
+        'admin' => isSuper && viewAs == null ? 'সুপার অ্যাডমিন' : 'পরিচালক',
+        'teacher' => 'শিক্ষক',
+        'staff' => 'স্টাফ',
+        'student' => 'শিক্ষার্থী',
+        _ => '',
+      };
+
+  /// টেস্ট মোড বদলানো। শিক্ষার্থী মোডে সক্রিয় শিক্ষার্থী না থাকলে false।
+  bool setViewAs(String? mode) {
+    if (mode == 'student') {
+      final portal = _buildTestPortal();
+      if (portal == null) return false;
+      _realPortal ??= this.portal;
+      this.portal = portal;
+    } else if (viewAs == 'student') {
+      portal = _realPortal;
+      _realPortal = null;
+    }
+    viewAs = mode;
+    notifyListeners();
+    return true;
+  }
+
+  Map<String, dynamic>? _buildTestPortal() {
+    if (activeStudents.isEmpty) return null;
+    final st = activeStudents.first;
+    final att = attendance.where((a) => a['student_id'] == st['id']).toList();
+    return {
+      'student': {
+        ...st,
+        'batch_name': str(batchById(st['batch_id'])?['name']),
+      },
+      'payments':
+          payments.where((x) => x['student_id'] == st['id']).toList(),
+      'results': <DbRow>[],
+      'routine': routine.where((r) => r['batch_id'] == st['batch_id']).map((r) {
+        final t =
+            profiles.where((x) => x['id'] == r['teacher_id']).toList();
+        return {...r, 'teacher_name': t.isEmpty ? '' : str(t.first['name'])};
+      }).toList(),
+      'notices': notices,
+      'attendance': {
+        'total': att.length,
+        'present': att.where((a) => a['status'] == 'present').length,
+        'absent': att.where((a) => a['status'] == 'absent').length,
+        'leave': att.where((a) => a['status'] == 'leave').length,
+      },
+    };
+  }
+
+  Future<void> loadConfig() async {
+    try {
+      final row =
+          await sb.from('app_config').select().eq('id', 1).maybeSingle();
+      if (row != null) config = AppConfig.fromRow(DbRow.from(row));
+      notifyListeners();
+    } catch (_) {
+      // app_config টেবিল এখনো তৈরি না হলে ডিফল্ট (সব চালু) থাকবে
+    }
+  }
+
+  Future<void> saveConfig() async {
+    await sb.from('app_config').upsert({
+      'id': 1,
+      'features': config.features,
+      'maintenance': config.maintenance,
+      'announcement': config.announcement,
+      'sms_price': config.smsPrice,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    }, onConflict: 'id');
+    notifyListeners();
+  }
   int get smsBalance => intv(settings['sms_balance']);
   List<DbRow> get activeStudents =>
       students.where((s) => s['status'] == 'active').toList();
@@ -228,6 +386,7 @@ class Store extends ChangeNotifier {
     sheetDists = extra[1];
     activityLog = extra[2];
     notifyListeners();
+    await loadConfig();
   }
 
   DueInfo studentDue(DbRow st) {

@@ -593,6 +593,22 @@ class _AdmissionPageState extends State<AdmissionPage> {
         ]),
       );
 
+  // একটাই লেবেল (উপরে), ঘরের ভেতরে শুধু উদাহরণ — ডাবল প্লেসহোল্ডার নেই
+  static const _placeholders = {
+    'name': 'শিক্ষার্থীর পূর্ণ নাম',
+    'roll': 'যেমন: ৫',
+    'schoolName': 'স্কুলের নাম লিখুন',
+    'guardian': 'অভিভাবকের পুরো নাম',
+    'father': '01XXXXXXXXX',
+    'mother': '01XXXXXXXXX',
+    'fee': 'টাকার পরিমাণ',
+    'monthly': 'টাকার পরিমাণ',
+    'course': 'টাকার পরিমাণ',
+    'first': 'টাকার পরিমাণ',
+    'total': 'টাকার পরিমাণ',
+    'down': 'টাকার পরিমাণ',
+  };
+
   Widget _tf(String key, String label,
           {TextInputType? kb, String? hint, ValueChanged<String>? onChanged}) =>
       field(
@@ -601,7 +617,8 @@ class _AdmissionPageState extends State<AdmissionPage> {
             controller: ctl(key),
             keyboardType: kb,
             onChanged: onChanged,
-            decoration: inputDec(label, hint: hint),
+            decoration:
+                inputDec('', hint: hint ?? _placeholders[key] ?? 'লিখুন'),
           ));
 
   @override
@@ -611,12 +628,47 @@ class _AdmissionPageState extends State<AdmissionPage> {
       return monthKey(d);
     });
     if (!feeMonths.contains(feeStart)) feeMonths.insert(0, feeStart);
+    Widget stepPill(String text, bool active) => Expanded(
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            decoration: BoxDecoration(
+                color: active
+                    ? Colors.white
+                    : Colors.white.withValues(alpha: .16),
+                borderRadius: BorderRadius.circular(99)),
+            child: Text(text,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    color: active ? primary : const Color(0xFFCDE8D2),
+                    fontWeight: FontWeight.w800,
+                    fontSize: 12.5)),
+          ),
+        );
     return Scaffold(
-      appBar: AppBar(
-          title: Text(widget.existing == null
-              ? 'শিক্ষার্থী ভর্তি ফরম'
-              : 'শিক্ষার্থীর তথ্য সম্পাদনা')),
-      body: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
+      body: SafeArea(
+        bottom: false,
+        child: Column(children: [
+          CurveHeader(
+            title: widget.existing == null
+                ? 'ভর্তি ফরম'
+                : 'শিক্ষার্থীর তথ্য সম্পাদনা',
+            subtitle: widget.existing == null
+                ? 'নতুন শিক্ষার্থী ভর্তি'
+                : 'তথ্য বদলে সংরক্ষণ করুন',
+            leading: headerIconBtn(
+                Icons.arrow_back, () => Navigator.pop(context)),
+            child: Row(children: [
+              stepPill('১ শিক্ষার্থী', true),
+              const SizedBox(width: 8),
+              stepPill('২ অভিভাবক', false),
+              const SizedBox(width: 8),
+              stepPill('৩ ফি', false),
+            ]),
+          ),
+          Expanded(
+            child: ListView(
+                padding: const EdgeInsets.only(top: 8, bottom: 24),
+                children: [
         _sec('প্রাতিষ্ঠানিক তথ্য', [
           field(
               'ব্যাচ',
@@ -655,8 +707,10 @@ class _AdmissionPageState extends State<AdmissionPage> {
                     labelStyle: TextStyle(
                         color: classLevel == i ? Colors.white : onSurface,
                         fontWeight: FontWeight.w700),
-                    backgroundColor: Colors.white,
-                    side: const BorderSide(color: outline),
+                    backgroundColor: inputFill,
+                    side: BorderSide.none,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(99)),
                     showCheckmark: false,
                   ),
               ])),
@@ -683,7 +737,7 @@ class _AdmissionPageState extends State<AdmissionPage> {
             ),
         ]),
         _sec('শিক্ষার্থীর তথ্য', [
-          _tf('name', 'নাম (বাংলায়) *'),
+          _tf('name', 'নাম *', hint: 'শিক্ষার্থীর পূর্ণ নাম'),
           field(
               'স্কুল',
               chipWrap(['BMSC', 'BLSC', 'অন্যান্য'],
@@ -698,7 +752,7 @@ class _AdmissionPageState extends State<AdmissionPage> {
                     InkWell(
                       onTap: () => _pickDate('dob'),
                       child: InputDecorator(
-                        decoration: inputDec('জন্ম তারিখ'),
+                        decoration: inputDec(''),
                         child: Text(ctl('dob').text.isEmpty
                             ? 'তারিখ বাছুন'
                             : fmtDate(ctl('dob').text)),
@@ -710,7 +764,7 @@ class _AdmissionPageState extends State<AdmissionPage> {
                     'ধর্ম',
                     DropdownButtonFormField<String>(
                       value: ctl('religion').text,
-                      decoration: inputDec('ধর্ম'),
+                      decoration: inputDec('ধর্ম বাছুন'),
                       items: [
                         for (final r in ['ইসলাম', 'হিন্দু', 'বৌদ্ধ', 'খ্রিস্টান', 'অন্যান্য'])
                           DropdownMenuItem(value: r, child: Text(r)),
@@ -737,8 +791,10 @@ class _AdmissionPageState extends State<AdmissionPage> {
                     labelStyle: TextStyle(
                         color: blood == v ? Colors.white : onSurface,
                         fontWeight: FontWeight.w700),
-                    backgroundColor: Colors.white,
-                    side: const BorderSide(color: outline),
+                    backgroundColor: inputFill,
+                    side: BorderSide.none,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(99)),
                     showCheckmark: false,
                   ),
               ])),
@@ -788,7 +844,7 @@ class _AdmissionPageState extends State<AdmissionPage> {
                     InkWell(
                       onTap: () => _pickDate('date'),
                       child: InputDecorator(
-                        decoration: inputDec('ভর্তির তারিখ'),
+                        decoration: inputDec(''),
                         child: Text(fmtDate(ctl('date').text)),
                       ),
                     ))),
@@ -798,7 +854,7 @@ class _AdmissionPageState extends State<AdmissionPage> {
                     'বেতন শুরুর মাস',
                     DropdownButtonFormField<String>(
                       value: feeStart,
-                      decoration: inputDec('বেতন শুরুর মাস'),
+                      decoration: inputDec('মাস বাছুন'),
                       items: [
                         for (final m in feeMonths)
                           DropdownMenuItem(value: m, child: Text(monthLabel(m))),
@@ -855,7 +911,10 @@ class _AdmissionPageState extends State<AdmissionPage> {
             ),
           ),
         ),
-      ]),
+                ]),
+          ),
+        ]),
+      ),
     );
   }
 }

@@ -25,6 +25,9 @@ class _AttendancePageState extends State<AttendancePage> {
 
   @override
   Widget build(BuildContext context) {
+    if (!store.featureOn('attendance')) {
+      return Scaffold(body: SafeArea(child: featureOffBody('উপস্থিতি')));
+    }
     return ListenableBuilder(
       listenable: store,
       builder: (_, __) {
@@ -571,6 +574,11 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (!store.featureOn('fee')) {
+      return Scaffold(
+          appBar: AppBar(title: const Text('ফি সংগ্রহ')),
+          body: featureOffBody('ফি সংগ্রহ'));
+    }
     return ListenableBuilder(
       listenable: store,
       builder: (_, __) {

@@ -3,7 +3,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'auth.dart';
 import 'config.dart';
+import 'super_admin.dart';
 import 'data.dart';
 import 'widgets.dart';
 
@@ -352,8 +354,8 @@ class _RoutinePageState extends State<RoutinePage> {
         ? batchId
         : (store.batches.isEmpty ? '' : str(store.batches.first['id']));
     var d = day;
-    var subject = store.isTeacher && str(store.profile?['subject']).isNotEmpty
-        ? str(store.profile!['subject'])
+    var subject = store.isTeacher && str(store.effProfile?['subject']).isNotEmpty
+        ? str(store.effProfile!['subject'])
         : subjects.first;
     var teacherId = '';
     final start = TextEditingController(text: '16:00');
@@ -672,6 +674,11 @@ class NoticesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!store.featureOn('notice')) {
+      return Scaffold(
+          appBar: AppBar(title: const Text('নোটিশ')),
+          body: featureOffBody('নোটিশ'));
+    }
     return ListenableBuilder(
       listenable: store,
       builder: (_, __) => Scaffold(
@@ -855,6 +862,11 @@ class _SheetsPageState extends State<SheetsPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (!store.featureOn('sheet')) {
+      return Scaffold(
+          appBar: AppBar(title: const Text('শীট প্রদান')),
+          body: featureOffBody('শীট প্রদান'));
+    }
     return ListenableBuilder(
       listenable: store,
       builder: (_, __) {
@@ -918,7 +930,7 @@ class _SheetsPageState extends State<SheetsPage> {
                 children: [
                   Text('শীট প্রদান'),
                   Text('ব্যাচভিত্তিক লেকচার শীট বিতরণ',
-                      style: TextStyle(fontSize: 12, color: muted)),
+                      style: TextStyle(fontSize: 12, color: Color(0xFFCDE8D2))),
                 ]),
           ),
           body: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
@@ -1223,6 +1235,11 @@ class _SmsPageState extends State<SmsPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (!store.featureOn('sms')) {
+      return Scaffold(
+          appBar: AppBar(title: const Text('এসএমএস সেন্টার')),
+          body: featureOffBody('এসএমএস সেন্টার'));
+    }
     return ListenableBuilder(
       listenable: store,
       builder: (_, __) => Scaffold(
@@ -1519,21 +1536,14 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
 
 /* ---------------- সেটিংস + ব্যাকাপ ---------------- */
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key});
+  final VoidCallback? onLogout;
+  const SettingsPage({super.key, this.onLogout});
   @override
   State<SettingsPage> createState() => _SettingsPageState();
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  final code = TextEditingController();
-  final smsBal = TextEditingController();
   bool busy = false;
-
-  @override
-  void initState() {
-    super.initState();
-    smsBal.text = '${store.smsBalance}';
-  }
 
   Future<void> _backup() async {
     setState(() => busy = true);
@@ -1558,8 +1568,7 @@ class _SettingsPageState extends State<SettingsPage> {
         'activity_log': store.activityLog,
       };
       final dir = await getTemporaryDirectory();
-      final file = File(
-          '${dir.path}/ABC-Unit4-Backup-${todayStr()}.json');
+      final file = File('${dir.path}/ABC-Unit4-Backup-${todayStr()}.json');
       await file.writeAsString(
           const JsonEncoder.withIndent('  ').convert(data));
       await store.logActivity('ব্যাকাপ ডাউনলোড করেছেন', 'অ্যাপ থেকে JSON');
@@ -1572,146 +1581,307 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
+  void _instituteInfo() {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Row(children: [
+          Image.asset('assets/logo.png', width: 42, height: 42),
+          const SizedBox(width: 10),
+          const Expanded(child: Text('ABC শিক্ষা পরিবার ইউনিট-৪')),
+        ]),
+        content: const Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('স্বপ্ন থেকে শ্রেষ্ঠত্বের পথে',
+                  style: TextStyle(
+                      color: primary, fontWeight: FontWeight.w700)),
+              SizedBox(height: 10),
+              Text('ঠিকানা: স্নিগ্ধা আবাসিক এলাকা রোড ০২, উপশহর, বগুড়া',
+                  style: TextStyle(height: 1.45)),
+              Text('হটলাইন: ০১৭১০-৬৯৬০৬৯', style: TextStyle(height: 1.45)),
+              Text('ইমেইল: abcunit4@gmail.com',
+                  style: TextStyle(height: 1.45)),
+              Text('ফেসবুক: facebook.com/abcunit4',
+                  style: TextStyle(height: 1.45)),
+            ]),
+        actions: [
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('ঠিক আছে')),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _approvalCode() async {
+    final code = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('অনুমোদন কোড বদলান'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Text('নতুন অ্যাডমিন/শিক্ষক রেজিস্ট্রেশনে এই কোড লাগবে।',
+              style: TextStyle(color: muted, fontSize: 13)),
+          const SizedBox(height: 14),
+          TextField(
+              controller: code, decoration: inputDec('নতুন কোড লিখুন')),
+        ]),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('বাতিল')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('কোড বদলান')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    if (code.text.trim().length < 4) {
+      if (mounted) {
+        toast(context, 'কোড কমপক্ষে ৪ অক্ষরের দিন।', error: true);
+      }
+      return;
+    }
+    await sb.from('settings').upsert({
+      'key': 'approval_code',
+      'value': code.text.trim(),
+    }, onConflict: 'key');
+    await store.logActivity('অনুমোদন কোড বদলেছেন');
+    await store.loadAll();
+    if (mounted) toast(context, 'অনুমোদন কোড বদল হয়েছে।');
+  }
+
+  Future<void> _smsBalance() async {
+    final bal = TextEditingController(text: '${store.smsBalance}');
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('SMS ব্যালেন্স'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text('বর্তমান ব্যালেন্স: ${bn(store.smsBalance)}টি',
+              style: const TextStyle(color: muted)),
+          const SizedBox(height: 14),
+          TextField(
+              controller: bal,
+              keyboardType: TextInputType.number,
+              decoration: inputDec('নতুন ব্যালেন্স (টি) লিখুন')),
+        ]),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('বাতিল')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('সেট করুন')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final v = intv(bal.text);
+    await sb.from('settings').upsert({
+      'key': 'sms_balance',
+      'value': '$v',
+    }, onConflict: 'key');
+    await store.logActivity('এসএমএস ব্যালেন্স সেট করেছেন', '${bn(v)}টি');
+    await store.loadAll();
+    if (mounted) toast(context, 'SMS ব্যালেন্স ${bn(v)}টি সেট হয়েছে।');
+  }
+
+  Future<void> _logout() async {
+    if (!await confirmDlg(context, 'লগআউট করবেন?', 'আবার লগইন করতে হবে।')) {
+      return;
+    }
+    await doLogout();
+    if (!mounted) return;
+    Navigator.popUntil(context, (r) => r.isFirst);
+    widget.onLogout?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: store,
-      builder: (_, __) => Scaffold(
-        appBar: AppBar(title: const Text('সেটিংস')),
-        body: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
-          card(
-            child: Row(children: [
-              Image.asset('assets/logo.png', width: 52, height: 52),
-              const SizedBox(width: 13),
+      builder: (_, __) {
+        final p = store.effProfile;
+        return Scaffold(
+          body: SafeArea(
+            bottom: false,
+            child: Column(children: [
+              CurveHeader(
+                title: 'সেটিংস',
+                subtitle: 'প্রতিষ্ঠান ও অ্যাপ ব্যবস্থাপনা',
+                leading: headerIconBtn(
+                    Icons.arrow_back, () => Navigator.pop(context)),
+                bottomPad: 46,
+              ),
               Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                child: ListView(
+                    padding: const EdgeInsets.only(bottom: 24),
                     children: [
-                      const Text('ABC শিক্ষা পরিবার ইউনিট-৪',
-                          style: TextStyle(
-                              fontWeight: FontWeight.w800, fontSize: 16)),
-                      Text(
-                          'অ্যাপ সংস্করণ v${bn(appVersionName)} (কোড ${bn(appVersionCode)})',
-                          style: const TextStyle(color: muted)),
-                      Text(
-                          '${str(store.profile?['name'])} · ${store.isAdmin ? 'অ্যাডমিন' : 'শিক্ষক'} · ${bn(store.profile?['phone'])}',
-                          style: const TextStyle(color: muted, fontSize: 12.5)),
+                      Transform.translate(
+                        offset: const Offset(0, -30),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: floatingCard(
+                            child: Row(children: [
+                              CircleAvatar(
+                                radius: 27,
+                                backgroundColor: primary,
+                                child: Text(
+                                    str(p?['name']).trim().isEmpty
+                                        ? '?'
+                                        : String.fromCharCode(
+                                            str(p?['name']).trim().runes.first),
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.w800)),
+                              ),
+                              const SizedBox(width: 13),
+                              Expanded(
+                                child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(str(p?['name']),
+                                          style: const TextStyle(
+                                              fontSize: 17,
+                                              fontWeight: FontWeight.w800)),
+                                      Text('মোবাইল ${bn(p?['phone'])}',
+                                          style: const TextStyle(
+                                              color: muted, fontSize: 12.5)),
+                                    ]),
+                              ),
+                              pill(store.roleLabel, primaryContainer),
+                            ]),
+                          ),
+                        ),
+                      ),
+                      Transform.translate(
+                        offset: const Offset(0, -18),
+                        child: Column(children: [
+                          sectionTitle('প্রতিষ্ঠান'),
+                          card(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            child: Column(children: [
+                              settingRow(Icons.info_outline,
+                                  'প্রতিষ্ঠানের তথ্য', 'নাম, ঠিকানা ও হটলাইন',
+                                  onTap: _instituteInfo),
+                              if (store.isAdmin) ...[
+                                const Divider(height: 1, indent: 70),
+                                settingRow(Icons.key_outlined,
+                                    'অনুমোদন কোড বদলান',
+                                    'শিক্ষক / অ্যাডমিন রেজিস্ট্রেশন',
+                                    onTap: _approvalCode),
+                              ],
+                            ]),
+                          ),
+                          sectionTitle('অ্যাপ ও ডেটা'),
+                          card(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            child: Column(children: [
+                              settingRow(
+                                Icons.sms_outlined,
+                                'এসএমএস ব্যালেন্স',
+                                'বর্তমান ব্যালেন্স',
+                                trailing: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text('${bn(store.smsBalance)}টি',
+                                          style: const TextStyle(
+                                              color: primaryContainer,
+                                              fontWeight: FontWeight.w800)),
+                                      const SizedBox(width: 8),
+                                      if (store.isAdmin) pill('রিচার্জ', primary),
+                                    ]),
+                                onTap: store.isAdmin ? _smsBalance : null,
+                              ),
+                              if (store.featureOn('backup')) ...[
+                                const Divider(height: 1, indent: 70),
+                                settingRow(Icons.backup_outlined,
+                                    'ব্যাকাপ ও রিস্টোর',
+                                    'সব ডেটা JSON ফাইলে শেয়ার করুন',
+                                    trailing: busy
+                                        ? const SizedBox(
+                                            width: 20,
+                                            height: 20,
+                                            child: CircularProgressIndicator(
+                                                strokeWidth: 2.2))
+                                        : null,
+                                    onTap: busy ? null : _backup),
+                              ],
+                              if (store.isAdmin) ...[
+                                const Divider(height: 1, indent: 70),
+                                settingRow(Icons.history, 'কার্যক্রম লগ',
+                                    'কে কখন কী করেছেন',
+                                    onTap: () => Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                            builder: (_) =>
+                                                const ActivityLogPage()))),
+                              ],
+                              if (store.isSuper && store.viewAs == null) ...[
+                                const Divider(height: 1, indent: 70),
+                                settingRow(Icons.shield, 'সুপার অ্যাডমিন প্যানেল',
+                                    'টগল · আপডেট · টেস্ট মোড',
+                                    trailing: pill('SUPER', primary),
+                                    onTap: () => Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                            builder: (_) =>
+                                                const SuperAdminPage()))),
+                              ],
+                            ]),
+                          ),
+                          if (store.viewAs == null)
+                            Padding(
+                              padding:
+                                  const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                              child: Material(
+                                color: const Color(0xFFFDECEC),
+                                borderRadius: BorderRadius.circular(24),
+                                child: InkWell(
+                                  onTap: _logout,
+                                  borderRadius: BorderRadius.circular(24),
+                                  child: const Padding(
+                                    padding:
+                                        EdgeInsets.symmetric(vertical: 15),
+                                    child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Icon(Icons.logout,
+                                              color: errColor, size: 20),
+                                          SizedBox(width: 8),
+                                          Text('লগআউট',
+                                              style: TextStyle(
+                                                  color: errColor,
+                                                  fontWeight: FontWeight.w800,
+                                                  fontSize: 15.5)),
+                                        ]),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 14),
+                            child: Text(
+                                'ABC UNIT-4 · v${bn(appVersionName)} (বিল্ড ${bn(appVersionCode)})',
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                    color: muted, fontSize: 12)),
+                          ),
+                        ]),
+                      ),
                     ]),
               ),
             ]),
           ),
-          if (store.isAdmin)
-            card(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('অনুমোদন কোড বদলান',
-                        style: TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 4),
-                    const Text(
-                        'নতুন অ্যাডমিন/শিক্ষক রেজিস্ট্রেশনে এই কোড লাগবে।',
-                        style: TextStyle(color: muted, fontSize: 12.5)),
-                    const SizedBox(height: 12),
-                    field('নতুন কোড',
-                        TextField(controller: code, decoration: inputDec('নতুন অনুমোদন কোড'))),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: () async {
-                          if (code.text.trim().length < 4) {
-                            return toast(context,
-                                'কোড কমপক্ষে ৪ অক্ষরের দিন।',
-                                error: true);
-                          }
-                          await sb.from('settings').upsert({
-                            'key': 'approval_code',
-                            'value': code.text.trim(),
-                          }, onConflict: 'key');
-                          await store.logActivity('অনুমোদন কোড বদলেছেন');
-                          code.clear();
-                          await store.loadAll();
-                          if (context.mounted) {
-                            toast(context, 'অনুমোদন কোড বদল হয়েছে।');
-                          }
-                        },
-                        style:
-                            FilledButton.styleFrom(backgroundColor: primary),
-                        child: const Text('কোড বদলান'),
-                      ),
-                    ),
-                  ]),
-            ),
-          if (store.isAdmin)
-            card(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('SMS ব্যালেন্স সেট করুন',
-                        style: TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 4),
-                    Text('বর্তমান ব্যালেন্স: ${bn(store.smsBalance)}টি',
-                        style: const TextStyle(color: muted, fontSize: 12.5)),
-                    const SizedBox(height: 12),
-                    field(
-                        'ব্যালেন্স (টি)',
-                        TextField(
-                            controller: smsBal,
-                            keyboardType: TextInputType.number,
-                            decoration: inputDec('ব্যালেন্স'))),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: () async {
-                          final v = intv(smsBal.text);
-                          await sb.from('settings').upsert({
-                            'key': 'sms_balance',
-                            'value': '$v',
-                          }, onConflict: 'key');
-                          await store.logActivity(
-                              'এসএমএস ব্যালেন্স সেট করেছেন', '${bn(v)}টি');
-                          await store.loadAll();
-                          if (context.mounted) {
-                            toast(context, 'SMS ব্যালেন্স ${bn(v)}টি সেট হয়েছে।');
-                          }
-                        },
-                        style:
-                            FilledButton.styleFrom(backgroundColor: primary),
-                        child: const Text('ব্যালেন্স সেট করুন'),
-                      ),
-                    ),
-                  ]),
-            ),
-          card(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('ব্যাকাপ',
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 4),
-                  const Text(
-                      'সব ডেটা JSON ফাইল হিসেবে শেয়ার/সেভ করুন। ফেরত আনা (restore) ওয়েব থেকে করা যাবে।',
-                      style: TextStyle(color: muted, fontSize: 12.5)),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: FilledButton.icon(
-                      onPressed: busy ? null : _backup,
-                      icon: const Icon(Icons.backup_outlined),
-                      label: const Text('ব্যাকাপ JSON শেয়ার করুন'),
-                      style: FilledButton.styleFrom(backgroundColor: primary),
-                    ),
-                  ),
-                ]),
-          ),
-        ]),
-      ),
+        );
+      },
     );
   }
 }

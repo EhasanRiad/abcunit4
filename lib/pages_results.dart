@@ -137,6 +137,11 @@ class ExamsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!store.featureOn('results')) {
+      return Scaffold(
+          appBar: AppBar(title: const Text('পরীক্ষা ও ফলাফল')),
+          body: featureOffBody('ফলাফল প্রকাশ'));
+    }
     return ListenableBuilder(
       listenable: store,
       builder: (_, __) => Scaffold(
@@ -248,8 +253,8 @@ class _MarksEntryPageState extends State<MarksEntryPage> {
   @override
   void initState() {
     super.initState();
-    if (store.isTeacher && str(store.profile?['subject']).isNotEmpty) {
-      subject = str(store.profile!['subject']);
+    if (store.isTeacher && str(store.effProfile?['subject']).isNotEmpty) {
+      subject = str(store.effProfile!['subject']);
     }
     _fill();
   }

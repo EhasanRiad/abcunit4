@@ -56,8 +56,13 @@ class StudentHomePage extends StatelessWidget {
     final notices = _rows('notices');
 
     return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
-      pageHead('আসসালামু আলাইকুম, ${str(me['name']).split(' ').last}',
-          '${str(me['student_id'])} · রোল ${bn(me['roll'])} · ক্লাস ${bn(me['class_level'])} · ${str(me['batch_name'])}'),
+      CurveHeader(
+        title: 'আসসালামু আলাইকুম, ${str(me['name']).split(' ').last}',
+        subtitle:
+            '${str(me['student_id'])} · রোল ${bn(me['roll'])} · ক্লাস ${bn(me['class_level'])} · ${str(me['batch_name'])}',
+        leading: headerLogo(),
+      ),
+      announcementBanner(),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         child: Container(
@@ -174,9 +179,11 @@ class StudentHomePage extends StatelessWidget {
           ]),
         ),
       ],
-      pageHead('নোটিশ'),
-      if (notices.isEmpty) emptyState('কোনো নোটিশ নেই'),
-      for (final n in notices.take(5))
+      if (store.featureOn('notice')) pageHead('নোটিশ'),
+      if (store.featureOn('notice') && notices.isEmpty)
+        emptyState('কোনো নোটিশ নেই'),
+      if (store.featureOn('notice'))
+        for (final n in notices.take(5))
         card(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
@@ -281,6 +288,9 @@ class StudentResultsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!store.featureOn('results')) {
+      return SafeArea(child: featureOffBody('ফলাফল প্রকাশ'));
+    }
     final results = _rows('results');
     final avgPct = results.isEmpty
         ? 0.0
@@ -536,7 +546,9 @@ class StudentProfileTab extends StatelessWidget {
           ]),
         );
     return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
-      pageHead('আমার প্রোফাইল'),
+      const CurveHeader(
+          title: 'আমার প্রোফাইল', subtitle: 'ABC UNIT-4 · শিক্ষার্থী'),
+      const SizedBox(height: 8),
       card(
         child: Row(children: [
           avatarOf(str(me['name']), r: 30),
