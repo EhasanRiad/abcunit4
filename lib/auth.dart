@@ -187,10 +187,10 @@ class _LoginPageState extends State<LoginPage> {
                   title: 'ABC UNIT-4 কোচিং',
                   subtitle: 'স্বপ্ন থেকে শ্রেষ্ঠত্বের পথে',
                   leading: headerLogo(size: 54),
-                  bottomPad: 54,
+                  bottomPad: 18,
                 ),
                 Transform.translate(
-                  offset: const Offset(0, -34),
+                  offset: const Offset(0, 0),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 18),
                     child: floatingCard(
@@ -209,8 +209,11 @@ class _LoginPageState extends State<LoginPage> {
                             style: SegmentedButton.styleFrom(
                               selectedBackgroundColor: primary,
                               selectedForegroundColor: Colors.white,
-                              backgroundColor: inputFill,
-                              side: BorderSide.none,
+                              backgroundColor: surfaceLow,
+                              side: const BorderSide(color: outline),
+                              minimumSize: const Size(0, 52),
+                              textStyle: const TextStyle(
+                                  fontSize: 16.5, fontWeight: FontWeight.w700),
                             ),
                           )
                         else
@@ -225,8 +228,11 @@ class _LoginPageState extends State<LoginPage> {
                             style: SegmentedButton.styleFrom(
                               selectedBackgroundColor: primary,
                               selectedForegroundColor: Colors.white,
-                              backgroundColor: inputFill,
-                              side: BorderSide.none,
+                              backgroundColor: surfaceLow,
+                              side: const BorderSide(color: outline),
+                              minimumSize: const Size(0, 52),
+                              textStyle: const TextStyle(
+                                  fontSize: 16.5, fontWeight: FontWeight.w700),
                             ),
                           ),
                         const SizedBox(height: 20),
@@ -282,7 +288,7 @@ class _LoginPageState extends State<LoginPage> {
                           const SizedBox(height: 6),
                           SizedBox(
                             width: double.infinity,
-                            height: 54,
+                            height: 56,
                             child: FilledButton(
                               onPressed: busy
                                   ? null
@@ -303,8 +309,8 @@ class _LoginPageState extends State<LoginPage> {
                                           ? 'রেজিস্ট্রেশন করুন'
                                           : 'লগইন করুন',
                                       style: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w800)),
+                                          fontSize: 17.5,
+                                          fontWeight: FontWeight.w700)),
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -329,7 +335,7 @@ class _LoginPageState extends State<LoginPage> {
                               padding: EdgeInsets.only(top: 6),
                               child: Text('নতুন রেজিস্ট্রেশন এখন বন্ধ আছে।',
                                   style: TextStyle(
-                                      color: muted, fontSize: 12.5)),
+                                      color: muted, fontSize: 14.5)),
                             ),
                         ],
                       ]),
@@ -337,7 +343,7 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ),
                 const Text('ABC শিক্ষা পরিবার ইউনিট-৪ · বগুড়া',
-                    style: TextStyle(color: muted, fontSize: 12)),
+                    style: TextStyle(color: muted, fontSize: 14)),
                 const SizedBox(height: 24),
               ]),
             ),

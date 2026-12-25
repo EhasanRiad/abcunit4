@@ -59,10 +59,10 @@ Widget _superHeader(String title, String sub) => CurveHeader(
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
-              color: mint, borderRadius: BorderRadius.circular(99)),
+              color: paleGreen, borderRadius: BorderRadius.circular(99)),
           child: const Text('SUPER ADMIN',
               style: TextStyle(
-                  color: primary, fontSize: 10.5, fontWeight: FontWeight.w800)),
+                  color: primary, fontSize: 13, fontWeight: FontWeight.w800)),
         ),
       ],
     );
@@ -101,7 +101,7 @@ class _SuperDashboard extends StatelessWidget {
           child: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
             _superHeader('সুপার অ্যাডমিন', 'প্ল্যাটফর্ম কন্ট্রোল · ABC UNIT-4'),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+              padding: const EdgeInsets.fromLTRB(18, 14, 16, 0),
               child: floatingCard(
                 child: Column(children: [
                   Row(children: [
@@ -129,7 +129,7 @@ class _SuperDashboard extends StatelessWidget {
             ),
             if (store.config.maintenance)
               Container(
-                margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                margin: const EdgeInsets.fromLTRB(18, 12, 16, 0),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
@@ -147,7 +147,7 @@ class _SuperDashboard extends StatelessWidget {
               ),
             sectionTitle('কুইক কন্ট্রোল'),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 18),
               child: GridView.count(
                 crossAxisCount: 2,
                 shrinkWrap: true,
@@ -175,16 +175,16 @@ class _SuperDashboard extends StatelessWidget {
                 _viewRow(context, Icons.shield, 'সুপার অ্যাডমিন',
                     'আসল প্যানেল (এখন এখানেই আছেন)', null,
                     active: store.viewAs == null),
-                const Divider(height: 1, indent: 70),
+                const Divider(height: 1, indent: 84),
                 _viewRow(context, Icons.admin_panel_settings_outlined,
                     'পরিচালক', 'সাধারণ অ্যাডমিনের হোম ও সব পেজ', 'admin'),
-                const Divider(height: 1, indent: 70),
+                const Divider(height: 1, indent: 84),
                 _viewRow(context, Icons.school_outlined, 'শিক্ষক',
                     'শিক্ষকের হোম, নম্বর এন্ট্রি, উপস্থিতি', 'teacher'),
-                const Divider(height: 1, indent: 70),
+                const Divider(height: 1, indent: 84),
                 _viewRow(context, Icons.badge_outlined, 'স্টাফ',
                     'সীমিত পেজ: ফি, উপস্থিতি, শীট, নোটিশ', 'staff'),
-                const Divider(height: 1, indent: 70),
+                const Divider(height: 1, indent: 84),
                 _viewRow(context, Icons.person_outline, 'শিক্ষার্থী',
                     'প্রথম সক্রিয় শিক্ষার্থীর পোর্টাল', 'student'),
               ]),
@@ -202,10 +202,10 @@ class _SuperDashboard extends StatelessWidget {
                       title: Text(
                           '${str(l['actor_name'])} ${str(l['action'])}',
                           style: const TextStyle(
-                              fontWeight: FontWeight.w700, fontSize: 14)),
+                              fontWeight: FontWeight.w700, fontSize: 15)),
                       subtitle: Text(
                           '${str(l['details'])} · ${fmtDateTime(l['created_at'])}',
-                          style: const TextStyle(fontSize: 12)),
+                          style: const TextStyle(fontSize: 14)),
                     ),
                 ]),
               ),
@@ -217,11 +217,11 @@ class _SuperDashboard extends StatelessWidget {
 
   Widget _miniStat(String label, String value, String sub) =>
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: const TextStyle(color: muted, fontSize: 12.5)),
+        Text(label, style: const TextStyle(color: muted, fontSize: 14.5)),
         const SizedBox(height: 3),
         Text(value,
-            style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800)),
-        Text(sub, style: const TextStyle(color: muted, fontSize: 11.5)),
+            style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+        Text(sub, style: const TextStyle(color: muted, fontSize: 14)),
       ]);
 
   Widget _viewRow(BuildContext context, IconData icon, String label,
@@ -317,7 +317,7 @@ class _SuperToggles extends StatelessWidget {
                   toggleRow(_meta[k]!.$1, AppConfig.featureNames[k]!,
                       _meta[k]!.$2, store.config.on(k),
                       (v) => _set(context, k, v)),
-                  if (k != 'fee') const Divider(height: 1, indent: 70),
+                  if (k != 'fee') const Divider(height: 1, indent: 84),
                 ],
               ]),
             ),
@@ -330,12 +330,12 @@ class _SuperToggles extends StatelessWidget {
                       _meta[k]!.$2, store.config.on(k),
                       (v) => _set(context, k, v)),
                   if (k != 'student_portal')
-                    const Divider(height: 1, indent: 70),
+                    const Divider(height: 1, indent: 84),
                 ],
               ]),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+              padding: const EdgeInsets.fromLTRB(18, 14, 16, 0),
               child: Container(
                 decoration: BoxDecoration(
                     color: const Color(0xFFFDECEC),
@@ -354,7 +354,7 @@ class _SuperToggles extends StatelessWidget {
               child: Text(
                   'টগল বদলালেই সবার অ্যাপে কার্যকর — নতুন বিল্ড লাগবে না। ওয়েবসাইটে এই টগল এখনো কাজ করে না, শুধু অ্যাপে।',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: muted, fontSize: 12.5, height: 1.4)),
+                  style: TextStyle(color: muted, fontSize: 14.5, height: 1.4)),
             ),
           ]),
     );
@@ -475,7 +475,7 @@ class _SuperUpdateState extends State<_SuperUpdate> {
     return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
       _superHeader('অ্যাপ আপডেট', 'শুধু সুপার অ্যাডমিন আপডেট প্রকাশ করতে পারে'),
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+        padding: const EdgeInsets.fromLTRB(18, 14, 16, 0),
         child: floatingCard(
           child: Row(children: [
             Container(
@@ -492,12 +492,12 @@ class _SuperUpdateState extends State<_SuperUpdate> {
                   children: [
                     Text('বর্তমান ভার্সন v${bn(appVersionName)}',
                         style: const TextStyle(
-                            fontSize: 16.5, fontWeight: FontWeight.w800)),
+                            fontSize: 17, fontWeight: FontWeight.w800)),
                     Text(
                         latest == null
                             ? 'বিল্ড ${bn(appVersionCode)} · সার্ভারে কোনো আপডেট প্রকাশ করা নেই'
                             : 'বিল্ড ${bn(appVersionCode)} · সার্ভারে সর্বশেষ v${bn(latest!.name)} (কোড ${bn(latest!.code)})',
-                        style: const TextStyle(color: muted, fontSize: 12.5)),
+                        style: const TextStyle(color: muted, fontSize: 14.5)),
                   ]),
             ),
             pill('সর্বশেষ', primaryContainer),
@@ -554,7 +554,7 @@ class _SuperUpdateState extends State<_SuperUpdate> {
         ]),
       ),
       Container(
-        margin: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+        margin: const EdgeInsets.fromLTRB(18, 6, 16, 0),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
             color: paleGreen, borderRadius: BorderRadius.circular(18)),
@@ -720,23 +720,9 @@ class _SuperUsersState extends State<_SuperUsers> {
             leading: headerLogo(),
             child: TextField(
               onChanged: (v) => setState(() => q = v),
-              style: const TextStyle(color: Colors.white),
-              decoration: InputDecoration(
-                hintText: 'নাম বা মোবাইল দিয়ে খুঁজুন',
-                hintStyle: const TextStyle(color: Color(0xFFB9D8C0)),
-                prefixIcon: const Icon(Icons.search, color: mint),
-                filled: true,
-                fillColor: Colors.white.withValues(alpha: .14),
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(99),
-                    borderSide: BorderSide.none),
-                enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(99),
-                    borderSide: BorderSide.none),
-                focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(99),
-                    borderSide: const BorderSide(color: mint)),
-                contentPadding: const EdgeInsets.symmetric(vertical: 13),
+              style: const TextStyle(fontSize: 17, color: onSurface),
+              decoration: inputDec('নাম বা মোবাইল দিয়ে খুঁজুন').copyWith(
+                prefixIcon: const Icon(Icons.search, color: muted, size: 26),
               ),
             ),
           ),
@@ -756,7 +742,7 @@ class _SuperUsersState extends State<_SuperUsers> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 11),
                       child: Row(children: [
-                        avatarOf(str(p['name']), r: 21),
+                        avatarOf(str(p['name']), r: 24),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -768,7 +754,7 @@ class _SuperUsersState extends State<_SuperUsers> {
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                             fontWeight: FontWeight.w800,
-                                            fontSize: 15)),
+                                            fontSize: 16)),
                                   ),
                                   const SizedBox(width: 7),
                                   pill(_roleLabel(p),
@@ -777,7 +763,7 @@ class _SuperUsersState extends State<_SuperUsers> {
                                 Text(
                                     '${bn(p['phone'])}${active ? '' : ' · নিষ্ক্রিয়'}',
                                     style: const TextStyle(
-                                        color: muted, fontSize: 12.5)),
+                                        color: muted, fontSize: 14.5)),
                               ]),
                         ),
                         Switch(
@@ -793,7 +779,7 @@ class _SuperUsersState extends State<_SuperUsers> {
                   );
                 }),
                 if (i != list.length - 1)
-                  const Divider(height: 1, indent: 70),
+                  const Divider(height: 1, indent: 84),
               ],
             ]),
           ),
@@ -805,7 +791,7 @@ class _SuperUsersState extends State<_SuperUsers> {
                   'বর্তমান ${bn(store.smsBalance)}টি',
                   trailing: pill('+ যোগ', primaryContainer),
                   onTap: _addSms),
-              const Divider(height: 1, indent: 70),
+              const Divider(height: 1, indent: 84),
               settingRow(Icons.key_outlined, 'পাসওয়ার্ড রিসেট',
                   'কারো পাসওয়ার্ড ভুলে গেলে',
                   onTap: () => showDialog(
@@ -823,7 +809,7 @@ class _SuperUsersState extends State<_SuperUsers> {
                           ],
                         ),
                       )),
-              const Divider(height: 1, indent: 70),
+              const Divider(height: 1, indent: 84),
               settingRow(Icons.history, 'কার্যক্রম লগ দেখুন',
                   'কে কখন কী করেছেন',
                   onTap: () => Navigator.push(
@@ -833,12 +819,12 @@ class _SuperUsersState extends State<_SuperUsers> {
             ]),
           ),
           Container(
-            margin: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+            margin: const EdgeInsets.fromLTRB(18, 14, 16, 0),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-                color: primary, borderRadius: BorderRadius.circular(24)),
+                color: primary, borderRadius: BorderRadius.circular(20)),
             child: const Row(children: [
-              Icon(Icons.shield, color: mint, size: 26),
+              Icon(Icons.shield, color: Colors.white, size: 28),
               SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -848,12 +834,12 @@ class _SuperUsersState extends State<_SuperUsers> {
                           style: TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w800,
-                              fontSize: 15)),
+                              fontSize: 17.5)),
                       Text(
                           'ডাটাবেজে আলাদা রোল: super_admin\nশুধু এই আইডিতেই এই প্যানেল খুলবে।',
                           style: TextStyle(
-                              color: Color(0xFFCDE8D2),
-                              fontSize: 12.5,
+                              color: Color(0xFFDCF2E2),
+                              fontSize: 14.5,
                               height: 1.4)),
                     ]),
               ),

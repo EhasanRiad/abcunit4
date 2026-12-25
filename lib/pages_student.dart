@@ -64,12 +64,12 @@ class StudentHomePage extends StatelessWidget {
       ),
       announcementBanner(),
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
         child: Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFF00331C), primary, primaryContainer],
+              colors: [Color(0xFF124D28), primary, primaryContainer],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -77,7 +77,7 @@ class StudentHomePage extends StatelessWidget {
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('আমার অগ্রগতি',
-                style: TextStyle(color: Color(0xFFCDE8D2), fontSize: 13.5)),
+                style: TextStyle(color: Color(0xFFDCF2E2), fontSize: 15)),
             const SizedBox(height: 6),
             Row(crossAxisAlignment: CrossAxisAlignment.baseline,
                 textBaseline: TextBaseline.alphabetic, children: [
@@ -90,7 +90,7 @@ class StudentHomePage extends StatelessWidget {
               const SizedBox(width: 8),
               Text('গড় · গ্রেড ${gradeOf(avgPct)}',
                   style: const TextStyle(
-                      color: Color(0xFFCDE8D2), fontWeight: FontWeight.w600)),
+                      color: Color(0xFFDCF2E2), fontWeight: FontWeight.w600)),
             ]),
             const SizedBox(height: 12),
             ClipRRect(
@@ -115,7 +115,7 @@ class StudentHomePage extends StatelessWidget {
         ),
       ),
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        padding: const EdgeInsets.fromLTRB(18, 8, 16, 0),
         child: Row(children: [
           Expanded(
               child: statCard(
@@ -148,10 +148,10 @@ class StudentHomePage extends StatelessWidget {
                   children: [
                     Text(str(r['subject']),
                         style: const TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 15.5)),
+                            fontWeight: FontWeight.w800, fontSize: 16.5)),
                     Text(
                         '${bn(r['start_time'])} – ${bn(r['end_time'])}${str(r['teacher_name']).isNotEmpty ? ' · ${str(r['teacher_name'])}' : ''}${str(r['room']).isNotEmpty ? ' · রুম ${bn(r['room'])}' : ''}',
-                        style: const TextStyle(color: muted, fontSize: 12.5)),
+                        style: const TextStyle(color: muted, fontSize: 14.5)),
                   ]),
             ),
           ]),
@@ -168,10 +168,10 @@ class StudentHomePage extends StatelessWidget {
                   children: [
                     Text(str(last['exam_name']),
                         style: const TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 16)),
+                            fontWeight: FontWeight.w800, fontSize: 17)),
                     Text(
                         'মোট ${bn(numv(last['total']).round())}/${bn(numv(last['full_total']).round())} · ব্যাচে ${ordinal(intv(last['batch_pos']))} · ক্লাসে ${ordinal(intv(last['class_pos']))}',
-                        style: const TextStyle(color: muted, fontSize: 12.5)),
+                        style: const TextStyle(color: muted, fontSize: 14.5)),
                   ]),
             ),
             pill(gradeOf(lastPct), primaryContainer),
@@ -193,7 +193,7 @@ class StudentHomePage extends StatelessWidget {
                   child: Text(str(n['title']),
                       style: const TextStyle(fontWeight: FontWeight.w800))),
               Text(fmtDate(n['created_at']),
-                  style: const TextStyle(color: muted, fontSize: 12)),
+                  style: const TextStyle(color: muted, fontSize: 14)),
             ]),
             if (str(n['body']).isNotEmpty) ...[
               const SizedBox(height: 6),
@@ -206,10 +206,10 @@ class StudentHomePage extends StatelessWidget {
 
   Widget _heroStat(String k, String v) =>
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(k, style: const TextStyle(color: Color(0xFFA9D3B2), fontSize: 11.5)),
+        Text(k, style: const TextStyle(color: Color(0xFFA9D3B2), fontSize: 14)),
         Text(v,
             style: const TextStyle(
-                color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
+                color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
       ]);
 }
 
@@ -229,7 +229,7 @@ class _StudentRoutinePageState extends State<StudentRoutinePage> {
     return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
       pageHead('আমার রুটিন', str(_me['batch_name'])),
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 18),
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(children: [
@@ -271,10 +271,10 @@ class _StudentRoutinePageState extends State<StudentRoutinePage> {
                   children: [
                     Text(str(r['subject']),
                         style: const TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 15.5)),
+                            fontWeight: FontWeight.w800, fontSize: 16.5)),
                     Text(
                         '${bn(r['start_time'])} – ${bn(r['end_time'])}${str(r['teacher_name']).isNotEmpty ? ' · ${str(r['teacher_name'])}' : ''}${str(r['room']).isNotEmpty ? ' · রুম ${bn(r['room'])}' : ''}',
-                        style: const TextStyle(color: muted, fontSize: 12.5)),
+                        style: const TextStyle(color: muted, fontSize: 14.5)),
                   ]),
             ),
           ]),
@@ -312,7 +312,7 @@ class StudentResultsPage extends StatelessWidget {
     return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
       pageHead('আমার সকল ফলাফল'),
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 18),
         child: Row(children: [
           Expanded(
               child: statCard('গড়', '${bn(avgPct.toStringAsFixed(1))}% ${gradeOf(avgPct)}',
@@ -349,10 +349,10 @@ class StudentResultsPage extends StatelessWidget {
                     children: [
                       Text(str(r['exam_name']),
                           style: const TextStyle(
-                              fontWeight: FontWeight.w800, fontSize: 15.5)),
+                              fontWeight: FontWeight.w800, fontSize: 16.5)),
                       Text(
                           'মোট ${bn(numv(r['total']).round())}/${bn(numv(r['full_total']).round())} · ${bn(pct.toStringAsFixed(1))}% · ব্যাচে ${ordinal(intv(r['batch_pos']))}/${bn(r['batch_count'])} · ক্লাসে ${ordinal(intv(r['class_pos']))}/${bn(r['class_count'])}',
-                          style: const TextStyle(color: muted, fontSize: 12.5)),
+                          style: const TextStyle(color: muted, fontSize: 14.5)),
                     ]),
               ),
               pill(gradeOf(pct), primaryContainer),
@@ -393,11 +393,11 @@ class PortalResultPage extends StatelessWidget {
               Text('$scope ${ordinal(pos)}',
                   style: TextStyle(
                       fontWeight: FontWeight.w800,
-                      fontSize: 16,
+                      fontSize: 17,
                       color: pos == 1 ? Colors.white : primary)),
               Text('${bn(count)} জনের মধ্যে',
                   style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 14,
                       color: pos == 1 ? onPrimaryContainer : muted)),
               const SizedBox(height: 6),
               Text(
@@ -406,7 +406,7 @@ class PortalResultPage extends StatelessWidget {
                       : '১ম হতে গড়ে আরো +${bn(gap.toStringAsFixed(1))} নম্বর লাগত',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                      fontSize: 12.5,
+                      fontSize: 14.5,
                       fontWeight: FontWeight.w600,
                       color: pos == 1 ? Colors.white : onSurface)),
             ]),
@@ -438,7 +438,7 @@ class PortalResultPage extends StatelessWidget {
                         children: [
                           Text(str(me['name']),
                               style: const TextStyle(
-                                  fontSize: 18, fontWeight: FontWeight.w800)),
+                                  fontSize: 19, fontWeight: FontWeight.w800)),
                           Text(
                               'আইডি ${str(me['student_id'])} · রোল ${bn(me['roll'])} · ${str(me['batch_name'])}',
                               style: const TextStyle(color: muted)),
@@ -447,14 +447,14 @@ class PortalResultPage extends StatelessWidget {
                   Column(children: [
                     Text('${bn(total.round())}/${bn(full.round())}',
                         style: const TextStyle(
-                            fontSize: 20,
+                            fontSize: 22,
                             fontWeight: FontWeight.w800,
                             color: primary)),
                     Text(
                         '${bn(pct.toStringAsFixed(1))}% · GPA ${bn(gpaOf(pct).toStringAsFixed(2))} · ${gradeOf(pct)}',
                         style: const TextStyle(
                             color: muted,
-                            fontSize: 12.5,
+                            fontSize: 14.5,
                             fontWeight: FontWeight.w600)),
                   ]),
                 ]),
@@ -509,7 +509,7 @@ class PortalResultPage extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 18),
           child: SizedBox(
             height: 52,
             child: FilledButton.icon(
@@ -540,7 +540,7 @@ class StudentProfileTab extends StatelessWidget {
           child: Row(children: [
             Expanded(
                 child:
-                    Text(k, style: const TextStyle(color: muted, fontSize: 13.5))),
+                    Text(k, style: const TextStyle(color: muted, fontSize: 15))),
             Text(v.isEmpty ? '—' : v,
                 style: const TextStyle(fontWeight: FontWeight.w600)),
           ]),
@@ -557,7 +557,7 @@ class StudentProfileTab extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(str(me['name']),
                   style: const TextStyle(
-                      fontSize: 19, fontWeight: FontWeight.w800)),
+                      fontSize: 20, fontWeight: FontWeight.w800)),
               Text(
                   'আইডি ${str(me['student_id'])} · রোল ${bn(me['roll'])} · ক্লাস ${bn(me['class_level'])} · ${str(me['batch_name'])}',
                   style: const TextStyle(color: muted)),
@@ -570,7 +570,7 @@ class StudentProfileTab extends StatelessWidget {
       card(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('ফি বিবরণ',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
           kv('ভর্তি ফি', money(me['admission_fee'])),
           kv('মাসিক ফি', money(me['monthly_fee'])),
@@ -583,7 +583,7 @@ class StudentProfileTab extends StatelessWidget {
       card(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('ব্যক্তিগত তথ্য',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
           kv('স্কুল',
               me['school_type'] == 'Others' ? str(me['school_name']) : str(me['school_type'])),
@@ -605,14 +605,14 @@ class StudentProfileTab extends StatelessWidget {
                   children: [
                     Text(money(p['amount']),
                         style: const TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 16)),
+                            fontWeight: FontWeight.w800, fontSize: 17)),
                     Text(
                         '${monthLabel(str(p['month']))} · ${str(p['receipt_no'])} · ${fmtDate(p['created_at'])}',
-                        style: const TextStyle(color: muted, fontSize: 12.5)),
+                        style: const TextStyle(color: muted, fontSize: 14.5)),
                     if (str(p['collected_by_name']).isNotEmpty)
                       Text('গ্রহণকারী: ${str(p['collected_by_name'])}',
                           style:
-                              const TextStyle(color: muted, fontSize: 12.5)),
+                              const TextStyle(color: muted, fontSize: 14.5)),
                   ]),
             ),
           ]),
