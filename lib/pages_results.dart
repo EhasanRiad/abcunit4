@@ -74,7 +74,7 @@ class ExamsPage extends StatelessWidget {
               20, 20, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Text('নতুন পরীক্ষা তৈরি',
-                style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+                style: TextStyle(fontSize: 17.5, fontWeight: FontWeight.w800)),
             const SizedBox(height: 16),
             field('পরীক্ষার নাম',
                 TextField(controller: name, decoration: inputDec('যেমন: মডেল টেস্ট ১'))),
@@ -171,12 +171,12 @@ class ExamsPage extends StatelessWidget {
                             children: [
                               Text(str(e['name']),
                                   style: const TextStyle(
-                                      fontSize: 17,
+                                      fontSize: 16,
                                       fontWeight: FontWeight.w800)),
                               Text(
                                   'ক্লাস ${bn(e['class_level'])}${e['batch_id'] != null ? ' · ${str(store.batchById(e['batch_id'])?['name'])}' : ' · সম্পূর্ণ ক্লাস'} · ${fmtDate(e['created_at'])}',
                                   style: const TextStyle(
-                                      color: muted, fontSize: 14.5)),
+                                      color: muted, fontSize: 13)),
                             ]),
                       ),
                       pill(e['published'] == true ? 'প্রকাশিত' : 'খসড়া',
@@ -405,7 +405,7 @@ class _MarksEntryPageState extends State<MarksEntryPage> {
                       Text(str(s['name']),
                           style: const TextStyle(fontWeight: FontWeight.w700)),
                       Text('রোল ${bn(s['roll'])} · ${str(s['student_id'])}',
-                          style: const TextStyle(color: muted, fontSize: 14)),
+                          style: const TextStyle(color: muted, fontSize: 13)),
                     ]),
               ),
               Builder(builder: (_) {
@@ -432,7 +432,7 @@ class _MarksEntryPageState extends State<MarksEntryPage> {
             ]),
           ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(18, 14, 16, 0),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
           child: Row(children: [
             Expanded(
               child: SizedBox(
@@ -506,7 +506,7 @@ class _ResultsPageState extends State<ResultsPage> {
           appBar: AppBar(title: Text('ফলাফল · ${str(exam['name'])}')),
           body: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 12, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: SegmentedButton<String>(
                 segments: const [
                   ButtonSegment(value: 'batch', label: Text('ব্যাচ অনুযায়ী')),
@@ -522,7 +522,7 @@ class _ResultsPageState extends State<ResultsPage> {
             ),
             if (mode == 'batch')
               Padding(
-                padding: const EdgeInsets.fromLTRB(18, 10, 16, 0),
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
                 child: DropdownButtonFormField<String>(
                   value: batchId.isEmpty ? null : batchId,
                   decoration: inputDec('ব্যাচ'),
@@ -536,7 +536,7 @@ class _ResultsPageState extends State<ResultsPage> {
               ),
             const SizedBox(height: 12),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: RepaintBoundary(
                 key: exportKey,
                 child: Container(
@@ -585,7 +585,7 @@ class _ResultsPageState extends State<ResultsPage> {
                                             ? Colors.white
                                             : primary,
                                         fontWeight: FontWeight.w800,
-                                        fontSize: 14.5)),
+                                        fontSize: 13)),
                               ),
                               const SizedBox(width: 11),
                               Expanded(
@@ -599,7 +599,7 @@ class _ResultsPageState extends State<ResultsPage> {
                                       Text(
                                           '${ordinal(positionOf(totals, str(totals[i].student['id'])))} · রোল ${bn(totals[i].student['roll'])} · ${str(totals[i].student['student_id'])}',
                                           style: const TextStyle(
-                                              color: muted, fontSize: 14)),
+                                              color: muted, fontSize: 13)),
                                     ]),
                               ),
                               Text(
@@ -616,7 +616,7 @@ class _ResultsPageState extends State<ResultsPage> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 14, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
               child: SizedBox(
                 height: 52,
                 child: FilledButton.icon(
@@ -640,8 +640,8 @@ class _ResultsPageState extends State<ResultsPage> {
 
   Widget _mini(String k, String v) => Column(children: [
         Text(v,
-            style: const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w800)),
-        Text(k, style: const TextStyle(color: muted, fontSize: 14)),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+        Text(k, style: const TextStyle(color: muted, fontSize: 13)),
       ]);
 }
 
@@ -691,7 +691,7 @@ class _BatchMarksheetPageState extends State<BatchMarksheetPage> {
           appBar: AppBar(title: const Text('ব্যাচভিত্তিক মার্কশিট')),
           body: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 12, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: DropdownButtonFormField<String>(
                 value: batchId.isEmpty ? null : batchId,
                 decoration: inputDec('ব্যাচ'),
@@ -705,7 +705,7 @@ class _BatchMarksheetPageState extends State<BatchMarksheetPage> {
             ),
             const SizedBox(height: 12),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: RepaintBoundary(
                 key: exportKey,
                 child: Container(
@@ -726,11 +726,11 @@ class _BatchMarksheetPageState extends State<BatchMarksheetPage> {
                           headingRowColor:
                               WidgetStateProperty.all(surfaceLow),
                           headingTextStyle: const TextStyle(
-                              fontSize: 15.5,
+                              fontSize: 14,
                               fontWeight: FontWeight.w800,
                               color: onSurface),
                           dataTextStyle: const TextStyle(
-                              fontSize: 15.5, color: onSurface),
+                              fontSize: 14, color: onSurface),
                           headingRowHeight: 56,
                           dataRowMinHeight: 52,
                           dataRowMaxHeight: 60,
@@ -767,7 +767,7 @@ class _BatchMarksheetPageState extends State<BatchMarksheetPage> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 14, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
               child: SizedBox(
                 height: 52,
                 child: FilledButton.icon(
@@ -784,9 +784,9 @@ class _BatchMarksheetPageState extends State<BatchMarksheetPage> {
               ),
             ),
             const Padding(
-              padding: EdgeInsets.fromLTRB(18, 8, 16, 0),
+              padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Text('টেবিলটি ডানে-বামে স্ক্রল করে সব বিষয় দেখা যাবে।',
-                  style: TextStyle(color: muted, fontSize: 14.5)),
+                  style: TextStyle(color: muted, fontSize: 13)),
             ),
           ]),
         );
@@ -839,11 +839,11 @@ class MarksheetPage extends StatelessWidget {
               Text('$scope ${ordinal(pos)}',
                   style: TextStyle(
                       fontWeight: FontWeight.w800,
-                      fontSize: 17,
+                      fontSize: 16,
                       color: pos == 1 ? Colors.white : primary)),
               Text('${bn(count)} জনের মধ্যে',
                   style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 13,
                       color: pos == 1 ? onPrimaryContainer : muted)),
               const SizedBox(height: 6),
               Text(
@@ -852,7 +852,7 @@ class MarksheetPage extends StatelessWidget {
                       : '১ম হতে গড়ে আরো +${bn(gap.toStringAsFixed(1))} নম্বর লাগত',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                      fontSize: 14.5,
+                      fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: pos == 1 ? Colors.white : onSurface)),
             ]),
@@ -867,7 +867,7 @@ class MarksheetPage extends StatelessWidget {
           child: RepaintBoundary(
             key: exportKey,
             child: Container(
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
@@ -884,7 +884,7 @@ class MarksheetPage extends StatelessWidget {
                         children: [
                           Text(str(student['name']),
                               style: const TextStyle(
-                                  fontSize: 19, fontWeight: FontWeight.w800)),
+                                  fontSize: 17.5, fontWeight: FontWeight.w800)),
                           Text(
                               'আইডি ${str(student['student_id'])} · রোল ${bn(student['roll'])} · ${str(store.batchById(student['batch_id'])?['name'])}',
                               style: const TextStyle(color: muted)),
@@ -893,13 +893,13 @@ class MarksheetPage extends StatelessWidget {
                   Column(children: [
                     Text('${bn(total.round())}/${bn(full.round())}',
                         style: const TextStyle(
-                            fontSize: 22,
+                            fontSize: 20,
                             fontWeight: FontWeight.w800,
                             color: primary)),
                     Text('${bn(pct.toStringAsFixed(1))}% · GPA ${bn(gpaOf(pct).toStringAsFixed(2))} · ${gradeOf(pct)}',
                         style: const TextStyle(
                             color: muted,
-                            fontSize: 14.5,
+                            fontSize: 13,
                             fontWeight: FontWeight.w600)),
                   ]),
                 ]),
@@ -952,7 +952,7 @@ class MarksheetPage extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: SizedBox(
             height: 52,
             child: FilledButton.icon(

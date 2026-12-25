@@ -31,7 +31,7 @@ class BatchesPage extends StatelessWidget {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Text(e == null ? 'নতুন ব্যাচ যোগ' : 'ব্যাচ সম্পাদনা',
                   style: const TextStyle(
-                      fontSize: 19, fontWeight: FontWeight.w800)),
+                      fontSize: 17.5, fontWeight: FontWeight.w800)),
               const SizedBox(height: 16),
               field('ব্যাচের নাম',
                   TextField(controller: name, decoration: inputDec('যেমন: ব্যাচ ক'))),
@@ -146,13 +146,13 @@ class BatchesPage extends StatelessWidget {
                       children: [
                         Text(str(b['name']),
                             style: const TextStyle(
-                                fontWeight: FontWeight.w800, fontSize: 17)),
+                                fontWeight: FontWeight.w800, fontSize: 16)),
                         Text(
                             'ক্লাস ${bn(b['class_level'])} · ${sectionName(sectionOf(b['class_level']))} · ${bn(store.activeStudents.where((s) => s['batch_id'] == b['id']).length)} জন শিক্ষার্থী',
-                            style: const TextStyle(color: muted, fontSize: 14.5)),
+                            style: const TextStyle(color: muted, fontSize: 13)),
                         Text(
                             '${str(b['schedule'])} · ভর্তি ${money(b['admission_fee'])} · মাসিক ${money(b['monthly_fee'])}',
-                            style: const TextStyle(color: muted, fontSize: 14.5)),
+                            style: const TextStyle(color: muted, fontSize: 13)),
                       ]),
                 ),
                 pill(b['active'] == true ? 'সক্রিয়' : 'বন্ধ',
@@ -188,11 +188,11 @@ class TeachersPage extends StatelessWidget {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Text(e == null ? 'নতুন শিক্ষক যোগ' : 'শিক্ষকের তথ্য সম্পাদনা',
                   style: const TextStyle(
-                      fontSize: 19, fontWeight: FontWeight.w800)),
+                      fontSize: 17.5, fontWeight: FontWeight.w800)),
               const SizedBox(height: 6),
               const Text(
                   'শিক্ষক বিষয়ভিত্তিক — বিষয় ও যেসব ক্লাসে পড়ান তা বাছুন। এই মোবাইল নম্বর দিয়েই শিক্ষক রেজিস্ট্রেশন করে লগইন করবেন।',
-                  style: TextStyle(color: muted, fontSize: 14.5)),
+                  style: TextStyle(color: muted, fontSize: 13)),
               const SizedBox(height: 16),
               field('শিক্ষকের নাম',
                   TextField(controller: name, decoration: inputDec('নাম'))),
@@ -317,12 +317,12 @@ class TeachersPage extends StatelessWidget {
                       children: [
                         Text(str(t['name']),
                             style: const TextStyle(
-                                fontWeight: FontWeight.w800, fontSize: 16.5)),
+                                fontWeight: FontWeight.w800, fontSize: 16)),
                         Text(
                             '${str(t['subject'])} · ক্লাস ${((t['classes'] as List?) ?? []).map((x) => bn(x)).join(', ')}',
-                            style: const TextStyle(color: muted, fontSize: 14.5)),
+                            style: const TextStyle(color: muted, fontSize: 13)),
                         Text(bn(t['phone']),
-                            style: const TextStyle(color: muted, fontSize: 14.5)),
+                            style: const TextStyle(color: muted, fontSize: 13)),
                       ]),
                 ),
                 pill(
@@ -371,7 +371,7 @@ class _RoutinePageState extends State<RoutinePage> {
           child: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               const Text('রুটিনে ক্লাস যোগ',
-                  style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+                  style: TextStyle(fontSize: 17.5, fontWeight: FontWeight.w800)),
               const SizedBox(height: 16),
               field(
                   'ব্যাচ',
@@ -505,7 +505,7 @@ class _RoutinePageState extends State<RoutinePage> {
           ),
           body: ListView(padding: const EdgeInsets.only(bottom: 84), children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 12, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(children: [
@@ -529,7 +529,7 @@ class _RoutinePageState extends State<RoutinePage> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 10, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(children: [
@@ -589,11 +589,11 @@ class _RoutinePageState extends State<RoutinePage> {
                             Text(
                                 '${str(r['subject'])} · ${str(store.batchById(r['batch_id'])?['name'])}',
                                 style: const TextStyle(
-                                    fontWeight: FontWeight.w800, fontSize: 16.5)),
+                                    fontWeight: FontWeight.w800, fontSize: 16)),
                             Text(
                                 '${_time12(str(r['start_time']))} – ${_time12(str(r['end_time']))}${str(r['teacher_name']).isNotEmpty ? ' · ${str(r['teacher_name'])}' : ''}${str(r['room']).isNotEmpty ? ' · রুম ${bn(r['room'])}' : ''}',
                                 style: const TextStyle(
-                                    color: muted, fontSize: 14.5)),
+                                    color: muted, fontSize: 13)),
                           ]),
                     ),
                     if (st.isNotEmpty)
@@ -642,7 +642,7 @@ class NoticesPage extends StatelessWidget {
             20, 20, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const Text('নতুন নোটিশ',
-              style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+              style: TextStyle(fontSize: 17.5, fontWeight: FontWeight.w800)),
           const SizedBox(height: 16),
           field('শিরোনাম',
               TextField(controller: title, decoration: inputDec('নোটিশের শিরোনাম'))),
@@ -703,10 +703,10 @@ class NoticesPage extends StatelessWidget {
                       Expanded(
                         child: Text(str(n['title']),
                             style: const TextStyle(
-                                fontWeight: FontWeight.w800, fontSize: 17)),
+                                fontWeight: FontWeight.w800, fontSize: 16)),
                       ),
                       Text(fmtDate(n['created_at']),
-                          style: const TextStyle(color: muted, fontSize: 14)),
+                          style: const TextStyle(color: muted, fontSize: 13)),
                     ]),
                     if (str(n['body']).isNotEmpty) ...[
                       const SizedBox(height: 7),
@@ -758,7 +758,7 @@ class _SheetsPageState extends State<SheetsPage> {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Text('নতুন শীট — ${str(store.batchById(batchId)?['name'])}',
                   style: const TextStyle(
-                      fontSize: 19, fontWeight: FontWeight.w800)),
+                      fontSize: 17.5, fontWeight: FontWeight.w800)),
               const SizedBox(height: 16),
               field(
                   'বিষয়',
@@ -930,7 +930,7 @@ class _SheetsPageState extends State<SheetsPage> {
                 children: [
                   Text('শীট প্রদান'),
                   Text('ব্যাচভিত্তিক লেকচার শীট বিতরণ',
-                      style: TextStyle(fontSize: 14, color: Color(0xFFDCF2E2))),
+                      style: TextStyle(fontSize: 13, color: Color(0xFFDCF2E2))),
                 ]),
           ),
           body: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
@@ -938,7 +938,7 @@ class _SheetsPageState extends State<SheetsPage> {
               emptyState('কোনো ব্যাচ নেই', 'আগে আরও → ব্যাচ থেকে ব্যাচ যোগ করুন।')
             else ...[
               Padding(
-                padding: const EdgeInsets.fromLTRB(18, 12, 16, 0),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(children: [
@@ -1000,7 +1000,7 @@ class _SheetsPageState extends State<SheetsPage> {
                             Text(
                                 '${str(sh['title'])} · ${fmtDate(sh['sheet_date'])}',
                                 style: const TextStyle(
-                                    color: muted, fontSize: 14.5)),
+                                    color: muted, fontSize: 13)),
                           ]),
                     ),
                     if (sh['id'] == sheetId)
@@ -1015,7 +1015,7 @@ class _SheetsPageState extends State<SheetsPage> {
                   ]),
                 ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(18, 8, 16, 4),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                 child: OutlinedButton.icon(
                   onPressed: _newSheet,
                   icon: const Icon(Icons.add),
@@ -1031,7 +1031,7 @@ class _SheetsPageState extends State<SheetsPage> {
                         Text(
                             '${str(sheet['subject'])} · অধ্যায় ${bn(sheet['chapter'])}',
                             style: const TextStyle(
-                                fontSize: 17.5, fontWeight: FontWeight.w800)),
+                                fontSize: 16, fontWeight: FontWeight.w800)),
                         Text(
                             '${str(sheet['title'])} — কে শীট পায়নি তা চিহ্নিত করুন',
                             style: const TextStyle(color: muted)),
@@ -1077,7 +1077,7 @@ class _SheetsPageState extends State<SheetsPage> {
                                       Text(
                                           'রোল ${bn(s['roll'])} · আইডি ${str(s['student_id'])}',
                                           style: const TextStyle(
-                                              color: muted, fontSize: 14)),
+                                              color: muted, fontSize: 13)),
                                     ]),
                               ),
                               ChoiceChip(
@@ -1248,7 +1248,7 @@ class _SmsPageState extends State<SmsPage> {
           smsHeroCard(context),
           if (store.isAdmin)
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 6, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
               child: OutlinedButton.icon(
                 onPressed: _recharge,
                 icon: const Icon(Icons.add_circle_outline),
@@ -1344,7 +1344,7 @@ class _SmsPageState extends State<SmsPage> {
                     padding: EdgeInsets.only(top: 10),
                     child: Text(
                         'নোট: SMS গেটওয়ে এখনো যুক্ত হয়নি — পাঠালে লগে সংরক্ষিত হবে ও ব্যালেন্স কাটবে, আসল SMS যাবে গেটওয়ে যুক্ত হলে।',
-                        style: TextStyle(color: muted, fontSize: 14.5)),
+                        style: TextStyle(color: muted, fontSize: 13)),
                   ),
                 ]),
           ),
@@ -1362,7 +1362,7 @@ class _SmsPageState extends State<SmsPage> {
                           style: const TextStyle(fontWeight: FontWeight.w700)),
                       const Spacer(),
                       Text(fmtDateTime(l['created_at']),
-                          style: const TextStyle(color: muted, fontSize: 14)),
+                          style: const TextStyle(color: muted, fontSize: 13)),
                     ]),
                     const SizedBox(height: 7),
                     Text(str(l['message']),
@@ -1442,7 +1442,7 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
           ),
           body: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 12, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: TextField(
                 onChanged: (v) => setState(() => q = v),
                 decoration: inputDec('কাজ খুঁজুন')
@@ -1450,7 +1450,7 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 10, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
               child: Row(children: [
                 Expanded(
                   child: DropdownButtonFormField<String>(
@@ -1507,14 +1507,14 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
                               Text(str(l['action']),
                                   style: const TextStyle(
                                       fontWeight: FontWeight.w600,
-                                      fontSize: 15)),
+                                      fontSize: 14)),
                               if (str(l['details']).isNotEmpty)
                                 Text(str(l['details']),
                                     style: const TextStyle(
-                                        color: muted, fontSize: 14.5)),
+                                        color: muted, fontSize: 13)),
                               Text(fmtDateTime(l['created_at']),
                                   style: const TextStyle(
-                                      color: muted, fontSize: 14)),
+                                      color: muted, fontSize: 13)),
                             ]),
                       ),
                     ]),
@@ -1623,7 +1623,7 @@ class _SettingsPageState extends State<SettingsPage> {
         title: const Text('অনুমোদন কোড বদলান'),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           const Text('নতুন অ্যাডমিন/শিক্ষক রেজিস্ট্রেশনে এই কোড লাগবে।',
-              style: TextStyle(color: muted, fontSize: 14.5)),
+              style: TextStyle(color: muted, fontSize: 13)),
           const SizedBox(height: 14),
           TextField(
               controller: code, decoration: inputDec('নতুন কোড লিখুন')),
@@ -1724,17 +1724,17 @@ class _SettingsPageState extends State<SettingsPage> {
                       Transform.translate(
                         offset: const Offset(0, 0),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 18),
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Container(
-                            padding: const EdgeInsets.all(20),
+                            padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
                               color: primary,
-                              borderRadius: BorderRadius.circular(22),
+                              borderRadius: BorderRadius.circular(20),
                             ),
                             child: Row(children: [
                               Container(
-                                width: 56,
-                                height: 56,
+                                width: 52,
+                                height: 52,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   color: paleGreen,
@@ -1749,7 +1749,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                             str(p?['name']).trim().runes.first),
                                     style: const TextStyle(
                                         color: primary,
-                                        fontSize: 24,
+                                        fontSize: 20,
                                         fontWeight: FontWeight.w800)),
                               ),
                               const SizedBox(width: 14),
@@ -1770,7 +1770,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                       Text('মোবাইল ${bn(p?['phone'])}',
                                           style: const TextStyle(
                                               color: Color(0xFFDCF2E2),
-                                              fontSize: 15)),
+                                              fontSize: 14)),
                                     ]),
                               ),
                               Container(
@@ -1782,7 +1782,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                 child: Text(store.roleLabel,
                                     style: const TextStyle(
                                         color: primaryContainer,
-                                        fontSize: 13.5,
+                                        fontSize: 13,
                                         fontWeight: FontWeight.w800)),
                               ),
                             ]),
@@ -1868,7 +1868,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           if (store.viewAs == null)
                             Padding(
                               padding:
-                                  const EdgeInsets.fromLTRB(18, 16, 16, 0),
+                                  const EdgeInsets.fromLTRB(16, 16, 16, 0),
                               child: Material(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(18),
@@ -1876,7 +1876,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                   onTap: _logout,
                                   borderRadius: BorderRadius.circular(18),
                                   child: Container(
-                                    height: 56,
+                                    height: 52,
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(18),
                                       border:
@@ -1893,7 +1893,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                               style: TextStyle(
                                                   color: errColor,
                                                   fontWeight: FontWeight.w800,
-                                                  fontSize: 16.5)),
+                                                  fontSize: 16)),
                                         ]),
                                   ),
                                 ),
@@ -1905,7 +1905,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                 'ABC UNIT-4 · v${bn(appVersionName)} (বিল্ড ${bn(appVersionCode)})',
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
-                                    color: muted, fontSize: 14)),
+                                    color: muted, fontSize: 13)),
                           ),
                         ]),
                       ),

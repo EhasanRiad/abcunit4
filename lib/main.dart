@@ -34,25 +34,26 @@ class AbcApp extends StatelessWidget {
 }
 
 
-/// কোচিং খাতা সাদা খাতা থিম — ডেমোর dp মাপ হুবহু
+/// কোচিং খাতা সাদা খাতা থিম — ফন্ট স্কেল হুবহু কোচিং খাতার মতো
+/// (টাইটেল 20-21, সেকশন 17.5, লিস্ট 16, বডি 14.5, ছোট 12.5-13)
 ThemeData _khataTheme() {
   const ff = 'HindSiliguri';
   OutlineInputBorder ob(Color c, [double w = 1]) => OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
       borderSide: BorderSide(color: c, width: w));
   const tt = TextTheme(
-    displayLarge: TextStyle(fontFamily: ff, fontSize: 34, fontWeight: FontWeight.w800, color: onSurface),
-    headlineLarge: TextStyle(fontFamily: ff, fontSize: 28, fontWeight: FontWeight.w800, color: onSurface),
-    headlineMedium: TextStyle(fontFamily: ff, fontSize: 24, fontWeight: FontWeight.w800, color: onSurface),
-    titleLarge: TextStyle(fontFamily: ff, fontSize: 22, fontWeight: FontWeight.w800, color: onSurface),
-    titleMedium: TextStyle(fontFamily: ff, fontSize: 19, fontWeight: FontWeight.w800, color: onSurface),
-    titleSmall: TextStyle(fontFamily: ff, fontSize: 17, fontWeight: FontWeight.w700, color: onSurface),
-    bodyLarge: TextStyle(fontFamily: ff, fontSize: 17, color: onSurface),
-    bodyMedium: TextStyle(fontFamily: ff, fontSize: 15.5, color: onSurface),
-    bodySmall: TextStyle(fontFamily: ff, fontSize: 14, color: muted),
-    labelLarge: TextStyle(fontFamily: ff, fontSize: 15.5, fontWeight: FontWeight.w700, color: onSurface),
-    labelMedium: TextStyle(fontFamily: ff, fontSize: 14.5, fontWeight: FontWeight.w600, color: muted),
-    labelSmall: TextStyle(fontFamily: ff, fontSize: 13, fontWeight: FontWeight.w700, color: muted),
+    displayLarge: TextStyle(fontFamily: ff, fontSize: 28, fontWeight: FontWeight.w800, color: onSurface),
+    headlineLarge: TextStyle(fontFamily: ff, fontSize: 24, fontWeight: FontWeight.w800, color: onSurface),
+    headlineMedium: TextStyle(fontFamily: ff, fontSize: 21, fontWeight: FontWeight.w800, color: onSurface),
+    titleLarge: TextStyle(fontFamily: ff, fontSize: 20, fontWeight: FontWeight.w800, color: onSurface),
+    titleMedium: TextStyle(fontFamily: ff, fontSize: 17.5, fontWeight: FontWeight.w800, color: onSurface),
+    titleSmall: TextStyle(fontFamily: ff, fontSize: 16, fontWeight: FontWeight.w700, color: onSurface),
+    bodyLarge: TextStyle(fontFamily: ff, fontSize: 16, color: onSurface),
+    bodyMedium: TextStyle(fontFamily: ff, fontSize: 14.5, color: onSurface),
+    bodySmall: TextStyle(fontFamily: ff, fontSize: 13, color: muted),
+    labelLarge: TextStyle(fontFamily: ff, fontSize: 14, fontWeight: FontWeight.w700, color: onSurface),
+    labelMedium: TextStyle(fontFamily: ff, fontSize: 13, fontWeight: FontWeight.w600, color: muted),
+    labelSmall: TextStyle(fontFamily: ff, fontSize: 12.5, fontWeight: FontWeight.w700, color: muted),
   );
   return ThemeData(
     useMaterial3: true,
@@ -69,16 +70,16 @@ ThemeData _khataTheme() {
       centerTitle: false,
       titleTextStyle: TextStyle(
           fontFamily: ff,
-          fontSize: 22,
-          fontWeight: FontWeight.w800,
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
           color: onSurface),
     ),
     cardTheme: CardTheme(
       color: Colors.white,
       elevation: 0,
-      margin: const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(18),
           side: const BorderSide(color: outline)),
     ),
     inputDecorationTheme: InputDecorationTheme(
@@ -88,42 +89,42 @@ ThemeData _khataTheme() {
       enabledBorder: ob(outline),
       focusedBorder: ob(primary, 2),
       contentPadding:
-          const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-      hintStyle: const TextStyle(fontFamily: ff, color: muted, fontSize: 16),
+          const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      hintStyle: const TextStyle(fontFamily: ff, color: muted, fontSize: 15),
       labelStyle: const TextStyle(
-          fontFamily: ff, color: muted, fontSize: 15.5, fontWeight: FontWeight.w600),
+          fontFamily: ff, color: muted, fontSize: 14, fontWeight: FontWeight.w600),
       floatingLabelStyle: const TextStyle(
-          fontFamily: ff, color: primary, fontSize: 15.5, fontWeight: FontWeight.w700),
-      helperStyle: const TextStyle(fontFamily: ff, color: muted, fontSize: 14),
+          fontFamily: ff, color: primary, fontSize: 14, fontWeight: FontWeight.w700),
+      helperStyle: const TextStyle(fontFamily: ff, color: muted, fontSize: 13),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: primary,
         foregroundColor: Colors.white,
-        minimumSize: const Size.fromHeight(56),
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+        minimumSize: const Size.fromHeight(52),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         textStyle: const TextStyle(
-            fontFamily: ff, fontSize: 17.5, fontWeight: FontWeight.w700),
+            fontFamily: ff, fontSize: 16, fontWeight: FontWeight.w600),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: primary,
         backgroundColor: Colors.white,
-        minimumSize: const Size.fromHeight(56),
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+        minimumSize: const Size.fromHeight(52),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         side: const BorderSide(color: outline, width: 1.2),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         textStyle: const TextStyle(
-            fontFamily: ff, fontSize: 17, fontWeight: FontWeight.w700),
+            fontFamily: ff, fontSize: 16, fontWeight: FontWeight.w600),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: primary,
         textStyle: const TextStyle(
-            fontFamily: ff, fontSize: 16, fontWeight: FontWeight.w700),
+            fontFamily: ff, fontSize: 15, fontWeight: FontWeight.w600),
       ),
     ),
     chipTheme: ChipThemeData(
@@ -132,11 +133,11 @@ ThemeData _khataTheme() {
       side: const BorderSide(color: outline),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(99)),
       labelStyle: const TextStyle(
-          fontFamily: ff, color: onSurface, fontSize: 16, fontWeight: FontWeight.w700),
+          fontFamily: ff, color: onSurface, fontSize: 14.5, fontWeight: FontWeight.w600),
       secondaryLabelStyle: const TextStyle(
-          fontFamily: ff, color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
+          fontFamily: ff, color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w600),
       checkmarkColor: Colors.white,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
@@ -145,9 +146,9 @@ ThemeData _khataTheme() {
         selectedBackgroundColor: primary,
         selectedForegroundColor: Colors.white,
         side: const BorderSide(color: outline),
-        minimumSize: const Size(0, 52),
+        minimumSize: const Size(0, 48),
         textStyle: const TextStyle(
-            fontFamily: ff, fontSize: 16.5, fontWeight: FontWeight.w700),
+            fontFamily: ff, fontSize: 15, fontWeight: FontWeight.w600),
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(
@@ -156,16 +157,16 @@ ThemeData _khataTheme() {
       height: 72,
       labelTextStyle: WidgetStateProperty.resolveWith((st) => TextStyle(
           fontFamily: ff,
-          fontSize: 13,
-          fontWeight: FontWeight.w700,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
           color: st.contains(WidgetState.selected) ? primaryContainer : muted)),
     ),
     listTileTheme: const ListTileThemeData(
-      minTileHeight: 72,
-      contentPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+      minTileHeight: 64,
+      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       titleTextStyle: TextStyle(
-          fontFamily: ff, fontSize: 17, fontWeight: FontWeight.w600, color: onSurface),
-      subtitleTextStyle: TextStyle(fontFamily: ff, fontSize: 14.5, color: muted),
+          fontFamily: ff, fontSize: 16, fontWeight: FontWeight.w600, color: onSurface),
+      subtitleTextStyle: TextStyle(fontFamily: ff, fontSize: 13, color: muted),
     ),
     dividerTheme: const DividerThemeData(color: outline, thickness: 1),
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
@@ -180,16 +181,16 @@ ThemeData _khataTheme() {
     ),
     dialogTheme: DialogTheme(
       backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       titleTextStyle: const TextStyle(
-          fontFamily: ff, fontSize: 20, fontWeight: FontWeight.w800, color: onSurface),
+          fontFamily: ff, fontSize: 18, fontWeight: FontWeight.w700, color: onSurface),
       contentTextStyle: const TextStyle(
-          fontFamily: ff, fontSize: 16, height: 1.4, color: onSurface),
+          fontFamily: ff, fontSize: 15, height: 1.4, color: onSurface),
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: primary,
       contentTextStyle:
-          const TextStyle(fontFamily: ff, fontSize: 15.5, color: Colors.white),
+          const TextStyle(fontFamily: ff, fontSize: 14, color: Colors.white),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
@@ -201,11 +202,11 @@ ThemeData _khataTheme() {
       labelColor: primary,
       unselectedLabelColor: muted,
       indicatorColor: primary,
-      labelStyle: TextStyle(fontFamily: ff, fontSize: 16.5, fontWeight: FontWeight.w700),
-      unselectedLabelStyle: TextStyle(fontFamily: ff, fontSize: 16.5, fontWeight: FontWeight.w600),
+      labelStyle: TextStyle(fontFamily: ff, fontSize: 15, fontWeight: FontWeight.w700),
+      unselectedLabelStyle: TextStyle(fontFamily: ff, fontSize: 15, fontWeight: FontWeight.w600),
     ),
     dropdownMenuTheme: const DropdownMenuThemeData(
-      textStyle: TextStyle(fontFamily: ff, fontSize: 17, color: onSurface),
+      textStyle: TextStyle(fontFamily: ff, fontSize: 16, color: onSurface),
     ),
   );
 }
@@ -419,7 +420,7 @@ class _ShellPageState extends State<ShellPage> {
               Expanded(child: IndexedStack(index: index, children: pages)),
               if (role == 'student' && index == 3 && store.viewAs == null)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 0, 16, 8),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                   child: SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(
@@ -462,7 +463,7 @@ class _ShellPageState extends State<ShellPage> {
                     style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,
-                        fontSize: 15)),
+                        fontSize: 14)),
               ),
               Container(
                 padding:
@@ -474,7 +475,7 @@ class _ShellPageState extends State<ShellPage> {
                     style: TextStyle(
                         color: Color(0xFFB45309),
                         fontWeight: FontWeight.w800,
-                        fontSize: 14.5)),
+                        fontSize: 13)),
               ),
             ]),
           ),
@@ -496,7 +497,7 @@ class _ShellPageState extends State<ShellPage> {
             ),
             const SizedBox(height: 16),
             const Text('রক্ষণাবেক্ষণ চলছে',
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
             const Text(
                 'ABC UNIT-4 অ্যাপে এখন রক্ষণাবেক্ষণের কাজ চলছে।\nকিছুক্ষণ পর আবার চেষ্টা করুন। ধন্যবাদ।',
@@ -524,7 +525,7 @@ void _push(BuildContext context, Widget p) =>
     Navigator.push(context, MaterialPageRoute(builder: (_) => p));
 
 Widget _quickRow(List<Widget> tiles) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
           for (var i = 0; i < tiles.length; i++) ...[
@@ -556,6 +557,7 @@ class AdminHomePage extends StatelessWidget {
             store.attendance.where((a) => a['date'] == todayStr()).toList();
         final present = todayAtt.where((a) => a['status'] == 'present').length;
         final absent = todayAtt.where((a) => a['status'] == 'absent').length;
+        final leave = todayAtt.where((a) => a['status'] == 'leave').length;
         final attPct =
             todayAtt.isEmpty ? 0.0 : present / todayAtt.length * 100;
         final recent = store.payments.take(5).toList();
@@ -587,22 +589,22 @@ class AdminHomePage extends StatelessWidget {
                 ],
               ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 10, 18, 0),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                         'স্বাগতম, ${store.isSuper && store.viewAs == null ? 'সুপার অ্যাডমিন' : 'পরিচালক'}',
                         style: const TextStyle(
-                            fontSize: 24, fontWeight: FontWeight.w800)),
+                            fontSize: 21, fontWeight: FontWeight.w800)),
                     const SizedBox(height: 3),
                     Text(
                         '${fmtDate(todayStr())} · আজকের সারসংক্ষেপ${str(store.profile?['name']).isEmpty ? '' : ' · ${str(store.profile?['name'])}'}',
-                        style: const TextStyle(color: muted, fontSize: 14.5)),
+                        style: const TextStyle(color: muted, fontSize: 13)),
                   ]),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 16, 18, 0),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
               child: Column(children: [
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Expanded(
@@ -629,7 +631,7 @@ class AdminHomePage extends StatelessWidget {
                   const SizedBox(width: 14),
                   Expanded(
                     child: Container(
-                      padding: const EdgeInsets.all(18),
+                      padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(20),
@@ -661,7 +663,7 @@ class AdminHomePage extends StatelessWidget {
                                               overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
                                                   color: muted,
-                                                  fontSize: 14.5,
+                                                  fontSize: 13,
                                                   fontWeight:
                                                       FontWeight.w600)),
                                         ),
@@ -676,7 +678,7 @@ class AdminHomePage extends StatelessWidget {
                                                 : '${bn(attPct.toStringAsFixed(1))}%',
                                             maxLines: 1,
                                             style: const TextStyle(
-                                                fontSize: 30,
+                                                fontSize: 26,
                                                 height: 1.1,
                                                 fontWeight: FontWeight.w800)),
                                       ),
@@ -695,9 +697,9 @@ class AdminHomePage extends StatelessWidget {
                                       Text(
                                           todayAtt.isEmpty
                                               ? 'আজ এখনো হাজিরা নেওয়া হয়নি'
-                                              : 'উপস্থিত ${bn(present)} · অনুপস্থিত ${bn(absent)}',
+                                              : '✓ উপস্থিত ${bn(present)} · ✕ অনুপস্থিত ${bn(absent)} · ছুটি ${bn(leave)}',
                                           style: const TextStyle(
-                                              color: muted, fontSize: 14)),
+                                              color: muted, fontSize: 13)),
                                     ]),
                               ),
                             ]),
@@ -710,7 +712,7 @@ class AdminHomePage extends StatelessWidget {
             announcementBanner(),
             if (store.isSuper && store.viewAs == null)
               Padding(
-                padding: const EdgeInsets.fromLTRB(18, 16, 18, 0),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                 child: Material(
                   color: primary,
                   borderRadius: BorderRadius.circular(20),
@@ -718,7 +720,7 @@ class AdminHomePage extends StatelessWidget {
                     onTap: () => _push(context, const SuperAdminPage()),
                     borderRadius: BorderRadius.circular(20),
                     child: Padding(
-                      padding: const EdgeInsets.all(18),
+                      padding: const EdgeInsets.all(16),
                       child: Row(children: [
                         Container(
                           width: 52,
@@ -738,12 +740,12 @@ class AdminHomePage extends StatelessWidget {
                                     style: TextStyle(
                                         color: Colors.white,
                                         fontWeight: FontWeight.w800,
-                                        fontSize: 17.5)),
+                                        fontSize: 16)),
                                 SizedBox(height: 2),
                                 Text('ফিচার টগল · আপডেট · টেস্ট মোড · ব্যবহারকারী',
                                     style: TextStyle(
                                         color: Color(0xFFDCF2E2),
-                                        fontSize: 14.5)),
+                                        fontSize: 13)),
                               ]),
                         ),
                         const Icon(Icons.chevron_right,
@@ -790,11 +792,11 @@ class AdminHomePage extends StatelessWidget {
                                   Text(str(st?['name']),
                                       style: const TextStyle(
                                           fontWeight: FontWeight.w800,
-                                          fontSize: 15.5)),
+                                          fontSize: 14)),
                                   Text(
                                       'ক্লাস ${bn(st?['class_level'])} · রোল ${bn(st?['roll'])}${str(pay['collected_by_name']).isEmpty ? '' : ' · গ্রহণকারী: ${str(pay['collected_by_name'])}'}',
                                       style: const TextStyle(
-                                          color: muted, fontSize: 14)),
+                                          color: muted, fontSize: 13)),
                                 ]),
                           ),
                           pill('+${money(pay['amount'])}', primaryContainer),
@@ -854,7 +856,7 @@ class TeacherHomePage extends StatelessWidget {
             ),
             announcementBanner(),
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 14, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
               child: Row(children: [
                 Expanded(
                     child: statCard('আমার বিষয়', str(p?['subject']),
@@ -884,11 +886,11 @@ class TeacherHomePage extends StatelessWidget {
                           Text(
                               '${str(r['subject'])} · ${str(store.batchById(r['batch_id'])?['name'])}',
                               style: const TextStyle(
-                                  fontWeight: FontWeight.w800, fontSize: 16.5)),
+                                  fontWeight: FontWeight.w800, fontSize: 16)),
                           Text(
                               '${bn(r['start_time'])} – ${bn(r['end_time'])}${str(r['room']).isNotEmpty ? ' · রুম ${bn(r['room'])}' : ''}',
                               style: const TextStyle(
-                                  color: muted, fontSize: 14.5)),
+                                  color: muted, fontSize: 13)),
                         ]),
                   ),
                 ]),
@@ -950,7 +952,7 @@ class StaffHomePage extends StatelessWidget {
             ),
             announcementBanner(),
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 14, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
               child: Row(children: [
                 Expanded(
                     child: statCard(
@@ -965,7 +967,7 @@ class StaffHomePage extends StatelessWidget {
               ]),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 10, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
               child: statCard('মোট বকেয়া', money(acc['dues']),
                   Icons.hourglass_bottom, errColor),
             ),
@@ -1056,7 +1058,7 @@ class MorePage extends StatelessWidget {
             announcementBanner(),
             if (store.isSuper && store.viewAs == null)
               Padding(
-                padding: const EdgeInsets.fromLTRB(18, 14, 16, 0),
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
                 child: Material(
                   color: primary,
                   borderRadius: BorderRadius.circular(20),
@@ -1084,28 +1086,28 @@ class MorePage extends StatelessWidget {
                                     style: TextStyle(
                                         color: Colors.white,
                                         fontWeight: FontWeight.w800,
-                                        fontSize: 16.5)),
+                                        fontSize: 16)),
                                 Text('টগল · আপডেট · টেস্ট মোড · ব্যবহারকারী',
                                     style: TextStyle(
                                         color: Color(0xFFDCF2E2),
-                                        fontSize: 14)),
+                                        fontSize: 13)),
                               ]),
                         ),
-                        const Icon(Icons.chevron_right, color: Colors.white, size: 28),
+                        const Icon(Icons.chevron_right, color: Colors.white, size: 24),
                       ]),
                     ),
                   ),
                 ),
               ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 16, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
               child: GridView.count(
                 crossAxisCount: 2,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 mainAxisSpacing: 14,
                 crossAxisSpacing: 14,
-                childAspectRatio: 1.08,
+                childAspectRatio: 1.25,
                 children: [
                   for (final (icon, title, sub, _, onTap, badge) in items)
                     menuCard(icon, title, sub, onTap, badge: badge),
@@ -1114,7 +1116,7 @@ class MorePage extends StatelessWidget {
             ),
             if (store.viewAs == null)
               Padding(
-                padding: const EdgeInsets.fromLTRB(18, 16, 16, 0),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                 child: Material(
                   color: const Color(0xFFFDECEC),
                   borderRadius: BorderRadius.circular(20),
@@ -1132,7 +1134,7 @@ class MorePage extends StatelessWidget {
                                 style: TextStyle(
                                     color: errColor,
                                     fontWeight: FontWeight.w800,
-                                    fontSize: 16.5)),
+                                    fontSize: 16)),
                           ]),
                     ),
                   ),
@@ -1142,7 +1144,7 @@ class MorePage extends StatelessWidget {
               padding: const EdgeInsets.only(top: 14),
               child: Text('ABC শিক্ষা পরিবার ইউনিট-৪ · v${bn(appVersionName)}',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: muted, fontSize: 14)),
+                  style: const TextStyle(color: muted, fontSize: 13)),
             ),
           ],
         );

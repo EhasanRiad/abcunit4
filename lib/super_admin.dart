@@ -62,7 +62,7 @@ Widget _superHeader(String title, String sub) => CurveHeader(
               color: paleGreen, borderRadius: BorderRadius.circular(99)),
           child: const Text('SUPER ADMIN',
               style: TextStyle(
-                  color: primary, fontSize: 13, fontWeight: FontWeight.w800)),
+                  color: primary, fontSize: 12.5, fontWeight: FontWeight.w800)),
         ),
       ],
     );
@@ -101,7 +101,7 @@ class _SuperDashboard extends StatelessWidget {
           child: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
             _superHeader('সুপার অ্যাডমিন', 'প্ল্যাটফর্ম কন্ট্রোল · ABC UNIT-4'),
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 14, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
               child: floatingCard(
                 child: Column(children: [
                   Row(children: [
@@ -129,7 +129,7 @@ class _SuperDashboard extends StatelessWidget {
             ),
             if (store.config.maintenance)
               Container(
-                margin: const EdgeInsets.fromLTRB(18, 12, 16, 0),
+                margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
@@ -147,14 +147,14 @@ class _SuperDashboard extends StatelessWidget {
               ),
             sectionTitle('কুইক কন্ট্রোল'),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: GridView.count(
                 crossAxisCount: 2,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
-                childAspectRatio: 1.55,
+                childAspectRatio: 1.3,
                 children: [
                   menuCard(Icons.toggle_on_outlined, 'ফিচার টগল',
                       '${bn(onCount)}টি অপশন চালু', () => onTab(1)),
@@ -202,13 +202,63 @@ class _SuperDashboard extends StatelessWidget {
                       title: Text(
                           '${str(l['actor_name'])} ${str(l['action'])}',
                           style: const TextStyle(
-                              fontWeight: FontWeight.w700, fontSize: 15)),
+                              fontWeight: FontWeight.w700, fontSize: 14)),
                       subtitle: Text(
                           '${str(l['details'])} · ${fmtDateTime(l['created_at'])}',
-                          style: const TextStyle(fontSize: 14)),
+                          style: const TextStyle(fontSize: 13)),
                     ),
                 ]),
               ),
+            sectionTitle('ডেঞ্জার জোন'),
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: errColor.withValues(alpha: .45)),
+              ),
+              child: Material(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(18),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => _demoDeleteFlow(context),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 14),
+                    child: Row(children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                            color: errColor.withValues(alpha: .1),
+                            borderRadius: BorderRadius.circular(14)),
+                        child: const Icon(Icons.delete_forever_outlined,
+                            color: errColor, size: 24),
+                      ),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('ডেমো ডেটা মুছুন',
+                                  style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
+                                      color: errColor)),
+                              Text(
+                                  'সিড ডেমো শিক্ষার্থী, ফি, খরচ, রেজাল্ট, রুটিন, নোটিশ স্থায়ীভাবে মুছবে',
+                                  style:
+                                      TextStyle(color: muted, fontSize: 13)),
+                            ]),
+                      ),
+                      const Icon(Icons.chevron_right, color: muted, size: 24),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
           ]),
         );
       },
@@ -217,11 +267,11 @@ class _SuperDashboard extends StatelessWidget {
 
   Widget _miniStat(String label, String value, String sub) =>
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: const TextStyle(color: muted, fontSize: 14.5)),
+        Text(label, style: const TextStyle(color: muted, fontSize: 13)),
         const SizedBox(height: 3),
         Text(value,
             style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
-        Text(sub, style: const TextStyle(color: muted, fontSize: 14)),
+        Text(sub, style: const TextStyle(color: muted, fontSize: 13)),
       ]);
 
   Widget _viewRow(BuildContext context, IconData icon, String label,
@@ -335,7 +385,7 @@ class _SuperToggles extends StatelessWidget {
               ]),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 14, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
               child: Container(
                 decoration: BoxDecoration(
                     color: const Color(0xFFFDECEC),
@@ -354,7 +404,7 @@ class _SuperToggles extends StatelessWidget {
               child: Text(
                   'টগল বদলালেই সবার অ্যাপে কার্যকর — নতুন বিল্ড লাগবে না। ওয়েবসাইটে এই টগল এখনো কাজ করে না, শুধু অ্যাপে।',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: muted, fontSize: 14.5, height: 1.4)),
+                  style: TextStyle(color: muted, fontSize: 13, height: 1.4)),
             ),
           ]),
     );
@@ -475,7 +525,7 @@ class _SuperUpdateState extends State<_SuperUpdate> {
     return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
       _superHeader('অ্যাপ আপডেট', 'শুধু সুপার অ্যাডমিন আপডেট প্রকাশ করতে পারে'),
       Padding(
-        padding: const EdgeInsets.fromLTRB(18, 14, 16, 0),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
         child: floatingCard(
           child: Row(children: [
             Container(
@@ -492,12 +542,12 @@ class _SuperUpdateState extends State<_SuperUpdate> {
                   children: [
                     Text('বর্তমান ভার্সন v${bn(appVersionName)}',
                         style: const TextStyle(
-                            fontSize: 17, fontWeight: FontWeight.w800)),
+                            fontSize: 16, fontWeight: FontWeight.w800)),
                     Text(
                         latest == null
                             ? 'বিল্ড ${bn(appVersionCode)} · সার্ভারে কোনো আপডেট প্রকাশ করা নেই'
                             : 'বিল্ড ${bn(appVersionCode)} · সার্ভারে সর্বশেষ v${bn(latest!.name)} (কোড ${bn(latest!.code)})',
-                        style: const TextStyle(color: muted, fontSize: 14.5)),
+                        style: const TextStyle(color: muted, fontSize: 13)),
                   ]),
             ),
             pill('সর্বশেষ', primaryContainer),
@@ -514,7 +564,7 @@ class _SuperUpdateState extends State<_SuperUpdate> {
                     'ভার্সন নাম',
                     TextField(
                         controller: name,
-                        decoration: inputDec('যেমন: 1.1.5')))),
+                        decoration: inputDec('যেমন: 1.1.6')))),
             const SizedBox(width: 12),
             Expanded(
                 child: field(
@@ -554,7 +604,7 @@ class _SuperUpdateState extends State<_SuperUpdate> {
         ]),
       ),
       Container(
-        margin: const EdgeInsets.fromLTRB(18, 6, 16, 0),
+        margin: const EdgeInsets.fromLTRB(16, 6, 16, 0),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
             color: paleGreen, borderRadius: BorderRadius.circular(18)),
@@ -720,7 +770,7 @@ class _SuperUsersState extends State<_SuperUsers> {
             leading: headerLogo(),
             child: TextField(
               onChanged: (v) => setState(() => q = v),
-              style: const TextStyle(fontSize: 17, color: onSurface),
+              style: const TextStyle(fontSize: 16, color: onSurface),
               decoration: inputDec('নাম বা মোবাইল দিয়ে খুঁজুন').copyWith(
                 prefixIcon: const Icon(Icons.search, color: muted, size: 26),
               ),
@@ -763,7 +813,7 @@ class _SuperUsersState extends State<_SuperUsers> {
                                 Text(
                                     '${bn(p['phone'])}${active ? '' : ' · নিষ্ক্রিয়'}',
                                     style: const TextStyle(
-                                        color: muted, fontSize: 14.5)),
+                                        color: muted, fontSize: 13)),
                               ]),
                         ),
                         Switch(
@@ -819,7 +869,7 @@ class _SuperUsersState extends State<_SuperUsers> {
             ]),
           ),
           Container(
-            margin: const EdgeInsets.fromLTRB(18, 14, 16, 0),
+            margin: const EdgeInsets.fromLTRB(16, 14, 16, 0),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
                 color: primary, borderRadius: BorderRadius.circular(20)),
@@ -834,12 +884,12 @@ class _SuperUsersState extends State<_SuperUsers> {
                           style: TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w800,
-                              fontSize: 17.5)),
+                              fontSize: 16)),
                       Text(
                           'ডাটাবেজে আলাদা রোল: super_admin\nশুধু এই আইডিতেই এই প্যানেল খুলবে।',
                           style: TextStyle(
                               color: Color(0xFFDCF2E2),
-                              fontSize: 14.5,
+                              fontSize: 13,
                               height: 1.4)),
                     ]),
               ),
@@ -849,4 +899,270 @@ class _SuperUsersState extends State<_SuperUsers> {
       },
     );
   }
+}
+
+/* ---------- ডেমো ডেটা মোছা (শুধু সুপার অ্যাডমিন) ----------
+   seed_demo.sql-এর ডেটাই শুধু চেনা হয়: নির্দিষ্ট student_id / ডেমো
+   ফোন প্যাটার্ন, ডেমো পরীক্ষা, সিড খরচ (নোট+ক্যাটাগরি+অঙ্ক মিললে),
+   সিড রুটিন (শিক্ষক+রুম মিললে), ডেমো নোটিশ। প্রোফাইল/শিক্ষক/
+   সেটিংস/app_config/app_releases/activity_log কখনো মোছা হয় না। */
+const _demoStudentIds = {
+  'U4-301', 'U4-302', 'U4-501', 'U4-502', 'U4-101', 'U4-102',
+  'U4-103', 'U4-104', 'U4-201', 'U4-202', 'U4-1001', 'U4-1002',
+};
+const _demoBatchNames = {
+  'প্রাইমারি ক', 'প্রাইমারি খ', 'ব্যাচ ক', 'ব্যাচ খ', 'এসএসসি স্পেশাল',
+};
+// (নোট, ক্যাটাগরি, অঙ্ক) — তিনটাই মিললেই সিড খরচ ধরা হয়
+const _demoExpenses = {
+  ('ডিসেম্বর মাসের ভাড়া', 'বাসা ভাড়া', 45000),
+  ('বিদ্যুৎ বিল', 'বিদ্যুৎ', 10000),
+  ('প্রাইমারি শিক্ষক বেতন', 'শিক্ষক বেতন', 42000),
+  ('হাইস্কুল শিক্ষক বেতন', 'শিক্ষক বেতন', 118000),
+  ('লিফলেট', 'প্রচার', 5000),
+};
+const _demoRoutineTeachers = {
+  'রাফি আহমেদ', 'মোঃ সুমন আলী', 'শারমিন আক্তার',
+  'মোঃ হেলাল উদ্দিন', 'তানজিদ হাসান',
+};
+const _demoRoutineRooms = {'রুম ২০১', 'রুম ২০২', 'রুম ২০৩'};
+
+bool _isDemoStudent(DbRow s) {
+  if (_demoStudentIds.contains(str(s['student_id']))) return true;
+  for (final k in ['whatsapp', 'father_phone', 'mother_phone']) {
+    final p = str(s[k]).replaceAll(RegExp(r'[^0-9]'), '');
+    if (p.startsWith('0171100') || p.startsWith('0181100')) return true;
+  }
+  return false;
+}
+
+class _DemoFound {
+  final List<DbRow> students, payments, attendance, marks, sheetDists,
+      exams, expenses, routine, notices, emptyBatches;
+  _DemoFound(this.students, this.payments, this.attendance, this.marks,
+      this.sheetDists, this.exams, this.expenses, this.routine,
+      this.notices, this.emptyBatches);
+  int get total => students.length + payments.length + attendance.length +
+      marks.length + sheetDists.length + exams.length + expenses.length +
+      routine.length + notices.length;
+}
+
+_DemoFound _findDemoData() {
+  final students = store.students.where(_isDemoStudent).toList();
+  final uuids = students.map((s) => str(s['id'])).toSet();
+  final exams =
+      store.exams.where((e) => str(e['name']) == 'বার্ষিক মডেল টেস্ট').toList();
+  final examIds = exams.map((e) => str(e['id'])).toSet();
+  bool ofStudent(DbRow r) => uuids.contains(str(r['student_id']));
+  final emptyBatches = store.batches.where((b) {
+    if (!_demoBatchNames.contains(str(b['name']))) return false;
+    // ডেমো শিক্ষার্থী মোছার পরও কেউ থাকলে ব্যাচ মোছা যাবে না
+    return !store.students
+        .any((s) => s['batch_id'] == b['id'] && !uuids.contains(str(s['id'])));
+  }).toList();
+  return _DemoFound(
+    students,
+    store.payments.where(ofStudent).toList(),
+    store.attendance.where(ofStudent).toList(),
+    store.marks
+        .where((m) => ofStudent(m) || examIds.contains(str(m['exam_id'])))
+        .toList(),
+    store.sheetDists.where(ofStudent).toList(),
+    exams,
+    store.expenses
+        .where((e) => _demoExpenses
+            .contains((str(e['note']), str(e['category']), intv(e['amount']))))
+        .toList(),
+    store.routine
+        .where((r) =>
+            _demoRoutineTeachers.contains(str(r['teacher_name'])) &&
+            _demoRoutineRooms.contains(str(r['room'])))
+        .toList(),
+    store.notices
+        .where((n) => str(n['title']) == 'বার্ষিক মডেল টেস্টের ফলাফল প্রকাশিত')
+        .toList(),
+    emptyBatches,
+  );
+}
+
+Future<void> _demoDeleteFlow(BuildContext context) async {
+  if (!store.isSuper) return;
+  final found = _findDemoData();
+  if (found.total == 0 && found.emptyBatches.isEmpty) {
+    toast(context, 'কোনো ডেমো ডেটা পাওয়া যায়নি।');
+    return;
+  }
+  var deleteBatches = false;
+  var understood = false;
+  Widget countRow(String label, int n) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: Row(children: [
+          Expanded(child: Text(label, style: const TextStyle(fontSize: 14.5))),
+          Text('${bn(n)}টি',
+              style: const TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
+                  color: errColor)),
+        ]),
+      );
+  final go = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, setDlg) => AlertDialog(
+        title: const Text('ডেমো ডেটা মুছবেন?'),
+        content: SingleChildScrollView(
+          child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('নিচের ডেমো ডেটা স্থায়ীভাবে মুছে যাবে:',
+                    style: TextStyle(fontSize: 14.5)),
+                const SizedBox(height: 8),
+                countRow('ডেমো শিক্ষার্থী', found.students.length),
+                countRow('ফি আদায়', found.payments.length),
+                countRow('উপস্থিতি', found.attendance.length),
+                countRow('নম্বর (মার্কস)', found.marks.length),
+                countRow('শীট বিতরণ', found.sheetDists.length),
+                countRow('ডেমো পরীক্ষা', found.exams.length),
+                countRow('সিড খরচ', found.expenses.length),
+                countRow('সিড রুটিন', found.routine.length),
+                countRow('ডেমো নোটিশ', found.notices.length),
+                if (found.emptyBatches.isNotEmpty) ...[
+                  const Divider(height: 20),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                        'খালি ডেমো ব্যাচও মুছুন (${bn(found.emptyBatches.length)}টি)',
+                        style: const TextStyle(fontSize: 14.5)),
+                    subtitle: Text(
+                        found.emptyBatches
+                            .map((b) => str(b['name']))
+                            .join(', '),
+                        style: const TextStyle(fontSize: 12.5, color: muted)),
+                    value: deleteBatches,
+                    onChanged: (v) => setDlg(() => deleteBatches = v),
+                  ),
+                ],
+                const Divider(height: 20),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: const Text(
+                      'বুঝেছি, ডেমো ডেটা স্থায়ীভাবে মুছে যাবে',
+                      style: TextStyle(fontSize: 14.5)),
+                  value: understood,
+                  onChanged: (v) => setDlg(() => understood = v ?? false),
+                ),
+                const Text(
+                    'আসল শিক্ষার্থী, শিক্ষক, সেটিংস ও কার্যক্রম লগ মোছা হবে না।',
+                    style: TextStyle(fontSize: 12.5, color: muted)),
+              ]),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('বাতিল')),
+          FilledButton(
+            onPressed: understood ? () => Navigator.pop(ctx, true) : null,
+            style: FilledButton.styleFrom(backgroundColor: errColor),
+            child: const Text('মুছে ফেলুন'),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (go != true || !context.mounted) return;
+  final sure = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('শেষ নিশ্চিতকরণ'),
+      content: Text(
+          'সত্যিই ${bn(found.total)}টি ডেমো রেকর্ড${deleteBatches ? ' ও ${bn(found.emptyBatches.length)}টি খালি ডেমো ব্যাচ' : ''} স্থায়ীভাবে মুছবেন? এটা ফেরত আনা যাবে না।',
+          style: const TextStyle(fontSize: 15, height: 1.4)),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('বাতিল')),
+        FilledButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          style: FilledButton.styleFrom(backgroundColor: errColor),
+          child: const Text('হ্যাঁ, স্থায়ীভাবে মুছুন'),
+        ),
+      ],
+    ),
+  );
+  if (sure != true || !context.mounted) return;
+
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => const AlertDialog(
+      content: Row(children: [
+        CircularProgressIndicator(color: primary),
+        SizedBox(width: 16),
+        Expanded(child: Text('ডেমো ডেটা মোছা হচ্ছে…')),
+      ]),
+    ),
+  );
+
+  final done = <String, int>{};
+  final failed = <String>[];
+  Future<void> delStep(String label, String table, List<DbRow> rows) async {
+    var n = 0;
+    try {
+      for (final r in rows) {
+        await sb.from(table).delete().eq('id', r['id']);
+        n++;
+      }
+      done[label] = n;
+    } catch (e) {
+      done[label] = n;
+      failed.add('$label (${bn(n)}/${bn(rows.length)} হয়েছে): $e');
+    }
+  }
+
+  // FK-নিরাপদ ক্রম: আগে নির্ভরশীল রেকর্ড, তারপর শিক্ষার্থী/পরীক্ষা/ব্যাচ
+  await delStep('শীট বিতরণ', 'sheet_distributions', found.sheetDists);
+  await delStep('নম্বর', 'marks', found.marks);
+  await delStep('ফি আদায়', 'fee_payments', found.payments);
+  await delStep('উপস্থিতি', 'attendance', found.attendance);
+  await delStep('শিক্ষার্থী', 'students', found.students);
+  await delStep('পরীক্ষা', 'exams', found.exams);
+  await delStep('খরচ', 'expenses', found.expenses);
+  await delStep('রুটিন', 'routine', found.routine);
+  await delStep('নোটিশ', 'notices', found.notices);
+  if (deleteBatches) {
+    await delStep('খালি ডেমো ব্যাচ', 'batches', found.emptyBatches);
+  }
+
+  final summary = done.entries
+      .where((e) => e.value > 0)
+      .map((e) => '${e.key} ${bn(e.value)}টি')
+      .join(', ');
+  await store.logActivity('ডেমো ডেটা মুছেছেন',
+      summary.isEmpty ? 'কিছুই মোছা হয়নি' : summary);
+  await store.loadAll();
+  if (!context.mounted) return;
+  Navigator.pop(context); // progress dialog
+  await showDialog(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(failed.isEmpty ? 'ডেমো ডেটা মোছা হয়েছে' : 'আংশিক মোছা হয়েছে'),
+      content: SingleChildScrollView(
+        child: Text(
+          [
+            if (summary.isNotEmpty) 'মোছা হয়েছে: $summary।',
+            if (failed.isNotEmpty)
+              'ব্যর্থ ধাপ:\n${failed.map((f) => '• $f').join('\n')}',
+            if (summary.isEmpty && failed.isEmpty) 'কিছুই মোছা হয়নি।',
+          ].join('\n\n'),
+          style: const TextStyle(fontSize: 14.5, height: 1.45),
+        ),
+      ),
+      actions: [
+        FilledButton(
+            onPressed: () => Navigator.pop(ctx), child: const Text('ঠিক আছে')),
+      ],
+    ),
+  );
 }

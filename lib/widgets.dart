@@ -6,10 +6,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'data.dart';
 
-/* ===== কোচিং খাতা সাদা খাতা ডিজাইন সিস্টেম (ডেমোর dp মাপ হুবহু) =====
+/* ===== কোচিং খাতা সাদা খাতা ডিজাইন সিস্টেম =====
    bg উষ্ণ সাদা #FAF7F0, সাদা কার্ড + #E1DAC8 বর্ডার, গভীর সবুজ #166534।
-   ফন্ট: টাইটেল 24, সেকশন 19, বডি 17, সাবটাইটেল 14.5, লেবেল 15.5,
-   স্ট্যাট সংখ্যা 30, বাটন/ইনপুট 56 উঁচু। 13-এর নিচে কোনো লেখা নেই। */
+   ফন্ট স্কেল হুবহু কোচিং খাতার: টাইটেল 20-21, সেকশন 17.5, লিস্ট 16,
+   বডি 14.5, সাবটাইটেল 13, ছোট 12.5, স্ট্যাট 26, বাটন 16/52, ইনপুট ~52। */
 const primary = Color(0xFF166534); // brand
 const primaryContainer = Color(0xFF124D28); // brandDark
 const onPrimaryContainer = Color(0xFFDCF2E2); // brandSoft
@@ -29,7 +29,7 @@ const cardBorder = Border.fromBorderSide(BorderSide(color: outline));
 
 void toast(BuildContext context, String msg, {bool error = false}) {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-    content: Text(msg, style: const TextStyle(fontSize: 15.5, height: 1.35)),
+    content: Text(msg, style: const TextStyle(fontSize: 14, height: 1.35)),
     backgroundColor: error ? errColor : primary,
     behavior: SnackBarBehavior.floating,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -41,16 +41,16 @@ Future<bool> confirmDlg(BuildContext context, String title, String body) async {
     context: context,
     builder: (_) => AlertDialog(
       title: Text(title,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-      content: Text(body, style: const TextStyle(fontSize: 16, height: 1.4)),
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+      content: Text(body, style: const TextStyle(fontSize: 15, height: 1.4)),
       actions: [
         TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('বাতিল', style: TextStyle(fontSize: 16))),
+            child: const Text('বাতিল', style: TextStyle(fontSize: 15))),
         FilledButton(
             onPressed: () => Navigator.pop(context, true),
             child:
-                const Text('নিশ্চিত করুন', style: TextStyle(fontSize: 16))),
+                const Text('নিশ্চিত করুন', style: TextStyle(fontSize: 15))),
       ],
     ),
   );
@@ -58,18 +58,18 @@ Future<bool> confirmDlg(BuildContext context, String title, String body) async {
 }
 
 Widget pageHead(String title, [String? sub, Widget? trailing]) => Padding(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title,
                 style: const TextStyle(
-                    fontSize: 24,
+                    fontSize: 21,
                     fontWeight: FontWeight.w800,
                     color: onSurface)),
             if (sub != null) ...[
               const SizedBox(height: 2),
-              Text(sub, style: const TextStyle(color: muted, fontSize: 14.5)),
+              Text(sub, style: const TextStyle(color: muted, fontSize: 13)),
             ],
           ]),
         ),
@@ -79,33 +79,33 @@ Widget pageHead(String title, [String? sub, Widget? trailing]) => Padding(
 
 Widget card({required Widget child, EdgeInsets? padding, VoidCallback? onTap}) =>
     Container(
-      margin: const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(18),
         border: cardBorder,
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(18),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           child: Padding(
-              padding: padding ?? const EdgeInsets.all(18), child: child),
+              padding: padding ?? const EdgeInsets.all(16), child: child),
         ),
       ),
     );
 
-/// স্ট্যাট কার্ড: লেবেল 14.5, সংখ্যা 30 w800 (বড় অঙ্কে FittedBox scale-down,
+/// স্ট্যাট কার্ড: লেবেল 13, সংখ্যা 26 w800 (বড় অঙ্কে FittedBox scale-down,
 /// বেস ফন্ট ছোট হয় না), বামে রঙিন অ্যাকসেন্ট বার।
 Widget statCard(String label, String value, IconData icon, Color tint,
         {String? sub}) =>
     Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(18),
         border: cardBorder,
       ),
       child: IntrinsicHeight(
@@ -127,7 +127,7 @@ Widget statCard(String label, String value, IconData icon, Color tint,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                           color: muted,
-                          fontSize: 14.5,
+                          fontSize: 13,
                           fontWeight: FontWeight.w600)),
                 ),
               ]),
@@ -138,7 +138,7 @@ Widget statCard(String label, String value, IconData icon, Color tint,
                 child: Text(value,
                     maxLines: 1,
                     style: TextStyle(
-                        fontSize: 30,
+                        fontSize: 26,
                         height: 1.1,
                         fontWeight: FontWeight.w800,
                         color: tint == errColor ? errColor : onSurface)),
@@ -146,7 +146,7 @@ Widget statCard(String label, String value, IconData icon, Color tint,
               if (sub != null) ...[
                 const SizedBox(height: 4),
                 Text(sub,
-                    style: const TextStyle(color: muted, fontSize: 14)),
+                    style: const TextStyle(color: muted, fontSize: 13)),
               ],
             ]),
           ),
@@ -155,16 +155,99 @@ Widget statCard(String label, String value, IconData icon, Color tint,
     );
 
 Widget pill(String text, Color color) => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
           color: color.withValues(alpha: .13),
           borderRadius: BorderRadius.circular(99)),
       child: Text(text,
           style: TextStyle(
-              color: color, fontSize: 13.5, fontWeight: FontWeight.w700)),
+              color: color, fontSize: 13, fontWeight: FontWeight.w700)),
     );
 
-Widget avatarOf(String name, {double r = 24}) => CircleAvatar(
+/* ===== উপস্থিতির চিহ্ন: ✓ উপস্থিত (সবুজ) · ✕ অনুপস্থিত (লাল) · ছুটি (অ্যাম্বার) ===== */
+const attLeaveColor = Color(0xFFB45309);
+Color attColor(String st) =>
+    st == 'present' ? primary : st == 'absent' ? errColor : attLeaveColor;
+IconData attIcon(String st) => st == 'present'
+    ? Icons.check
+    : st == 'absent'
+        ? Icons.close
+        : Icons.event_busy_outlined;
+String attLabel(String st) =>
+    st == 'present' ? 'উপস্থিত' : st == 'absent' ? 'অনুপস্থিত' : 'ছুটি';
+
+/// হাজিরা পেজের বড় চিহ্ন বাটন: গোল বৃত্তে ✓/✕/ছুটির আইকন + নিচে নাম।
+/// সিলেক্ট হলে রঙ ভরা + সাদা আইকন, না হলে হালকা আউটলাইন।
+Widget attSymbolBtn(String st, bool selected, VoidCallback onTap) {
+  final col = attColor(st);
+  return InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(14),
+    child: SizedBox(
+      width: 56,
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: selected ? col : col.withValues(alpha: .08),
+            shape: BoxShape.circle,
+            border: Border.all(
+                color: selected ? col : col.withValues(alpha: .45),
+                width: selected ? 2 : 1.2),
+          ),
+          child: Icon(attIcon(st),
+              size: 24, color: selected ? Colors.white : col),
+        ),
+        const SizedBox(height: 3),
+        Text(attLabel(st),
+            maxLines: 1,
+            style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                color: selected ? col : muted)),
+      ]),
+    ),
+  );
+}
+
+/// চিহ্ন + নাম + সংখ্যার ছোট পিল (সারাংশে)
+Widget attPill(String st, int count) {
+  final col = attColor(st);
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    decoration: BoxDecoration(
+        color: col.withValues(alpha: .13),
+        borderRadius: BorderRadius.circular(99)),
+    child: Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(attIcon(st), size: 16, color: col),
+      const SizedBox(width: 4),
+      Text('${attLabel(st)} ${bn(count)}',
+          style:
+              TextStyle(color: col, fontSize: 13, fontWeight: FontWeight.w700)),
+    ]),
+  );
+}
+
+/// প্রোফাইলে উপস্থিতি সারাংশ সারি: লেবেল + তিন চিহ্ন পিল
+Widget attSummaryRow(int present, int absent, int leave) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(children: [
+        const Text('উপস্থিতি',
+            style: TextStyle(color: muted, fontSize: 14.5)),
+        const Spacer(),
+        Flexible(
+          child: Wrap(spacing: 6, runSpacing: 6, alignment: WrapAlignment.end,
+              children: [
+                attPill('present', present),
+                attPill('absent', absent),
+                attPill('leave', leave),
+              ]),
+        ),
+      ]),
+    );
+
+Widget avatarOf(String name, {double r = 22}) => CircleAvatar(
       radius: r,
       backgroundColor: paleGreen,
       child: Text(
@@ -178,25 +261,25 @@ Widget avatarOf(String name, {double r = 24}) => CircleAvatar(
     );
 
 Widget emptyState(String title, [String? sub]) => Padding(
-      padding: const EdgeInsets.all(30),
+      padding: const EdgeInsets.all(24),
       child: Column(children: [
-        const Icon(Icons.inbox_outlined, size: 48, color: muted),
+        const Icon(Icons.inbox_outlined, size: 44, color: muted),
         const SizedBox(height: 12),
         Text(title,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
         if (sub != null) ...[
           const SizedBox(height: 5),
           Text(sub,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                  color: muted, fontSize: 14.5, height: 1.4)),
+                  color: muted, fontSize: 13, height: 1.4)),
         ],
       ]),
     );
 
-/// সাদা খাতা ইনপুট: সাদা ঘর, #E1DAC8 বর্ডার, radius 16, উচ্চতা ~56,
-/// লেখা 17, প্লেসহোল্ডার 16। labelText বসে না — field() উপরে লেবেল
+/// সাদা খাতা ইনপুট: সাদা ঘর, #E1DAC8 বর্ডার, radius 16, উচ্চতা ~52,
+/// লেখা 16, প্লেসহোল্ডার 15। labelText বসে না — field() উপরে লেবেল
 /// দেখায়, ঘরের ভেতরে শুধু উদাহরণ (ডাবল লেবেলের বাগ ঠিক রাখা)।
 InputDecoration inputDec(String label, {String? hint, String? helper}) {
   OutlineInputBorder ob(Color c, [double w = 1]) => OutlineInputBorder(
@@ -204,12 +287,12 @@ InputDecoration inputDec(String label, {String? hint, String? helper}) {
       borderSide: BorderSide(color: c, width: w));
   return InputDecoration(
     hintText: hint ?? (label.isEmpty ? null : label),
-    hintStyle: const TextStyle(color: muted, fontSize: 16),
+    hintStyle: const TextStyle(color: muted, fontSize: 15),
     helperText: helper,
-    helperStyle: const TextStyle(color: muted, fontSize: 14, height: 1.35),
+    helperStyle: const TextStyle(color: muted, fontSize: 13, height: 1.35),
     filled: true,
     fillColor: Colors.white,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     border: ob(outline),
     enabledBorder: ob(outline),
     focusedBorder: ob(primary, 2),
@@ -217,29 +300,29 @@ InputDecoration inputDec(String label, {String? hint, String? helper}) {
 }
 
 Widget field(String label, Widget child, [String? hint]) => Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.only(bottom: 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(label,
             style: const TextStyle(
-                fontWeight: FontWeight.w700, fontSize: 15.5, color: onSurface)),
-        const SizedBox(height: 7),
+                fontWeight: FontWeight.w700, fontSize: 14, color: onSurface)),
+        const SizedBox(height: 6),
         DefaultTextStyle.merge(
-            style: const TextStyle(fontSize: 17, color: onSurface),
+            style: const TextStyle(fontSize: 16, color: onSurface),
             child: child),
         if (hint != null)
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(hint,
                 style:
-                    const TextStyle(color: muted, fontSize: 14, height: 1.35)),
+                    const TextStyle(color: muted, fontSize: 13, height: 1.35)),
           ),
       ]),
     );
 
 Widget chipWrap(List<String> labels, int selected, ValueChanged<int> onTap) =>
     Wrap(
-      spacing: 9,
-      runSpacing: 9,
+      spacing: 8,
+      runSpacing: 8,
       children: [
         for (var i = 0; i < labels.length; i++)
           ChoiceChip(
@@ -249,15 +332,15 @@ Widget chipWrap(List<String> labels, int selected, ValueChanged<int> onTap) =>
             selectedColor: primary,
             labelStyle: TextStyle(
                 color: selected == i ? Colors.white : onSurface,
-                fontSize: 16,
-                fontWeight: FontWeight.w700),
+                fontSize: 14.5,
+                fontWeight: FontWeight.w600),
             backgroundColor: Colors.white,
             side: BorderSide(
                 color: selected == i ? primary : outline, width: 1.2),
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(99)),
             showCheckmark: false,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           ),
       ],
     );
@@ -268,21 +351,21 @@ Widget smsHeroCard(BuildContext context, {VoidCallback? onTap}) {
   final low = bal < 100;
   return card(
     onTap: onTap,
-    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     child: Row(children: [
       Container(
-        width: 52,
-        height: 52,
+        width: 48,
+        height: 48,
         decoration: BoxDecoration(
-            color: paleGreen, borderRadius: BorderRadius.circular(16)),
-        child: const Icon(Icons.sms_outlined, color: primary, size: 27),
+            color: paleGreen, borderRadius: BorderRadius.circular(14)),
+        child: const Icon(Icons.sms_outlined, color: primary, size: 24),
       ),
-      const SizedBox(width: 14),
+      const SizedBox(width: 12),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('এসএমএস ব্যালেন্স',
               style: TextStyle(
-                  color: muted, fontSize: 14.5, fontWeight: FontWeight.w600)),
+                  color: muted, fontSize: 13, fontWeight: FontWeight.w600)),
           Text('${bn(bal)}টি',
               style: TextStyle(
                   fontSize: 26,
@@ -293,17 +376,17 @@ Widget smsHeroCard(BuildContext context, {VoidCallback? onTap}) {
       Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
         Text(
             'আজ ${bn(store.smsSentSince(todayStr()))}টি · এ মাসে ${bn(store.smsSentSince(monthKey()))}টি',
-            style: const TextStyle(color: muted, fontSize: 14)),
+            style: const TextStyle(color: muted, fontSize: 13)),
         if (low)
           const Text('ব্যালেন্স কম — রিচার্জ করুন',
               style: TextStyle(
                   color: errColor,
-                  fontSize: 14,
+                  fontSize: 13,
                   fontWeight: FontWeight.w700)),
       ]),
       if (onTap != null) ...[
         const SizedBox(width: 6),
-        const Icon(Icons.chevron_right, color: muted, size: 26),
+        const Icon(Icons.chevron_right, color: muted, size: 24),
       ],
     ]),
   );
@@ -334,16 +417,16 @@ Widget exportHeader(String title, String sub) => Column(children: [
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('ABC শিক্ষা পরিবার ইউনিট-৪',
                 style: TextStyle(
-                    fontSize: 21, fontWeight: FontWeight.w800, color: primary)),
+                    fontSize: 20, fontWeight: FontWeight.w800, color: primary)),
             Text('স্নিগ্ধা আবাসিক এলাকা রোড ০২, উপশহর, বগুড়া · ০১৭১০-৬৯৬০৬৯',
-                style: TextStyle(color: muted, fontSize: 14)),
+                style: TextStyle(color: muted, fontSize: 13)),
           ]),
         ),
       ]),
       const SizedBox(height: 10),
       Text(title,
-          style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
-      Text(sub, style: const TextStyle(color: muted, fontSize: 14.5)),
+          style: const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w800)),
+      Text(sub, style: const TextStyle(color: muted, fontSize: 13)),
       const Divider(height: 24, color: outline),
     ]);
 
@@ -351,7 +434,7 @@ Widget exportHeader(String title, String sub) => Column(children: [
    (আগের Design B নামগুলোই রাখা, যাতে সব পেজ একই API-তে চলে;
     কার্ভ হেডার/ফ্লোটিং পিল নেভ আর নেই) */
 
-/// পেজ হেডার: উষ্ণ সাদা ব্যাকগ্রাউন্ডে বড় টাইটেল 24 w800 + সাবটাইটেল 14.5
+/// পেজ হেডার: উষ্ণ সাদা ব্যাকগ্রাউন্ডে টাইটেল 21 w800 + সাবটাইটেল 13
 class CurveHeader extends StatelessWidget {
   final String title;
   final String? subtitle;
@@ -367,14 +450,14 @@ class CurveHeader extends StatelessWidget {
     this.leading,
     this.actions = const [],
     this.child,
-    this.bottomPad = 14,
-    this.titleSize = 24,
+    this.bottomPad = 12,
+    this.titleSize = 21,
   });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(18, 16, 18, bottomPad),
+      padding: EdgeInsets.fromLTRB(16, 14, 16, bottomPad),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           if (leading != null) ...[
@@ -393,14 +476,14 @@ class CurveHeader extends StatelessWidget {
               if (subtitle != null) ...[
                 const SizedBox(height: 2),
                 Text(subtitle!,
-                    style: const TextStyle(color: muted, fontSize: 14.5)),
+                    style: const TextStyle(color: muted, fontSize: 13)),
               ],
             ]),
           ),
           ...actions,
         ]),
         if (child != null) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           child!,
         ],
       ]),
@@ -409,13 +492,13 @@ class CurveHeader extends StatelessWidget {
 }
 
 /// লোগোর সাদা বাক্স (বর্ডারসহ)
-Widget headerLogo({double size = 52}) => Container(
+Widget headerLogo({double size = 48}) => Container(
       width: size,
       height: size,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
           border: cardBorder),
       child: Image.asset('assets/logo.png', fit: BoxFit.contain),
     );
@@ -434,14 +517,14 @@ Widget headerIconBtn(IconData icon, VoidCallback onTap,
           child: Tooltip(
             message: tooltip ?? '',
             child: SizedBox(
-              width: 48,
-              height: 48,
+              width: 44,
+              height: 44,
               child: Stack(alignment: Alignment.center, children: [
-                Icon(icon, color: onSurface, size: 26),
+                Icon(icon, color: onSurface, size: 24),
                 if (dot)
                   Positioned(
-                    right: 11,
-                    top: 10,
+                    right: 10,
+                    top: 9,
                     child: Container(
                       width: 9,
                       height: 9,
@@ -456,7 +539,7 @@ Widget headerIconBtn(IconData icon, VoidCallback onTap,
       ),
     );
 
-/// ছোট SMS ব্যালেন্স পিল (হালকা সবুজ, লেখা 15 w700)
+/// ছোট SMS ব্যালেন্স পিল (হালকা সবুজ, লেখা 14 w700)
 Widget smsPill(VoidCallback onTap) => Material(
       color: paleGreen,
       borderRadius: BorderRadius.circular(99),
@@ -464,15 +547,15 @@ Widget smsPill(VoidCallback onTap) => Material(
         onTap: onTap,
         borderRadius: BorderRadius.circular(99),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.sms_outlined, color: primary, size: 20),
+            const Icon(Icons.sms_outlined, color: primary, size: 19),
             const SizedBox(width: 6),
             Text('SMS ${bn(store.smsBalance)}',
                 style: const TextStyle(
                     color: primaryContainer,
                     fontWeight: FontWeight.w800,
-                    fontSize: 15)),
+                    fontSize: 14)),
           ]),
         ),
       ),
@@ -482,14 +565,14 @@ Widget smsPill(VoidCallback onTap) => Material(
 Widget floatingCard({required Widget child, EdgeInsets? padding}) => Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(18),
         border: cardBorder,
       ),
-      padding: padding ?? const EdgeInsets.all(18),
+      padding: padding ?? const EdgeInsets.all(16),
       child: child,
     );
 
-/// সাদা বটম নেভিগেশন বার: উচ্চতা 72, আইকন 26, লেবেল 13 w700,
+/// সাদা বটম নেভিগেশন বার: উচ্চতা 72, আইকন 24, লেবেল 12 w600,
 /// সক্রিয়টায় brandSoft পিল ইন্ডিকেটর
 class PillBottomNav extends StatelessWidget {
   final List<(IconData, String)> items;
@@ -520,7 +603,7 @@ class PillBottomNav extends StatelessWidget {
                         children: [
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 18, vertical: 4),
+                                horizontal: 16, vertical: 4),
                             decoration: BoxDecoration(
                               color: i == index
                                   ? paleGreen
@@ -528,7 +611,7 @@ class PillBottomNav extends StatelessWidget {
                               borderRadius: BorderRadius.circular(99),
                             ),
                             child: Icon(items[i].$1,
-                                size: 26,
+                                size: 24,
                                 color: i == index ? primary : muted),
                           ),
                           const SizedBox(height: 3),
@@ -536,8 +619,8 @@ class PillBottomNav extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
                                   color: i == index
                                       ? primaryContainer
                                       : muted)),
@@ -552,20 +635,20 @@ class PillBottomNav extends StatelessWidget {
   }
 }
 
-/// আরও পেজের বড় মেনু কার্ড (২ কলাম): প্যাডিং 18, আইকন টাইল 56,
-/// টাইটেল 17.5 w700, সাবটাইটেল 14
+/// আরও পেজের মেনু কার্ড (২ কলাম): প্যাডিং 16, আইকন টাইল 48,
+/// টাইটেল 16 w700, সাবটাইটেল 13
 Widget menuCard(IconData icon, String title, String sub, VoidCallback onTap,
         {String? badge}) =>
     Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(18),
         child: Container(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(18),
             border: cardBorder,
           ),
           child: Column(
@@ -573,26 +656,26 @@ Widget menuCard(IconData icon, String title, String sub, VoidCallback onTap,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Container(
-                  width: 56,
-                  height: 56,
+                  width: 48,
+                  height: 48,
                   decoration: BoxDecoration(
                       color: paleGreen,
-                      borderRadius: BorderRadius.circular(16)),
-                  child: Icon(icon, color: primary, size: 28),
+                      borderRadius: BorderRadius.circular(14)),
+                  child: Icon(icon, color: primary, size: 24),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
                 Text(title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                        fontWeight: FontWeight.w700, fontSize: 17.5)),
+                        fontWeight: FontWeight.w700, fontSize: 16)),
                 const SizedBox(height: 3),
                 Text(badge ?? sub,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         color: badge != null ? primary : muted,
-                        fontSize: 14,
+                        fontSize: 13,
                         fontWeight:
                             badge != null ? FontWeight.w700 : FontWeight.w400)),
               ]),
@@ -600,26 +683,26 @@ Widget menuCard(IconData icon, String title, String sub, VoidCallback onTap,
       ),
     );
 
-/// সেটিংস/সুপার অ্যাডমিনের কার্ড সারি: মিন উচ্চতা 72, আইকন টাইল 52,
-/// টাইটেল 17 w700, সাবটাইটেল 14.5
+/// সেটিংস/সুপার অ্যাডমিনের কার্ড সারি: মিন উচ্চতা 64, আইকন টাইল 48,
+/// টাইটেল 16 w700, সাবটাইটেল 13
 Widget settingRow(IconData icon, String title, String sub,
         {VoidCallback? onTap, Widget? trailing, Color? tint}) =>
     InkWell(
       onTap: onTap,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 72),
+        constraints: const BoxConstraints(minHeight: 64),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Row(children: [
             Container(
-              width: 52,
-              height: 52,
+              width: 48,
+              height: 48,
               decoration: BoxDecoration(
                   color: (tint ?? primary).withValues(alpha: .1),
-                  borderRadius: BorderRadius.circular(16)),
-              child: Icon(icon, color: tint ?? primary, size: 27),
+                  borderRadius: BorderRadius.circular(14)),
+              child: Icon(icon, color: tint ?? primary, size: 24),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -627,48 +710,45 @@ Widget settingRow(IconData icon, String title, String sub,
                   children: [
                     Text(title,
                         style: const TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 17)),
+                            fontWeight: FontWeight.w700, fontSize: 16)),
                     if (sub.isNotEmpty) ...[
                       const SizedBox(height: 2),
                       Text(sub,
                           style:
-                              const TextStyle(color: muted, fontSize: 14.5)),
+                              const TextStyle(color: muted, fontSize: 13)),
                     ],
                   ]),
             ),
             trailing ??
                 (onTap != null
-                    ? const Icon(Icons.chevron_right, color: muted, size: 26)
+                    ? const Icon(Icons.chevron_right, color: muted, size: 24)
                     : const SizedBox.shrink()),
           ]),
         ),
       ),
     );
 
-/// টগল সারি (সুপার অ্যাডমিন ফিচার টগল) — বড় সুইচ
+/// টগল সারি (সুপার অ্যাডমিন ফিচার টগল)
 Widget toggleRow(IconData icon, String title, String sub, bool value,
         ValueChanged<bool> onChanged,
         {Color? tint}) =>
     settingRow(icon, title, sub,
         tint: tint,
-        trailing: Transform.scale(
-          scale: 1.15,
-          child: Switch(
+        trailing: Switch(
             value: value,
             onChanged: onChanged,
             activeColor: Colors.white,
             activeTrackColor: primary,
-          ),
-        ));
+          ));
 
 Widget sectionTitle(String title, [String? sub]) => Padding(
-      padding: const EdgeInsets.fromLTRB(18, 20, 18, 10),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(title,
-            style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+            style: const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w800)),
         if (sub != null) ...[
           const SizedBox(height: 2),
-          Text(sub, style: const TextStyle(color: muted, fontSize: 14.5)),
+          Text(sub, style: const TextStyle(color: muted, fontSize: 13)),
         ],
       ]),
     );
@@ -678,20 +758,20 @@ Widget announcementBanner() {
   final text = store.config.announcement.trim();
   if (text.isEmpty) return const SizedBox.shrink();
   return Container(
-    margin: const EdgeInsets.fromLTRB(18, 14, 18, 0),
-    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+    margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     decoration: BoxDecoration(
       color: const Color(0xFFFFF4E0),
       borderRadius: BorderRadius.circular(18),
       border: Border.all(color: const Color(0xFFF2D49B)),
     ),
     child: Row(children: [
-      const Icon(Icons.campaign_outlined, color: Color(0xFFB45309), size: 26),
+      const Icon(Icons.campaign_outlined, color: Color(0xFFB45309), size: 24),
       const SizedBox(width: 12),
       Expanded(
           child: Text(text,
               style: const TextStyle(
-                  fontSize: 15.5,
+                  fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: Color(0xFF6B3A00),
                   height: 1.4))),
@@ -702,48 +782,48 @@ Widget announcementBanner() {
 /// ফিচার বন্ধ থাকলে দেখানোর পেজ/অংশ
 Widget featureOffBody(String name) => Center(
       child: Padding(
-        padding: const EdgeInsets.all(30),
+        padding: const EdgeInsets.all(24),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Container(
-            width: 76,
-            height: 76,
+            width: 68,
+            height: 68,
             decoration:
                 const BoxDecoration(color: paleGreen, shape: BoxShape.circle),
-            child: const Icon(Icons.lock_outline, color: primary, size: 38),
+            child: const Icon(Icons.lock_outline, color: primary, size: 34),
           ),
           const SizedBox(height: 16),
           Text('$name এখন বন্ধ আছে',
               textAlign: TextAlign.center,
               style:
-                  const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+                  const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
           const Text('সুপার অ্যাডমিন এই অপশনটি বন্ধ রেখেছেন।\nচালু হলে এখানেই দেখা যাবে।',
               textAlign: TextAlign.center,
-              style: TextStyle(color: muted, fontSize: 15.5, height: 1.45)),
+              style: TextStyle(color: muted, fontSize: 14, height: 1.45)),
         ]),
       ),
     );
 
-/// দ্রুত কাজের টাইল: সাদা বর্ডার টাইল 56, আইকন 28, লেবেল 15 w700
+/// দ্রুত কাজের টাইল: সাদা বর্ডার টাইল 52, আইকন 26, লেবেল 14 w700
 Widget circleTile(IconData icon, String label, VoidCallback onTap) => InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(16),
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         Container(
-          width: 60,
-          height: 60,
+          width: 52,
+          height: 52,
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(16),
             border: cardBorder,
           ),
-          child: Icon(icon, color: primary, size: 29),
+          child: Icon(icon, color: primary, size: 26),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         Text(label,
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
       ]),
     );

@@ -48,7 +48,7 @@ class _StudentsPageState extends State<StudentsPage> {
           body: ListView(children: [
             pageHead('শিক্ষার্থী', 'মোট ${bn(store.activeStudents.length)} জন সক্রিয়'),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: TextField(
                 onChanged: (v) => setState(() => q = v),
                 decoration: inputDec('নাম, আইডি বা রোল দিয়ে খুঁজুন')
@@ -57,7 +57,7 @@ class _StudentsPageState extends State<StudentsPage> {
             ),
             const SizedBox(height: 10),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: chipWrap(
                   ['সব', 'প্রাইমারি ১–৫', 'হাইস্কুল ও কলেজ ৬–১২'],
                   ['all', 'primary', 'high'].indexOf(sec),
@@ -66,7 +66,7 @@ class _StudentsPageState extends State<StudentsPage> {
             const SizedBox(height: 8),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 18),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(children: [
                 ChoiceChip(
                   label: const Text('সব ব্যাচ'),
@@ -117,10 +117,10 @@ Widget _studentTile(BuildContext context, DbRow s) {
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(str(s['name']),
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16.5)),
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
           Text(
               'আইডি ${str(s['student_id'])} · রোল ${bn(s['roll'])} · ক্লাস ${bn(s['class_level'])}${batch != null ? ' · ${str(batch['name'])}' : ''}',
-              style: const TextStyle(color: muted, fontSize: 14.5)),
+              style: const TextStyle(color: muted, fontSize: 13)),
         ]),
       ),
       if (s['status'] != 'active')
@@ -154,6 +154,8 @@ class StudentProfilePage extends StatelessWidget {
             .toList();
         final att = store.attendance.where((a) => a['student_id'] == s['id']);
         final present = att.where((a) => a['status'] == 'present').length;
+        final absent = att.where((a) => a['status'] == 'absent').length;
+        final leave = att.where((a) => a['status'] == 'leave').length;
         final attPct = att.isEmpty ? 0 : (present / att.length * 100).round();
         final batch = store.batchById(s['batch_id']);
         return Scaffold(
@@ -201,7 +203,7 @@ class StudentProfilePage extends StatelessWidget {
               ]),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 6, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
               child: Row(children: [
                 Expanded(child: statCard('মোট বকেয়া', money(due.due),
                     Icons.account_balance_wallet_outlined, const Color(0xFFB45309))),
@@ -214,12 +216,16 @@ class StudentProfilePage extends StatelessWidget {
               ]),
             ),
             card(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: attSummaryRow(present, absent, leave),
+            ),
+            card(
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text('ফি বিবরণ',
                         style: TextStyle(
-                            fontSize: 17, fontWeight: FontWeight.w700)),
+                            fontSize: 16, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 8),
                     _kv('ভর্তি ফি', money(s['admission_fee'])),
                     _kv('মাসিক ফি', money(s['monthly_fee'])),
@@ -253,7 +259,7 @@ class StudentProfilePage extends StatelessWidget {
                   children: [
                     const Text('ব্যক্তিগত তথ্য',
                         style: TextStyle(
-                            fontSize: 17, fontWeight: FontWeight.w700)),
+                            fontSize: 16, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 8),
                     _kv('স্কুল',
                         s['school_type'] == 'Others' ? str(s['school_name']) : str(s['school_type'])),
@@ -283,15 +289,15 @@ class StudentProfilePage extends StatelessWidget {
                         children: [
                           Text(money(p['amount']),
                               style: const TextStyle(
-                                  fontWeight: FontWeight.w700, fontSize: 17)),
+                                  fontWeight: FontWeight.w700, fontSize: 16)),
                           Text(
                               '${monthLabel(str(p['month']))} · ${str(p['receipt_no'])} · ${fmtDate(p['created_at'])}',
-                              style: const TextStyle(color: muted, fontSize: 14.5)),
+                              style: const TextStyle(color: muted, fontSize: 13)),
                           if (str(p['collected_by_name']).isNotEmpty)
                             Text(
                                 'গ্রহণকারী: ${str(p['collected_by_name'])}${str(p['collected_by_role']).isNotEmpty ? ' (${p['collected_by_role'] == 'admin' ? 'অ্যাডমিন' : 'শিক্ষক'})' : ''}',
                                 style: const TextStyle(
-                                    color: muted, fontSize: 14.5)),
+                                    color: muted, fontSize: 13)),
                         ]),
                   ),
                   if (store.isAdmin)
@@ -312,7 +318,7 @@ class StudentProfilePage extends StatelessWidget {
               ),
             if (store.isAdmin)
               Padding(
-                padding: const EdgeInsets.fromLTRB(18, 14, 16, 0),
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
                 child: OutlinedButton.icon(
                   onPressed: () async {
                     final next = s['status'] == 'active' ? 'inactive' : 'active';
@@ -352,11 +358,11 @@ class StudentProfilePage extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 3),
         child: Row(children: [
           Expanded(
-              child: Text(k, style: const TextStyle(color: muted, fontSize: 15))),
+              child: Text(k, style: const TextStyle(color: muted, fontSize: 14))),
           Text(v.isEmpty ? '—' : v,
               style: TextStyle(
                   fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
-                  fontSize: 15)),
+                  fontSize: 14)),
         ]),
       );
 
@@ -391,7 +397,7 @@ class StudentProfilePage extends StatelessWidget {
                       Text(str(e['name']),
                           style: const TextStyle(fontWeight: FontWeight.w700)),
                       Text('মোট ${bn(total.round())}/${bn(full.round())} · ${bn(pct.toStringAsFixed(1))}%',
-                          style: const TextStyle(color: muted, fontSize: 14.5)),
+                          style: const TextStyle(color: muted, fontSize: 13)),
                     ]),
               ),
               pill(gradeOf(pct), primaryContainer),
@@ -594,7 +600,7 @@ class _AdmissionPageState extends State<AdmissionPage> {
             const SizedBox(width: 10),
             Text(title,
                 style: const TextStyle(
-                    fontSize: 19, fontWeight: FontWeight.w800)),
+                    fontSize: 17.5, fontWeight: FontWeight.w800)),
           ]),
           const SizedBox(height: 16),
           ...children,
@@ -648,7 +654,7 @@ class _AdmissionPageState extends State<AdmissionPage> {
                 style: TextStyle(
                     color: active ? Colors.white : muted,
                     fontWeight: FontWeight.w800,
-                    fontSize: 15)),
+                    fontSize: 14)),
           ),
         );
     return Scaffold(
@@ -826,7 +832,7 @@ class _AdmissionPageState extends State<AdmissionPage> {
             padding: EdgeInsets.only(bottom: 12),
             child: Text(
                 'বাবা অথবা মায়ের যেকোনো একটি মোবাইল নম্বর আবশ্যক — দুটোই দেওয়া বাধ্যতামূলক নয়।',
-                style: TextStyle(color: muted, fontSize: 14.5)),
+                style: TextStyle(color: muted, fontSize: 13)),
           ),
           _tf('refer', 'রেফার করেছেন', hint: 'কার মাধ্যমে এসেছেন'),
         ]),
@@ -845,7 +851,7 @@ class _AdmissionPageState extends State<AdmissionPage> {
             padding: EdgeInsets.only(bottom: 10),
             child: Text(
                 'ব্যাচ বাছলে ব্যাচের ফি অটো বসবে — এই শিক্ষার্থীর জন্য চাইলে বদলে লিখুন।',
-                style: TextStyle(color: muted, fontSize: 14.5)),
+                style: TextStyle(color: muted, fontSize: 13)),
           ),
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
@@ -903,16 +909,16 @@ class _AdmissionPageState extends State<AdmissionPage> {
                   'বকেয়া থাকবে',
                   Text(money(dueNow),
                       style: const TextStyle(
-                          fontSize: 24,
+                          fontSize: 21,
                           fontWeight: FontWeight.w800,
                           color: primary))),
             ),
           ]),
         ]),
         Padding(
-          padding: const EdgeInsets.fromLTRB(18, 10, 16, 0),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
           child: SizedBox(
-            height: 56,
+            height: 52,
             child: FilledButton(
               onPressed: busy ? null : _submit,
               style: FilledButton.styleFrom(backgroundColor: primary),
@@ -923,7 +929,7 @@ class _AdmissionPageState extends State<AdmissionPage> {
                           ? 'ভর্তি সম্পন্ন করুন'
                           : 'পরিবর্তন সংরক্ষণ করুন',
                   style: const TextStyle(
-                      fontSize: 17, fontWeight: FontWeight.w700)),
+                      fontSize: 16, fontWeight: FontWeight.w700)),
             ),
           ),
         ),

@@ -58,7 +58,7 @@ Future<void> checkForUpdate(BuildContext context, {bool manual = false}) async {
       content: Column(mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('বর্তমান: v${bn(appVersionName)}  →  নতুন: v${bn(rel.name)}',
-            style: const TextStyle(color: muted, fontSize: 14.5)),
+            style: const TextStyle(color: muted, fontSize: 13)),
         if (rel.notes.trim().isNotEmpty) ...[
           const SizedBox(height: 10),
           Text(rel.notes),

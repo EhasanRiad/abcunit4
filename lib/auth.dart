@@ -192,7 +192,7 @@ class _LoginPageState extends State<LoginPage> {
                 Transform.translate(
                   offset: const Offset(0, 0),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: floatingCard(
                       padding: const EdgeInsets.all(20),
                       child: Column(children: [
@@ -213,7 +213,7 @@ class _LoginPageState extends State<LoginPage> {
                               side: const BorderSide(color: outline),
                               minimumSize: const Size(0, 52),
                               textStyle: const TextStyle(
-                                  fontSize: 16.5, fontWeight: FontWeight.w700),
+                                  fontSize: 15, fontWeight: FontWeight.w700),
                             ),
                           )
                         else
@@ -232,7 +232,7 @@ class _LoginPageState extends State<LoginPage> {
                               side: const BorderSide(color: outline),
                               minimumSize: const Size(0, 52),
                               textStyle: const TextStyle(
-                                  fontSize: 16.5, fontWeight: FontWeight.w700),
+                                  fontSize: 15, fontWeight: FontWeight.w700),
                             ),
                           ),
                         const SizedBox(height: 20),
@@ -288,7 +288,7 @@ class _LoginPageState extends State<LoginPage> {
                           const SizedBox(height: 6),
                           SizedBox(
                             width: double.infinity,
-                            height: 56,
+                            height: 52,
                             child: FilledButton(
                               onPressed: busy
                                   ? null
@@ -309,7 +309,7 @@ class _LoginPageState extends State<LoginPage> {
                                           ? 'রেজিস্ট্রেশন করুন'
                                           : 'লগইন করুন',
                                       style: const TextStyle(
-                                          fontSize: 17.5,
+                                          fontSize: 16,
                                           fontWeight: FontWeight.w700)),
                             ),
                           ),
@@ -335,7 +335,7 @@ class _LoginPageState extends State<LoginPage> {
                               padding: EdgeInsets.only(top: 6),
                               child: Text('নতুন রেজিস্ট্রেশন এখন বন্ধ আছে।',
                                   style: TextStyle(
-                                      color: muted, fontSize: 14.5)),
+                                      color: muted, fontSize: 13)),
                             ),
                         ],
                       ]),
@@ -343,7 +343,7 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ),
                 const Text('ABC শিক্ষা পরিবার ইউনিট-৪ · বগুড়া',
-                    style: TextStyle(color: muted, fontSize: 14)),
+                    style: TextStyle(color: muted, fontSize: 13)),
                 const SizedBox(height: 24),
               ]),
             ),

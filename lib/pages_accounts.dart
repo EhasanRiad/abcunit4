@@ -47,7 +47,7 @@ class _AttendancePageState extends State<AttendancePage> {
           body: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
             pageHead('দৈনিক উপস্থিতি', fmtDate(date)),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(children: [
                 Expanded(
                   child: DropdownButtonFormField<String>(
@@ -87,16 +87,16 @@ class _AttendancePageState extends State<AttendancePage> {
             ),
             const SizedBox(height: 12),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(children: [
-                pill('উপস্থিত ${bn(count('present'))}', primaryContainer),
-                const SizedBox(width: 8),
-                pill('অনুপস্থিত ${bn(count('absent'))}', errColor),
-                const SizedBox(width: 8),
-                pill('ছুটি ${bn(count('leave'))}', const Color(0xFFB45309)),
+                attPill('present', count('present')),
+                const SizedBox(width: 6),
+                attPill('absent', count('absent')),
+                const SizedBox(width: 6),
+                attPill('leave', count('leave')),
                 const Spacer(),
                 Text('মোট ${bn(students.length)} জন',
-                    style: const TextStyle(color: muted, fontSize: 14.5)),
+                    style: const TextStyle(color: muted, fontSize: 13)),
               ]),
             ),
             const SizedBox(height: 8),
@@ -105,51 +105,34 @@ class _AttendancePageState extends State<AttendancePage> {
             for (final s in students)
               card(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 child: Row(children: [
-                  avatarOf(str(s['name']), r: 19),
+                  avatarOf(str(s['name']), r: 20),
                   const SizedBox(width: 11),
                   Expanded(
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(str(s['name']),
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.w700)),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontSize: 16, fontWeight: FontWeight.w700)),
                           Text('রোল ${bn(s['roll'])} · ${str(s['student_id'])}',
                               style: const TextStyle(
-                                  color: muted, fontSize: 14)),
+                                  color: muted, fontSize: 13)),
                         ]),
                   ),
-                  for (final (v, label, col) in [
-                    ('present', 'উপস্থিত', primaryContainer),
-                    ('absent', 'অনুপস্থিত', errColor),
-                    ('leave', 'ছুটি', const Color(0xFFB45309)),
-                  ])
-                    Padding(
-                      padding: const EdgeInsets.only(left: 5),
-                      child: ChoiceChip(
-                        label: Text(label, style: const TextStyle(fontSize: 14)),
-                        selected: (marks[str(s['id'])] ?? 'present') == v,
-                        onSelected: (_) =>
-                            setState(() => marks[str(s['id'])] = v),
-                        selectedColor: col,
-                        labelStyle: TextStyle(
-                            color: (marks[str(s['id'])] ?? 'present') == v
-                                ? Colors.white
-                                : muted,
-                            fontWeight: FontWeight.w600),
-                        backgroundColor: Colors.white,
-                        side: const BorderSide(color: outline),
-                        showCheckmark: false,
-                        visualDensity: VisualDensity.compact,
-                      ),
-                    ),
+                  for (final v in ['present', 'absent', 'leave'])
+                    attSymbolBtn(
+                        v,
+                        (marks[str(s['id'])] ?? 'present') == v,
+                        () => setState(() => marks[str(s['id'])] = v)),
                 ]),
               ),
             if (students.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.fromLTRB(18, 14, 16, 0),
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
                 child: SizedBox(
                   height: 52,
                   child: FilledButton.icon(
@@ -223,7 +206,7 @@ class _AccountsPageState extends State<AccountsPage> {
               20, 20, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Text('খরচ যোগ করুন',
-                style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+                style: TextStyle(fontSize: 17.5, fontWeight: FontWeight.w800)),
             const SizedBox(height: 16),
             field(
                 'খাত',
@@ -251,7 +234,7 @@ class _AccountsPageState extends State<AccountsPage> {
             const Align(
               alignment: Alignment.centerLeft,
               child: Text('যৌথ খরচ দুই সেকশনে অর্ধেক-অর্ধেক ভাগ হবে।',
-                  style: TextStyle(color: muted, fontSize: 14.5)),
+                  style: TextStyle(color: muted, fontSize: 13)),
             ),
             const SizedBox(height: 12),
             field(
@@ -340,7 +323,7 @@ class _AccountsPageState extends State<AccountsPage> {
                   style: FilledButton.styleFrom(backgroundColor: primary),
                 )),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: SegmentedButton<String>(
                 segments: const [
                   ButtonSegment(value: 'all', label: Text('সব মিলিয়ে')),
@@ -357,7 +340,7 @@ class _AccountsPageState extends State<AccountsPage> {
             ),
             const SizedBox(height: 12),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: GridView.count(
                 crossAxisCount: 2,
                 shrinkWrap: true,
@@ -379,7 +362,7 @@ class _AccountsPageState extends State<AccountsPage> {
             ),
             const SizedBox(height: 14),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: chipWrap(['সাম্প্রতিক আদায়', 'বকেয়া তালিকা', 'খরচ'], tab,
                   (i) => setState(() => tab = i)),
             ),
@@ -408,7 +391,7 @@ class _AccountsPageState extends State<AccountsPage> {
                             Text(
                                 'আইডি ${str(s['student_id'])} · রোল ${bn(s['roll'])} · ক্লাস ${bn(s['class_level'])}',
                                 style: const TextStyle(
-                                    color: muted, fontSize: 14.5)),
+                                    color: muted, fontSize: 13)),
                           ]),
                     ),
                     pill(money(due), const Color(0xFFB45309)),
@@ -416,7 +399,7 @@ class _AccountsPageState extends State<AccountsPage> {
                 ),
             ] else ...[
               Padding(
-                padding: const EdgeInsets.fromLTRB(18, 2, 16, 8),
+                padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
                 child: OutlinedButton.icon(
                   onPressed: _addExpense,
                   icon: const Icon(Icons.add),
@@ -437,7 +420,7 @@ class _AccountsPageState extends State<AccountsPage> {
                             Text(
                                 '${fmtDate(e['date'])} · ${sectionName(str(e['section']))}${str(e['note']).isNotEmpty ? ' · ${str(e['note'])}' : ''}',
                                 style: const TextStyle(
-                                    color: muted, fontSize: 14.5)),
+                                    color: muted, fontSize: 13)),
                           ]),
                     ),
                     Text(money(e['amount']),
@@ -484,10 +467,10 @@ class _AccountsPageState extends State<AccountsPage> {
                 style: const TextStyle(fontWeight: FontWeight.w700)),
             Text(
                 '${monthLabel(str(p['month']))} · ${str(p['receipt_no'])} · ${fmtDate(p['created_at'])}',
-                style: const TextStyle(color: muted, fontSize: 14.5)),
+                style: const TextStyle(color: muted, fontSize: 13)),
             if (str(p['collected_by_name']).isNotEmpty)
               Text('গ্রহণকারী: ${str(p['collected_by_name'])}',
-                  style: const TextStyle(color: muted, fontSize: 14.5)),
+                  style: const TextStyle(color: muted, fontSize: 13)),
           ]),
         ),
         pill(sectionName(str(p['section'])), secondary),
@@ -597,7 +580,7 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
           appBar: AppBar(title: const Text('ফি সংগ্রহ')),
           body: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 12, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: TextField(
                 onChanged: (v) => setState(() => q = v),
                 decoration: inputDec('রোল, আইডি বা নাম দিয়ে খুঁজুন')
@@ -624,7 +607,7 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
                           Text(
                               'আইডি ${str(r['student_id'])} · রোল ${bn(r['roll'])} · ক্লাস ${bn(r['class_level'])}',
                               style: const TextStyle(
-                                  color: muted, fontSize: 14.5)),
+                                  color: muted, fontSize: 13)),
                         ]),
                   ),
                   pill('বকেয়া ${money(store.studentDue(r).due)}',
@@ -646,7 +629,7 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
                               children: [
                                 Text(str(s['name']),
                                     style: const TextStyle(
-                                        fontSize: 17.5,
+                                        fontSize: 16,
                                         fontWeight: FontWeight.w800)),
                                 Text(
                                     'আইডি ${str(s['student_id'])} · রোল ${bn(s['roll'])} · ক্লাস ${bn(s['class_level'])} · ${str(store.batchById(s['batch_id'])?['name'])}',
@@ -715,7 +698,7 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
                             Text(
                                 '${monthLabel(str(p['month']))} · ${str(p['receipt_no'])} · ${fmtDate(p['created_at'])}${str(p['collected_by_name']).isNotEmpty ? ' · গ্রহণকারী: ${str(p['collected_by_name'])}' : ''}',
                                 style: const TextStyle(
-                                    color: muted, fontSize: 14.5)),
+                                    color: muted, fontSize: 13)),
                           ]),
                     ),
                   ]),
@@ -787,7 +770,7 @@ class ReceiptPage extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text('গ্রহণকারী',
-                                style: TextStyle(color: muted, fontSize: 14)),
+                                style: TextStyle(color: muted, fontSize: 13)),
                             Text(
                                 '${str(payment['collected_by_name'])}${str(payment['collected_by_role']).isNotEmpty ? ' (${payment['collected_by_role'] == 'admin' ? 'অ্যাডমিন' : 'শিক্ষক'})' : ''}',
                                 style: const TextStyle(
@@ -798,7 +781,7 @@ class ReceiptPage extends StatelessWidget {
                             width: 130,
                             child: Divider(color: onSurface, thickness: 1)),
                         Text('স্বাক্ষর',
-                            style: TextStyle(color: muted, fontSize: 14)),
+                            style: TextStyle(color: muted, fontSize: 13)),
                       ]),
                     ]),
               ]),
@@ -806,7 +789,7 @@ class ReceiptPage extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: SizedBox(
             height: 52,
             child: FilledButton.icon(
