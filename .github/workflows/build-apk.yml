@@ -5,15 +5,33 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# APK সরাসরি GitHub Releases-এ যাবে, artifact আপলোড নেই
+# APK সরাসরি GitHub Releases-এ যাবে, artifact আপলোড নেই (কোটা শেষ)
 permissions:
   contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: সাইনিং সিক্রেট আছে কিনা যাচাই
+        run: |
+          missing=""
+          [ -z "$ANDROID_KEYSTORE_BASE64" ] && missing="$missing ANDROID_KEYSTORE_BASE64"
+          [ -z "$ANDROID_KEYSTORE_PASSWORD" ] && missing="$missing ANDROID_KEYSTORE_PASSWORD"
+          [ -z "$ANDROID_KEY_ALIAS" ] && missing="$missing ANDROID_KEY_ALIAS"
+          [ -z "$ANDROID_KEY_PASSWORD" ] && missing="$missing ANDROID_KEY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::GitHub Secrets বসানো হয়নি:$missing — Repo Settings > Secrets and variables > Actions-এ abc-unit4-signing-secrets.txt দেখে ৪টা সিক্রেট বসান। Fixed signing ছাড়া OTA আপডেট ইনস্টল হবে না, তাই বিল্ড থামানো হলো।"
+            exit 1
+          fi
+          echo "সব সাইনিং সিক্রেট পাওয়া গেছে।"
 
       - uses: actions/setup-java@v4
         with:
@@ -26,24 +44,71 @@ jobs:
           channel: stable
           cache: true
 
-      # android স্ক্যাফোল্ডিং Flutter-এর নিজের টেমপ্লেট দিয়ে তৈরি হয়,
-      # lib/ আর pubspec.yaml আগেরটাই ফিরিয়ে আনা হয়
+      # android স্ক্যাফোল্ডিং Flutter টেমপ্লেটে তৈরি হয়; আমাদের lib/pubspec/assets/
+      # build.gradle ফিরিয়ে আনা হয় যাতে সাইনিং কনফিগ অটুট থাকে
       - name: Android প্রজেক্ট তৈরি
         run: |
           cp -r lib /tmp/lib_bak
           cp pubspec.yaml /tmp/pubspec_bak.yaml
           cp -r assets /tmp/assets_bak
+          cp android/app/build.gradle /tmp/app_build_gradle_bak
           flutter create . --platforms=android --org com.abcunit4 --project-name abc_unit4
           rm -rf lib && cp -r /tmp/lib_bak lib
           cp /tmp/pubspec_bak.yaml pubspec.yaml
           rm -rf assets && cp -r /tmp/assets_bak assets
+          rm -f android/app/build.gradle.kts
+          cp /tmp/app_build_gradle_bak android/app/build.gradle
 
-      - name: অ্যাপের নাম ও ইন্টারনেট পারমিশন
+      - name: OTA ইনস্টলার (MainActivity + FileProvider) বসানো
         run: |
-          M=android/app/src/main/AndroidManifest.xml
-          grep -q 'android.permission.INTERNET' $M || sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' $M
-          sed -i 's#android:label="[^"]*"#android:label="ABC Unit-4"#' $M
-          grep 'android:label' $M
+          KT_DIR=android/app/src/main/kotlin/com/abcunit4/abc_unit4
+          mkdir -p "$KT_DIR" android/app/src/main/res/xml
+          cp android_overlay/MainActivity.kt "$KT_DIR/MainActivity.kt"
+          cp android_overlay/file_paths.xml android/app/src/main/res/xml/file_paths.xml
+          python3 - <<'PY'
+          import re
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p).read()
+          for perm in ['android.permission.INTERNET',
+                       'android.permission.REQUEST_INSTALL_PACKAGES']:
+              if perm not in s:
+                  s = s.replace('<application',
+                      f'<uses-permission android:name="{perm}"/>\n    <application', 1)
+          s = re.sub(r'android:label="[^"]*"', 'android:label="ABC Unit-4"', s, count=1)
+          if 'fileprovider' not in s:
+              provider = '''<provider
+                  android:name="androidx.core.content.FileProvider"
+                  android:authorities="${applicationId}.fileprovider"
+                  android:exported="false"
+                  android:grantUriPermissions="true">
+                  <meta-data
+                      android:name="android.support.FILE_PROVIDER_PATHS"
+                      android:resource="@xml/file_paths" />
+              </provider>
+          </application>'''
+              s = s.replace('</application>', provider, 1)
+          open(p, 'w').write(s)
+          print(open(p).read())
+          PY
+
+      - name: Fixed signing keystore তৈরি
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > /tmp/release.p12
+          keytool -importkeystore -noprompt \
+            -srckeystore /tmp/release.p12 -srcstoretype PKCS12 \
+            -srcstorepass "$ANDROID_KEYSTORE_PASSWORD" \
+            -srcalias "$ANDROID_KEY_ALIAS" \
+            -destkeystore android/app/release.jks -deststoretype JKS \
+            -deststorepass "$ANDROID_KEYSTORE_PASSWORD" \
+            -destkeypass "$ANDROID_KEY_PASSWORD" \
+            -destalias "$ANDROID_KEY_ALIAS"
+          cat > android/key.properties <<EOF
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyPassword=$ANDROID_KEY_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          storeFile=release.jks
+          EOF
+          echo "keystore তৈরি হয়েছে।"
 
       - name: প্যাকেজ ইনস্টল
         run: flutter pub get
@@ -51,16 +116,25 @@ jobs:
       - name: লঞ্চার আইকন তৈরি
         run: dart run flutter_launcher_icons
 
-      # ডেমো বিল্ড: debug signing. ফাইনাল বিল্ডে fixed signing হবে।
-      - name: APK বিল্ড (debug signing, ডেমো)
+      - name: APK বিল্ড (fixed signing)
         run: flutter build apk --release
+
+      - name: সাইনিং যাচাই (SHA-256)
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep -E "Signer #1 certificate SHA-256|Verified"
 
       - name: Release-এ প্রকাশ
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.2.0
-          name: ABC Unit-4 v0.2.0
+          tag_name: v1.1.3
+          name: ABC Unit-4 v1.1.3
           body: |
-            ABC শিক্ষা পরিবার ইউনিট-৪ — v0.2.0 (Stitch ডিজাইন)
-            নমুনা ডেটা দিয়ে চেক করার জন্য। ডেমো লগিনে ভূমিকা বেছে ঢুকুন।
+            ABC শিক্ষা পরিবার ইউনিট-৪ — v1.1.3 (আসল অ্যাপ, ওয়েবের একই Supabase ডাটাবেজ)
+
+            - অ্যাডমিন/শিক্ষক/শিক্ষার্থী লগইন, ভর্তি, উপস্থিতি, হিসাব (প্রাইমারি ১–৫ / হাইস্কুল ও কলেজ ৬–১২), ফি সংগ্রহ ও রসিদ
+            - ফলাফল ব্যাচ+ক্লাস, মার্কশিট, শীট প্রদান, রুটিন, নোটিশ, কার্যক্রম লগ
+            - সুন্দর SMS ব্যালেন্স কার্ড + SMS সেন্টার
+            - OTA আপডেট ব্যবস্থা (অ্যাপের ভিতর থেকেই নতুন সংস্করণ)
+            - Fixed signing — পুরোনো v0.2.0 ডেমো একবার আনইনস্টল করে এটি বসান, এরপর আপডেট উপরেই ইনস্টল হবে
           files: build/app/outputs/flutter-apk/app-release.apk

@@ -1,0 +1,10 @@
+# সাইনিং গোপন তথ্য কখনো রিপোতে নয়
+android/key.properties
+*.jks
+*.keystore
+*.p12
+build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
