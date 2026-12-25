@@ -113,6 +113,9 @@ jobs:
       - name: প্যাকেজ ইনস্টল
         run: flutter pub get
 
+      - name: কোড যাচাই (analyze)
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
       - name: লঞ্চার আইকন তৈরি
         run: dart run flutter_launcher_icons
 

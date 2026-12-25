@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-typedef Row = Map<String, dynamic>;
+typedef DbRow = Map<String, dynamic>;
 
 SupabaseClient get sb => Supabase.instance.client;
 
@@ -147,11 +147,11 @@ class DueInfo {
 }
 
 class Store extends ChangeNotifier {
-  Row? profile;
+  DbRow? profile;
   String? role;
   Map<String, dynamic>? portal;
   bool loading = false;
-  List<Row> batches = [], students = [], profiles = [], payments = [],
+  List<DbRow> batches = [], students = [], profiles = [], payments = [],
       expenses = [], exams = [], marks = [], routine = [], notices = [],
       smsLog = [], attendance = [], sheets = [], sheetDists = [], activityLog = [];
   Map<String, String> settings = {};
@@ -159,28 +159,29 @@ class Store extends ChangeNotifier {
   bool get isAdmin => role == 'admin';
   bool get isTeacher => role == 'teacher';
   int get smsBalance => intv(settings['sms_balance']);
-  List<Row> get activeStudents =>
+  List<DbRow> get activeStudents =>
       students.where((s) => s['status'] == 'active').toList();
-  List<Row> get teachers => profiles.where((p) => p['role'] == 'teacher').toList();
-  Row? batchById(Object? id) {
+  List<DbRow> get teachers => profiles.where((p) => p['role'] == 'teacher').toList();
+  DbRow? batchById(Object? id) {
     for (final b in batches) {
       if (b['id'] == id) return b;
     }
     return null;
   }
 
-  Row? studentById(Object? id) {
+  DbRow? studentById(Object? id) {
     for (final s in students) {
       if (s['id'] == id) return s;
     }
     return null;
   }
 
-  Future<List<Row>> _q(String table, [String? order, bool asc = false]) async {
-    var query = sb.from(table).select();
-    if (order != null) query = query.order(order, ascending: asc);
-    final data = await query.limit(2000);
-    return (data as List).map((e) => Row.from(e as Map)).toList();
+  Future<List<DbRow>> _q(String table, [String? order, bool asc = false]) async {
+    final base = sb.from(table).select();
+    final data = order != null
+        ? await base.order(order, ascending: asc).limit(2000)
+        : await base.limit(2000);
+    return (data as List).map((e) => DbRow.from(e as Map)).toList();
   }
 
   Future<void> loadAll() async {
@@ -210,7 +211,7 @@ class Store extends ChangeNotifier {
     notices = results[9];
     smsLog = results[10];
     attendance = results[11];
-    Future<List<Row>> opt(String t, String o) async {
+    Future<List<DbRow>> opt(String t, String o) async {
       try {
         return await _q(t, o);
       } catch (_) {
@@ -229,7 +230,7 @@ class Store extends ChangeNotifier {
     notifyListeners();
   }
 
-  DueInfo studentDue(Row st) {
+  DueInfo studentDue(DbRow st) {
     final admissionDue = numv(st['total_fee']) > 0
         ? (numv(st['total_fee']) - numv(st['down_payment'])).clamp(0, double.infinity)
         : (numv(st['admission_fee']) - numv(st['first_payment']))
@@ -249,15 +250,15 @@ class Store extends ChangeNotifier {
   }
 
   Map<String, double> sectionAccounts(String sec) {
-    bool inSec(Row s) => sec == 'all' || sectionOf(s['class_level']) == sec;
+    bool inSec(DbRow s) => sec == 'all' || sectionOf(s['class_level']) == sec;
     final mk = monthKey();
     final pays = payments.where((p) => sec == 'all' || p['section'] == sec);
-    double sum(Iterable<Row> it, String k) =>
+    double sum(Iterable<DbRow> it, String k) =>
         it.fold(0.0, (a, p) => a + numv(p[k]));
     final monthIncome =
         sum(pays.where((p) => str(p['created_at']).startsWith(mk)), 'amount');
     final totalIncome = sum(pays, 'amount');
-    double expShare(Row e) => sec == 'all'
+    double expShare(DbRow e) => sec == 'all'
         ? numv(e['amount'])
         : e['section'] == sec
             ? numv(e['amount'])

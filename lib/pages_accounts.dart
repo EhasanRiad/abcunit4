@@ -462,7 +462,7 @@ class _AccountsPageState extends State<AccountsPage> {
     );
   }
 
-  Widget _payTile(BuildContext context, Row p) {
+  Widget _payTile(BuildContext context, DbRow p) {
     final s = store.studentById(p['student_id']);
     return card(
       onTap: s == null
@@ -495,7 +495,7 @@ class _AccountsPageState extends State<AccountsPage> {
 
 /* ---------------- ফি সংগ্রহ ---------------- */
 class FeeCollectPage extends StatefulWidget {
-  final Row? student;
+  final DbRow? student;
   const FeeCollectPage({super.key, this.student});
   @override
   State<FeeCollectPage> createState() => _FeeCollectPageState();
@@ -503,7 +503,7 @@ class FeeCollectPage extends StatefulWidget {
 
 class _FeeCollectPageState extends State<FeeCollectPage> {
   String q = '';
-  Row? selected;
+  DbRow? selected;
   final amount = TextEditingController();
   final note = TextEditingController();
   String month = monthKey();
@@ -515,7 +515,7 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
     if (widget.student != null) _select(widget.student!);
   }
 
-  void _select(Row s) {
+  void _select(DbRow s) {
     selected = s;
     amount.text = '${store.studentDue(s).due.round()}';
   }
@@ -554,7 +554,7 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
           context,
           MaterialPageRoute(
               builder: (_) => ReceiptPage(
-                  student: fresh, payment: Row.from(inserted))));
+                  student: fresh, payment: DbRow.from(inserted))));
       if (mounted) {
         setState(() {
           selected = fresh;
@@ -575,7 +575,7 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
       listenable: store,
       builder: (_, __) {
         final results = q.isEmpty
-            ? <Row>[]
+            ? <DbRow>[]
             : store.activeStudents.where((s) {
                 final nq = normSearch(q);
                 return normSearch(s['name']).contains(nq) ||
@@ -734,8 +734,8 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
 
 /* ---------------- রসিদ ---------------- */
 class ReceiptPage extends StatelessWidget {
-  final Row student;
-  final Row payment;
+  final DbRow student;
+  final DbRow payment;
   const ReceiptPage({super.key, required this.student, required this.payment});
 
   @override

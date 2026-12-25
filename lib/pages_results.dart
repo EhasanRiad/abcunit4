@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'data.dart';
 import 'widgets.dart';
 
-List<Row> examStudents(Row exam, {String? batchId}) {
+List<DbRow> examStudents(DbRow exam, {String? batchId}) {
   return store.activeStudents.where((s) {
     if (intv(s['class_level']) != intv(exam['class_level'])) return false;
     final eb = exam['batch_id'];
@@ -16,7 +16,7 @@ List<Row> examStudents(Row exam, {String? batchId}) {
 }
 
 class StudentTotal {
-  final Row student;
+  final DbRow student;
   final double total, full;
   final int count;
   StudentTotal(this.student, this.total, this.full, this.count);
@@ -24,7 +24,7 @@ class StudentTotal {
   double get avg => count == 0 ? 0 : total / count;
 }
 
-List<StudentTotal> totalsFor(Row exam, List<Row> students) {
+List<StudentTotal> totalsFor(DbRow exam, List<DbRow> students) {
   final out = <StudentTotal>[];
   for (final s in students) {
     final ms = store.marks.where((m) =>
@@ -233,7 +233,7 @@ class ExamsPage extends StatelessWidget {
 
 /* ---------------- নম্বর এন্ট্রি ---------------- */
 class MarksEntryPage extends StatefulWidget {
-  final Row exam;
+  final DbRow exam;
   const MarksEntryPage({super.key, required this.exam});
   @override
   State<MarksEntryPage> createState() => _MarksEntryPageState();
@@ -458,7 +458,7 @@ class _MarksEntryPageState extends State<MarksEntryPage> {
 
 /* ---------------- ফলাফল (মেধাক্রম) ---------------- */
 class ResultsPage extends StatefulWidget {
-  final Row exam;
+  final DbRow exam;
   const ResultsPage({super.key, required this.exam});
   @override
   State<ResultsPage> createState() => _ResultsPageState();
@@ -642,7 +642,7 @@ class _ResultsPageState extends State<ResultsPage> {
 
 /* ---------------- ব্যাচ মার্কশিট ---------------- */
 class BatchMarksheetPage extends StatefulWidget {
-  final Row exam;
+  final DbRow exam;
   const BatchMarksheetPage({super.key, required this.exam});
   @override
   State<BatchMarksheetPage> createState() => _BatchMarksheetPageState();
@@ -673,7 +673,7 @@ class _BatchMarksheetPageState extends State<BatchMarksheetPage> {
           if (!subs.contains(str(m['subject']))) subs.add(str(m['subject']));
         }
         subs.sort((a, b) => subjects.indexOf(a).compareTo(subjects.indexOf(b)));
-        String markOf(Row s, String sub) {
+        String markOf(DbRow s, String sub) {
           final m = store.marks.where((m) =>
               m['exam_id'] == exam['id'] &&
               m['student_id'] == s['id'] &&
@@ -783,8 +783,8 @@ class _BatchMarksheetPageState extends State<BatchMarksheetPage> {
 
 /* ---------------- শিক্ষার্থীর মার্কশিট ---------------- */
 class MarksheetPage extends StatelessWidget {
-  final Row exam;
-  final Row student;
+  final DbRow exam;
+  final DbRow student;
   const MarksheetPage({super.key, required this.exam, required this.student});
 
   @override

@@ -14,7 +14,7 @@ class Release {
   final String name, url, notes;
   final bool mandatory;
   Release(this.code, this.name, this.url, this.notes, this.mandatory);
-  factory Release.fromRow(Row r) => Release(
+  factory Release.fromRow(DbRow r) => Release(
         intv(r['version_code']),
         str(r['version_name']),
         str(r['apk_url']),
@@ -31,7 +31,7 @@ Future<Release?> fetchLatestRelease() async {
         .order('version_code', ascending: false)
         .limit(1);
     if ((rows as List).isEmpty) return null;
-    return Release.fromRow(Row.from(rows.first as Map));
+    return Release.fromRow(DbRow.from(rows.first as Map));
   } catch (_) {
     return null; // টেবিল না থাকলে আপডেট নেই ধরে নেওয়া হয়
   }

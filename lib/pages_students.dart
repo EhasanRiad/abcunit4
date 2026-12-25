@@ -105,7 +105,7 @@ class _StudentsPageState extends State<StudentsPage> {
   }
 }
 
-Widget _studentTile(BuildContext context, Row s) {
+Widget _studentTile(BuildContext context, DbRow s) {
   final due = store.studentDue(s).due;
   final batch = store.batchById(s['batch_id']);
   return card(
@@ -360,7 +360,7 @@ class StudentProfilePage extends StatelessWidget {
         ]),
       );
 
-  Widget _studentResults(BuildContext context, Row s) {
+  Widget _studentResults(BuildContext context, DbRow s) {
     final examIds = store.marks
         .where((m) => m['student_id'] == s['id'] && m['obtained'] != null)
         .map((m) => m['exam_id'])
@@ -405,7 +405,7 @@ class StudentProfilePage extends StatelessWidget {
 
 /// ভর্তি ফরম (যোগ + সম্পাদনা) — স্ক্রল ফরম, চিপে রিসেট হয় না
 class AdmissionPage extends StatefulWidget {
-  final Row? existing;
+  final DbRow? existing;
   const AdmissionPage({super.key, this.existing});
   @override
   State<AdmissionPage> createState() => _AdmissionPageState();

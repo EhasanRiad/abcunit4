@@ -11,7 +11,7 @@ import 'widgets.dart';
 class BatchesPage extends StatelessWidget {
   const BatchesPage({super.key});
 
-  Future<void> _form(BuildContext context, [Row? e]) async {
+  Future<void> _form(BuildContext context, [DbRow? e]) async {
     final name = TextEditingController(text: str(e?['name']));
     final schedule = TextEditingController(text: str(e?['schedule']));
     final admFee = TextEditingController(text: '${intv(e?['admission_fee'])}');
@@ -167,7 +167,7 @@ class BatchesPage extends StatelessWidget {
 class TeachersPage extends StatelessWidget {
   const TeachersPage({super.key});
 
-  Future<void> _form(BuildContext context, [Row? e]) async {
+  Future<void> _form(BuildContext context, [DbRow? e]) async {
     final name = TextEditingController(text: str(e?['name']));
     final phone = TextEditingController(text: str(e?['phone']));
     var subject = str(e?['subject']).isEmpty ? subjects.first : str(e?['subject']);
@@ -441,7 +441,7 @@ class _RoutinePageState extends State<RoutinePage> {
     if (ok != true || bId.isEmpty) return;
     final teacherMatches =
         store.profiles.where((p) => p['id'] == teacherId).toList();
-    final Row? teacher = teacherMatches.isEmpty ? null : teacherMatches.first;
+    final DbRow? teacher = teacherMatches.isEmpty ? null : teacherMatches.first;
     try {
       await sb.from('routine').insert({
         'batch_id': bId,
@@ -730,7 +730,7 @@ class _SheetsPageState extends State<SheetsPage> {
   String draftKey = '';
   bool busy = false;
 
-  List<Row> _students(String bId) => store.activeStudents
+  List<DbRow> _students(String bId) => store.activeStudents
       .where((s) => s['batch_id'] == bId)
       .toList()
     ..sort((a, b) => str(a['roll']).compareTo(str(b['roll'])));
@@ -820,7 +820,7 @@ class _SheetsPageState extends State<SheetsPage> {
     }
   }
 
-  Future<void> _save(Row sheet, List<Row> students) async {
+  Future<void> _save(DbRow sheet, List<DbRow> students) async {
     setState(() => busy = true);
     try {
       final rows = [
@@ -873,7 +873,7 @@ class _SheetsPageState extends State<SheetsPage> {
           sheetId = sheets.isEmpty ? '' : str(sheets.first['id']);
         }
         final sheetMatches = sheets.where((x) => x['id'] == sheetId).toList();
-        final Row? sheet = sheetMatches.isEmpty ? null : sheetMatches.first;
+        final DbRow? sheet = sheetMatches.isEmpty ? null : sheetMatches.first;
         if (sheet != null && draftKey != sheet['id']) {
           draft.clear();
           for (final s in students) {
@@ -907,7 +907,7 @@ class _SheetsPageState extends State<SheetsPage> {
                   normSearch(s['student_id']).contains(nq))
               .toList();
         }
-        int receivedCount(Row sh) => store.sheetDists
+        int receivedCount(DbRow sh) => store.sheetDists
             .where((x) => x['sheet_id'] == sh['id'] && x['received'] == true)
             .length;
 
@@ -1131,7 +1131,7 @@ class _SmsPageState extends State<SmsPage> {
   final msg = TextEditingController();
   bool busy = false;
 
-  List<Row> get recipients => store.activeStudents
+  List<DbRow> get recipients => store.activeStudents
       .where((s) => batchId.isEmpty || s['batch_id'] == batchId)
       .toList();
 

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'data.dart';
 import 'widgets.dart';
 
-Row get _me => Row.from(store.portal!['student'] as Map);
-List<Row> _rows(String k) => ((store.portal![k] as List?) ?? [])
-    .map((e) => Row.from(e as Map))
+DbRow get _me => DbRow.from(store.portal!['student'] as Map);
+List<DbRow> _rows(String k) => ((store.portal![k] as List?) ?? [])
+    .map((e) => DbRow.from(e as Map))
     .toList();
 
 DueInfo _portalDue() {
@@ -355,7 +355,7 @@ class StudentResultsPage extends StatelessWidget {
 }
 
 class PortalResultPage extends StatelessWidget {
-  final Row result;
+  final DbRow result;
   const PortalResultPage({super.key, required this.result});
 
   @override
@@ -363,7 +363,7 @@ class PortalResultPage extends StatelessWidget {
     final exportKey = GlobalKey();
     final me = _me;
     final subs = ((result['subjects'] as List?) ?? [])
-        .map((e) => Row.from(e as Map))
+        .map((e) => DbRow.from(e as Map))
         .toList();
     final total = numv(result['total']);
     final full = numv(result['full_total']);

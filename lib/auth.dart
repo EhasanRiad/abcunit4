@@ -8,9 +8,9 @@ String phoneEmail(String phone) =>
     '${phone.replaceAll(RegExp(r'\D'), '')}@abcunit4.app';
 
 /// প্রোফাইল লোড/লিংক — ওয়েবের মতোই: auth_id দিয়ে, না পেলে মোবাইল দিয়ে লিংক
-Future<Row?> loadProfile(User user, {Map<String, String>? pending}) async {
+Future<DbRow?> loadProfile(User user, {Map<String, String>? pending}) async {
   var res = await sb.from('profiles').select().eq('auth_id', user.id).maybeSingle();
-  if (res != null) return Row.from(res);
+  if (res != null) return DbRow.from(res);
   final phone = pending?['phone'] ?? (user.email ?? '').split('@').first;
   final byPhone =
       await sb.from('profiles').select().eq('phone', phone).maybeSingle();
@@ -36,7 +36,7 @@ Future<Row?> loadProfile(User user, {Map<String, String>? pending}) async {
     });
   }
   res = await sb.from('profiles').select().eq('auth_id', user.id).maybeSingle();
-  return res == null ? null : Row.from(res);
+  return res == null ? null : DbRow.from(res);
 }
 
 Future<Map<String, dynamic>?> fetchPortal(String id, String phone) async {
