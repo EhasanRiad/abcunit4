@@ -128,8 +128,17 @@ jobs:
 
       - name: সাইনিং যাচাই (SHA-256)
         run: |
-          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep -E "Signer #1 certificate SHA-256|Verified"
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          APKSIGNER=$(find "$SDK/build-tools" -name apksigner -type f 2>/dev/null | sort -V | tail -1)
+          echo "apksigner: $APKSIGNER"
+          if [ -z "$APKSIGNER" ]; then echo "::error::apksigner পাওয়া যায়নি (SDK=$SDK)"; exit 1; fi
+          set +e
+          OUT=$("$APKSIGNER" verify --verbose --print-certs build/app/outputs/flutter-apk/app-release.apk 2>&1)
+          CODE=$?
+          set -e
+          echo "$OUT"
+          if [ $CODE -ne 0 ]; then echo "::error::APK সাইনিং যাচাই ব্যর্থ (exit $CODE)"; exit 1; fi
+          echo "সাইনিং যাচাই সফল।"
 
       - name: Release-এ প্রকাশ
         uses: softprops/action-gh-release@v2
