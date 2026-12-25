@@ -30,7 +30,7 @@ class MainActivity : FlutterActivity() {
                         }
                         try {
                             val file = File(path)
-                            val uri = FileProvider.getUriForPath(
+                            val uri = FileProvider.getUriForFile(
                                 this, "$packageName.fileprovider", file
                             )
                             val intent = Intent(Intent.ACTION_VIEW).apply {
