@@ -1,9 +1,4 @@
-import 'dart:io';
-import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 import 'data.dart';
 
 /* ===== কোচিং খাতা সাদা খাতা ডিজাইন সিস্টেম =====
@@ -49,6 +44,7 @@ Future<bool> confirmDlg(BuildContext context, String title, String body) async {
             child: const Text('বাতিল', style: TextStyle(fontSize: 15))),
         FilledButton(
             onPressed: () => Navigator.pop(context, true),
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
             child:
                 const Text('নিশ্চিত করুন', style: TextStyle(fontSize: 15))),
       ],
@@ -57,23 +53,34 @@ Future<bool> confirmDlg(BuildContext context, String title, String body) async {
   return r == true;
 }
 
+/// পেজ হেডার: টাইটেল Expanded-এ (১ লাইন), সাবটাইটেল সর্বোচ্চ ২ লাইন,
+/// trailing নিজের মাপে — টাইটেল কখনো অক্ষরে অক্ষরে চেপে যাবে না।
+/// (থিমের বাটন minimumSize fromHeight = অসীম প্রস্থ, তাই trailing
+/// বাটনে অবশ্যই minimumSize: Size(0, 48) দিতে হবে।)
 Widget pageHead(String title, [String? sub, Widget? trailing]) => Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-      child: Row(children: [
+      child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                     fontSize: 21,
                     fontWeight: FontWeight.w800,
                     color: onSurface)),
             if (sub != null) ...[
               const SizedBox(height: 2),
-              Text(sub, style: const TextStyle(color: muted, fontSize: 13)),
+              Text(sub,
+                  maxLines: 2,
+                  style: const TextStyle(color: muted, fontSize: 13)),
             ],
           ]),
         ),
-        if (trailing != null) trailing,
+        if (trailing != null) ...[
+          const SizedBox(width: 12),
+          trailing,
+        ],
       ]),
     );
 
@@ -123,11 +130,12 @@ Widget statCard(String label, String value, IconData icon, Color tint,
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      maxLines: 2,
+                      softWrap: true,
                       style: const TextStyle(
                           color: muted,
-                          fontSize: 13,
+                          fontSize: 12.5,
+                          height: 1.2,
                           fontWeight: FontWeight.w600)),
                 ),
               ]),
@@ -229,21 +237,24 @@ Widget attPill(String st, int count) {
   );
 }
 
-/// প্রোফাইলে উপস্থিতি সারাংশ সারি: লেবেল + তিন চিহ্ন পিল
+/// প্রোফাইলে উপস্থিতি সারাংশ: শিরোনাম বাঁয়ে, তিন চিহ্ন পিল মাঝখানে
+/// এক সারিতে (জায়গা না হলে Wrap-এ পরের লাইনে, মাঝখানেই)
 Widget attSummaryRow(int present, int absent, int leave) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(children: [
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Text('উপস্থিতি',
-            style: TextStyle(color: muted, fontSize: 14.5)),
-        const Spacer(),
-        Flexible(
-          child: Wrap(spacing: 6, runSpacing: 6, alignment: WrapAlignment.end,
-              children: [
-                attPill('present', present),
-                attPill('absent', absent),
-                attPill('leave', leave),
-              ]),
-        ),
+            style: TextStyle(
+                color: onSurface, fontSize: 16, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 10),
+        Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            alignment: WrapAlignment.center,
+            children: [
+              attPill('present', present),
+              attPill('absent', absent),
+              attPill('leave', leave),
+            ]),
       ]),
     );
 
@@ -257,7 +268,7 @@ Widget avatarOf(String name, {double r = 22}) => CircleAvatar(
           style: TextStyle(
               color: primary,
               fontWeight: FontWeight.w800,
-              fontSize: r * .78)),
+              fontSize: r * .62)),
     );
 
 Widget emptyState(String title, [String? sub]) => Padding(
@@ -392,44 +403,6 @@ Widget smsHeroCard(BuildContext context, {VoidCallback? onTap}) {
   );
 }
 
-Future<void> shareBoundaryPng(
-    BuildContext context, GlobalKey key, String filename) async {
-  try {
-    final boundary =
-        key.currentContext!.findRenderObject() as RenderRepaintBoundary;
-    final image = await boundary.toImage(pixelRatio: 2.6);
-    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-    final dir = await getTemporaryDirectory();
-    final file = File('${dir.path}/$filename');
-    await file.writeAsBytes(bytes!.buffer.asUint8List());
-    await Share.shareXFiles([XFile(file.path)], text: 'ABC শিক্ষা পরিবার ইউনিট-৪');
-  } catch (e) {
-    if (context.mounted) toast(context, 'PNG তৈরি হয়নি: $e', error: true);
-  }
-}
-
-Widget exportHeader(String title, String sub) => Column(children: [
-      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Image.asset('assets/logo.png', width: 52, height: 52),
-        const SizedBox(width: 12),
-        const Expanded(
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('ABC শিক্ষা পরিবার ইউনিট-৪',
-                style: TextStyle(
-                    fontSize: 20, fontWeight: FontWeight.w800, color: primary)),
-            Text('স্নিগ্ধা আবাসিক এলাকা রোড ০২, উপশহর, বগুড়া · ০১৭১০-৬৯৬০৬৯',
-                style: TextStyle(color: muted, fontSize: 13)),
-          ]),
-        ),
-      ]),
-      const SizedBox(height: 10),
-      Text(title,
-          style: const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w800)),
-      Text(sub, style: const TextStyle(color: muted, fontSize: 13)),
-      const Divider(height: 24, color: outline),
-    ]);
-
 /* ================= সাদা খাতা শেয়ার্ড উইজেট =================
    (আগের Design B নামগুলোই রাখা, যাতে সব পেজ একই API-তে চলে;
     কার্ভ হেডার/ফ্লোটিং পিল নেভ আর নেই) */
@@ -443,6 +416,7 @@ class CurveHeader extends StatelessWidget {
   final Widget? child;
   final double bottomPad;
   final double titleSize;
+  final bool center;
   const CurveHeader({
     super.key,
     required this.title,
@@ -452,22 +426,32 @@ class CurveHeader extends StatelessWidget {
     this.child,
     this.bottomPad = 12,
     this.titleSize = 21,
+    this.center = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.fromLTRB(16, 14, 16, bottomPad),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      child: Column(
+          crossAxisAlignment:
+              center ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+          children: [
         Row(children: [
           if (leading != null) ...[
             leading!,
             const SizedBox(width: 12),
           ],
           Expanded(
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            child: Column(
+                crossAxisAlignment: center
+                    ? CrossAxisAlignment.center
+                    : CrossAxisAlignment.start,
+                children: [
               Text(title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: center ? TextAlign.center : TextAlign.start,
                   style: TextStyle(
                       color: onSurface,
                       fontSize: titleSize,
@@ -476,6 +460,8 @@ class CurveHeader extends StatelessWidget {
               if (subtitle != null) ...[
                 const SizedBox(height: 2),
                 Text(subtitle!,
+                    maxLines: 2,
+                    textAlign: center ? TextAlign.center : TextAlign.start,
                     style: const TextStyle(color: muted, fontSize: 13)),
               ],
             ]),
@@ -635,10 +621,10 @@ class PillBottomNav extends StatelessWidget {
   }
 }
 
-/// আরও পেজের মেনু কার্ড (২ কলাম): প্যাডিং 16, আইকন টাইল 48,
+/// সেটিংস পেজের মেনু কার্ড (২ কলাম): প্যাডিং 16, আইকন টাইল 48,
 /// টাইটেল 16 w700, সাবটাইটেল 13
 Widget menuCard(IconData icon, String title, String sub, VoidCallback onTap,
-        {String? badge}) =>
+        {String? badge, bool center = false}) =>
     Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(18),
@@ -652,7 +638,8 @@ Widget menuCard(IconData icon, String title, String sub, VoidCallback onTap,
             border: cardBorder,
           ),
           child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment:
+                  center ? CrossAxisAlignment.center : CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Container(
@@ -667,12 +654,14 @@ Widget menuCard(IconData icon, String title, String sub, VoidCallback onTap,
                 Text(title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    textAlign: center ? TextAlign.center : TextAlign.start,
                     style: const TextStyle(
                         fontWeight: FontWeight.w700, fontSize: 16)),
                 const SizedBox(height: 3),
                 Text(badge ?? sub,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    textAlign: center ? TextAlign.center : TextAlign.start,
                     style: TextStyle(
                         color: badge != null ? primary : muted,
                         fontSize: 13,
@@ -686,14 +675,51 @@ Widget menuCard(IconData icon, String title, String sub, VoidCallback onTap,
 /// সেটিংস/সুপার অ্যাডমিনের কার্ড সারি: মিন উচ্চতা 64, আইকন টাইল 48,
 /// টাইটেল 16 w700, সাবটাইটেল 13
 Widget settingRow(IconData icon, String title, String sub,
-        {VoidCallback? onTap, Widget? trailing, Color? tint}) =>
+        {VoidCallback? onTap,
+        Widget? trailing,
+        Color? tint,
+        bool center = false}) =>
     InkWell(
       onTap: onTap,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 64),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Row(children: [
+          child: center
+              ? Stack(alignment: Alignment.center, children: [
+                  Column(mainAxisSize: MainAxisSize.min, children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                          color: (tint ?? primary).withValues(alpha: .1),
+                          borderRadius: BorderRadius.circular(14)),
+                      child: Icon(icon, color: tint ?? primary, size: 24),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(title,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w700, fontSize: 16)),
+                    if (sub.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(sub,
+                          textAlign: TextAlign.center,
+                          style:
+                              const TextStyle(color: muted, fontSize: 13)),
+                    ],
+                    if (trailing != null) ...[
+                      const SizedBox(height: 8),
+                      trailing,
+                    ],
+                  ]),
+                  if (trailing == null && onTap != null)
+                    const Positioned(
+                        right: 0,
+                        child: Icon(Icons.chevron_right,
+                            color: muted, size: 24)),
+                ])
+              : Row(children: [
             Container(
               width: 48,
               height: 48,
@@ -723,7 +749,7 @@ Widget settingRow(IconData icon, String title, String sub,
                 (onTap != null
                     ? const Icon(Icons.chevron_right, color: muted, size: 24)
                     : const SizedBox.shrink()),
-          ]),
+                ]),
         ),
       ),
     );
@@ -741,16 +767,24 @@ Widget toggleRow(IconData icon, String title, String sub, bool value,
             activeTrackColor: primary,
           ));
 
-Widget sectionTitle(String title, [String? sub]) => Padding(
+Widget sectionTitle(String title, [String? sub, bool center = false]) =>
+    Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title,
-            style: const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w800)),
-        if (sub != null) ...[
-          const SizedBox(height: 2),
-          Text(sub, style: const TextStyle(color: muted, fontSize: 13)),
-        ],
-      ]),
+      child: Column(
+          crossAxisAlignment:
+              center ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+          children: [
+            Text(title,
+                textAlign: center ? TextAlign.center : TextAlign.start,
+                style: const TextStyle(
+                    fontSize: 17.5, fontWeight: FontWeight.w800)),
+            if (sub != null) ...[
+              const SizedBox(height: 2),
+              Text(sub,
+                  textAlign: center ? TextAlign.center : TextAlign.start,
+                  style: const TextStyle(color: muted, fontSize: 13)),
+            ],
+          ]),
     );
 
 /// সুপার অ্যাডমিনের ঘোষণা ব্যানার (হোমে)

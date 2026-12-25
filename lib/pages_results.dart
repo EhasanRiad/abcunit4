@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'data.dart';
+import 'docs.dart';
 import 'widgets.dart';
 
 List<DbRow> examStudents(DbRow exam, {String? batchId}) {
@@ -56,6 +57,38 @@ int positionOf(List<StudentTotal> list, String studentId) {
   }
   return 0;
 }
+
+/// পরীক্ষার বিষয় তালিকা (নম্বর এন্ট্রি থেকে)
+List<String> examSubjects(DbRow exam) {
+  final subs = <String>[];
+  for (final m in store.marks.where((m) => m['exam_id'] == exam['id'])) {
+    if (!subs.contains(str(m['subject']))) subs.add(str(m['subject']));
+  }
+  subs.sort((a, b) => subjects.indexOf(a).compareTo(subjects.indexOf(b)));
+  return subs;
+}
+
+/// রেজাল্ট শিট ডকুমেন্টের সারি (মেধাক্রমসহ)
+List<ResultRowData> resultRows(DbRow exam, List<StudentTotal> totals) => [
+      for (final t in totals)
+        ResultRowData(
+          positionOf(totals, str(t.student['id'])),
+          t.student,
+          {
+            for (final sub in examSubjects(exam))
+              sub: () {
+                final m = store.marks.where((m) =>
+                    m['exam_id'] == exam['id'] &&
+                    m['student_id'] == t.student['id'] &&
+                    m['subject'] == sub &&
+                    m['obtained'] != null);
+                return m.isEmpty ? null : numv(m.first['obtained']);
+              }(),
+          },
+          t.total,
+          t.full,
+        ),
+    ];
 
 /* ---------------- পরীক্ষা তালিকা ---------------- */
 class ExamsPage extends StatelessWidget {
@@ -534,103 +567,25 @@ class _ResultsPageState extends State<ResultsPage> {
                   onChanged: (v) => setState(() => batchId = v ?? ''),
                 ),
               ),
-            const SizedBox(height: 12),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: RepaintBoundary(
-                key: exportKey,
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: outline)),
-                  child: Column(children: [
-                    exportHeader('পরীক্ষার ফলাফল',
-                        '${str(exam['name'])} · $scopeLabel · ${fmtDate(DateTime.now().toIso8601String())}'),
-                    Row(children: [
-                      Expanded(child: _mini('পরীক্ষার্থী', '${bn(totals.length)} জন')),
-                      Expanded(child: _mini('সর্বোচ্চ', bn(highest.round()))),
-                      Expanded(child: _mini('গড়', bn(avg.toStringAsFixed(1)))),
-                    ]),
-                    const SizedBox(height: 10),
-                    if (totals.isEmpty)
-                      emptyState('এখনো নম্বর এন্ট্রি হয়নি')
-                    else
-                      for (var i = 0; i < totals.length; i++)
-                        InkWell(
-                          onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => MarksheetPage(
-                                      exam: exam,
-                                      student: totals[i].student))),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 7),
-                            child: Row(children: [
-                              CircleAvatar(
-                                radius: 16,
-                                backgroundColor: positionOf(
-                                            totals, str(totals[i].student['id'])) ==
-                                        1
-                                    ? primary
-                                    : surfaceLow,
-                                child: Text(
-                                    bn(positionOf(
-                                        totals, str(totals[i].student['id']))),
-                                    style: TextStyle(
-                                        color: positionOf(totals,
-                                                    str(totals[i].student['id'])) ==
-                                                1
-                                            ? Colors.white
-                                            : primary,
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 13)),
-                              ),
-                              const SizedBox(width: 11),
-                              Expanded(
-                                child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(str(totals[i].student['name']),
-                                          style: const TextStyle(
-                                              fontWeight: FontWeight.w700)),
-                                      Text(
-                                          '${ordinal(positionOf(totals, str(totals[i].student['id'])))} · রোল ${bn(totals[i].student['roll'])} · ${str(totals[i].student['student_id'])}',
-                                          style: const TextStyle(
-                                              color: muted, fontSize: 13)),
-                                    ]),
-                              ),
-                              Text(
-                                  '${bn(totals[i].total.round())}/${bn(totals[i].full.round())}',
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w800)),
-                              const SizedBox(width: 8),
-                              pill(gradeOf(totals[i].pct), primaryContainer),
-                            ]),
-                          ),
-                        ),
-                  ]),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-              child: SizedBox(
-                height: 52,
-                child: FilledButton.icon(
-                  onPressed: () {
-                    store.logActivity('রেজাল্ট শীট PNG সেভ করেছেন',
-                        '${str(exam['name'])} · $scopeLabel');
-                    shareBoundaryPng(context, exportKey,
-                        'ABC-Result-${str(exam['name'])}.png');
-                  },
-                  icon: const Icon(Icons.image_outlined),
-                  label: const Text('PNG সেভ / শেয়ার'),
-                  style: FilledButton.styleFrom(backgroundColor: primary),
-                ),
-              ),
+            docSheet(
+                exportKey,
+                ResultSheetDoc(
+                  examName: str(exam['name']),
+                  scopeLabel: scopeLabel,
+                  classLevel: intv(exam['class_level']),
+                  subjects: examSubjects(exam),
+                  rows: resultRows(exam, totals),
+                  onRowTap: (st) => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) =>
+                              MarksheetPage(exam: exam, student: st))),
+                )),
+            DocShareButtons(
+              docKey: exportKey,
+              baseName: 'ABC-Result-${str(exam['name'])}',
+              onShare: () => store.logActivity('রেজাল্ট শীট শেয়ার করেছেন',
+                  '${str(exam['name'])} · $scopeLabel'),
             ),
           ]),
         );
@@ -638,11 +593,6 @@ class _ResultsPageState extends State<ResultsPage> {
     );
   }
 
-  Widget _mini(String k, String v) => Column(children: [
-        Text(v,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-        Text(k, style: const TextStyle(color: muted, fontSize: 13)),
-      ]);
 }
 
 /* ---------------- ব্যাচ মার্কশিট ---------------- */
@@ -678,15 +628,6 @@ class _BatchMarksheetPageState extends State<BatchMarksheetPage> {
           if (!subs.contains(str(m['subject']))) subs.add(str(m['subject']));
         }
         subs.sort((a, b) => subjects.indexOf(a).compareTo(subjects.indexOf(b)));
-        String markOf(DbRow s, String sub) {
-          final m = store.marks.where((m) =>
-              m['exam_id'] == exam['id'] &&
-              m['student_id'] == s['id'] &&
-              m['subject'] == sub &&
-              m['obtained'] != null);
-          return m.isEmpty ? '—' : bn(numv(m.first['obtained']).round());
-        }
-
         return Scaffold(
           appBar: AppBar(title: const Text('ব্যাচভিত্তিক মার্কশিট')),
           body: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
@@ -703,90 +644,25 @@ class _BatchMarksheetPageState extends State<BatchMarksheetPage> {
                 onChanged: (v) => setState(() => batchId = v ?? ''),
               ),
             ),
-            const SizedBox(height: 12),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: RepaintBoundary(
-                key: exportKey,
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: outline)),
-                  child: Column(children: [
-                    exportHeader('ব্যাচভিত্তিক মার্কশিট',
-                        '${str(exam['name'])} · ${str(store.batchById(batchId)?['name'])} · ক্লাস ${bn(exam['class_level'])}'),
-                    if (totals.isEmpty)
-                      emptyState('এই ব্যাচে এখনো নম্বর এন্ট্রি হয়নি')
-                    else
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: DataTable(
-                          headingRowColor:
-                              WidgetStateProperty.all(surfaceLow),
-                          headingTextStyle: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              color: onSurface),
-                          dataTextStyle: const TextStyle(
-                              fontSize: 14, color: onSurface),
-                          headingRowHeight: 56,
-                          dataRowMinHeight: 52,
-                          dataRowMaxHeight: 60,
-                          columnSpacing: 18,
-                          columns: [
-                            const DataColumn(label: Text('তম')),
-                            const DataColumn(label: Text('নাম (রোল)')),
-                            for (final sub in subs)
-                              DataColumn(label: Text(sub)),
-                            const DataColumn(label: Text('মোট')),
-                            const DataColumn(label: Text('%')),
-                            const DataColumn(label: Text('গ্রেড')),
-                          ],
-                          rows: [
-                            for (final t in totals)
-                              DataRow(cells: [
-                                DataCell(Text(ordinal(positionOf(
-                                    totals, str(t.student['id']))))),
-                                DataCell(Text(
-                                    '${str(t.student['name'])} (${bn(t.student['roll'])})')),
-                                for (final sub in subs)
-                                  DataCell(Text(markOf(t.student, sub))),
-                                DataCell(Text(bn(t.total.round()),
-                                    style: const TextStyle(
-                                        fontWeight: FontWeight.w800))),
-                                DataCell(Text(bn(t.pct.toStringAsFixed(1)))),
-                                DataCell(Text(gradeOf(t.pct))),
-                              ]),
-                          ],
-                        ),
-                      ),
-                  ]),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-              child: SizedBox(
-                height: 52,
-                child: FilledButton.icon(
-                  onPressed: () {
-                    store.logActivity('ব্যাচ মার্কশিট PNG সেভ করেছেন',
-                        '${str(exam['name'])} · ${str(store.batchById(batchId)?['name'])}');
-                    shareBoundaryPng(context, exportKey,
-                        'ABC-Batch-Marksheet-${str(exam['name'])}.png');
-                  },
-                  icon: const Icon(Icons.image_outlined),
-                  label: const Text('PNG সেভ / শেয়ার'),
-                  style: FilledButton.styleFrom(backgroundColor: primary),
-                ),
-              ),
-            ),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: Text('টেবিলটি ডানে-বামে স্ক্রল করে সব বিষয় দেখা যাবে।',
-                  style: TextStyle(color: muted, fontSize: 13)),
+            docSheet(
+                exportKey,
+                ResultSheetDoc(
+                  examName: str(exam['name']),
+                  scopeLabel: str(store.batchById(batchId)?['name']),
+                  classLevel: intv(exam['class_level']),
+                  subjects: subs,
+                  rows: resultRows(exam, totals),
+                  onRowTap: (st) => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) =>
+                              MarksheetPage(exam: exam, student: st))),
+                )),
+            DocShareButtons(
+              docKey: exportKey,
+              baseName: 'ABC-Batch-Marksheet-${str(exam['name'])}',
+              onShare: () => store.logActivity('ব্যাচ মার্কশিট শেয়ার করেছেন',
+                  '${str(exam['name'])} · ${str(store.batchById(batchId)?['name'])}'),
             ),
           ]),
         );
@@ -814,8 +690,6 @@ class MarksheetPage extends StatelessWidget {
           .indexOf(str(a['subject']))
           .compareTo(subjects.indexOf(str(b['subject']))));
     final total = ms.fold(0.0, (a, m) => a + numv(m['obtained']));
-    final full = ms.fold(0.0, (a, m) => a + numv(m['full_marks']));
-    final pct = full == 0 ? 0.0 : total / full * 100;
     final ownAvg = ms.isEmpty ? 0.0 : total / ms.length;
 
     final batchTotals =
@@ -828,145 +702,28 @@ class MarksheetPage extends StatelessWidget {
     final batchGap = firstAvg(batchTotals) - ownAvg;
     final classGap = firstAvg(classTotals) - ownAvg;
 
-    Widget gapCard(String scope, int pos, int count, double gap) => Expanded(
-          child: Container(
-            padding: const EdgeInsets.all(13),
-            decoration: BoxDecoration(
-              color: pos == 1 ? primary : surfaceLow,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Column(children: [
-              Text('$scope ${ordinal(pos)}',
-                  style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 16,
-                      color: pos == 1 ? Colors.white : primary)),
-              Text('${bn(count)} জনের মধ্যে',
-                  style: TextStyle(
-                      fontSize: 13,
-                      color: pos == 1 ? onPrimaryContainer : muted)),
-              const SizedBox(height: 6),
-              Text(
-                  pos == 1
-                      ? 'অভিনন্দন! ১ম হয়েছেন'
-                      : '১ম হতে গড়ে আরো +${bn(gap.toStringAsFixed(1))} নম্বর লাগত',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: pos == 1 ? Colors.white : onSurface)),
-            ]),
-          ),
-        );
-
     return Scaffold(
       appBar: AppBar(title: const Text('সমন্বিত মার্কশিট')),
       body: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: RepaintBoundary(
-            key: exportKey,
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: outline)),
-              child: Column(children: [
-                exportHeader('সমন্বিত মার্কশিট',
-                    '${str(exam['name'])} · ক্লাস ${bn(exam['class_level'])}'),
-                Row(children: [
-                  avatarOf(str(student['name']), r: 24),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(str(student['name']),
-                              style: const TextStyle(
-                                  fontSize: 17.5, fontWeight: FontWeight.w800)),
-                          Text(
-                              'আইডি ${str(student['student_id'])} · রোল ${bn(student['roll'])} · ${str(store.batchById(student['batch_id'])?['name'])}',
-                              style: const TextStyle(color: muted)),
-                        ]),
-                  ),
-                  Column(children: [
-                    Text('${bn(total.round())}/${bn(full.round())}',
-                        style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w800,
-                            color: primary)),
-                    Text('${bn(pct.toStringAsFixed(1))}% · GPA ${bn(gpaOf(pct).toStringAsFixed(2))} · ${gradeOf(pct)}',
-                        style: const TextStyle(
-                            color: muted,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600)),
-                  ]),
-                ]),
-                const SizedBox(height: 16),
-                for (final m in ms)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Column(children: [
-                      Row(children: [
-                        Expanded(
-                            child: Text(str(m['subject']),
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w600))),
-                        Text(
-                            '${bn(numv(m['obtained']).round())}/${bn(numv(m['full_marks']).round())}',
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w800)),
-                        const SizedBox(width: 8),
-                        pill(
-                            gradeOf(numv(m['full_marks']) == 0
-                                ? 0
-                                : numv(m['obtained']) /
-                                    numv(m['full_marks']) *
-                                    100),
-                            primaryContainer),
-                      ]),
-                      const SizedBox(height: 5),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(99),
-                        child: LinearProgressIndicator(
-                          value: numv(m['full_marks']) == 0
-                              ? 0
-                              : (numv(m['obtained']) / numv(m['full_marks']))
-                                  .clamp(0, 1),
-                          minHeight: 7,
-                          backgroundColor: surfaceLow,
-                          color: primaryContainer,
-                        ),
-                      ),
-                    ]),
-                  ),
-                const SizedBox(height: 14),
-                Row(children: [
-                  gapCard('ব্যাচে', batchPos, batchTotals.length, batchGap),
-                  const SizedBox(width: 10),
-                  gapCard('ক্লাসে', classPos, classTotals.length, classGap),
-                ]),
-              ]),
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: SizedBox(
-            height: 52,
-            child: FilledButton.icon(
-              onPressed: () {
-                store.logActivity('মার্কশিট PNG সেভ করেছেন',
-                    '${str(student['name'])} · ${str(exam['name'])}');
-                shareBoundaryPng(context, exportKey,
-                    'ABC-Marksheet-${str(student['student_id'])}.png');
-              },
-              icon: const Icon(Icons.image_outlined),
-              label: const Text('PNG সেভ / শেয়ার'),
-              style: FilledButton.styleFrom(backgroundColor: primary),
-            ),
-          ),
+        docSheet(
+            exportKey,
+            MarksheetDoc(
+              examName: str(exam['name']),
+              classLevel: intv(exam['class_level']),
+              student: student,
+              subjects: ms,
+              batchPos: batchPos,
+              batchCount: batchTotals.length,
+              classPos: classPos,
+              classCount: classTotals.length,
+              batchGap: batchGap,
+              classGap: classGap,
+            )),
+        DocShareButtons(
+          docKey: exportKey,
+          baseName: 'ABC-Marksheet-${str(student['student_id'])}',
+          onShare: () => store.logActivity('মার্কশিট শেয়ার করেছেন',
+              '${str(student['name'])} · ${str(exam['name'])}'),
         ),
       ]),
     );

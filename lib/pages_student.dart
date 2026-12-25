@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'data.dart';
+import 'docs.dart';
 import 'widgets.dart';
 
 DbRow get _me => DbRow.from(store.portal!['student'] as Map);
@@ -376,150 +377,30 @@ class PortalResultPage extends StatelessWidget {
         .map((e) => DbRow.from(e as Map))
         .toList();
     final total = numv(result['total']);
-    final full = numv(result['full_total']);
-    final pct = full == 0 ? 0.0 : total / full * 100;
     final ownAvg = subs.isEmpty ? 0.0 : total / subs.length;
     final batchGap = numv(result['batch_first_avg']) - ownAvg;
     final classGap = numv(result['class_first_avg']) - ownAvg;
 
-    Widget gapCard(String scope, int pos, int count, double gap) => Expanded(
-          child: Container(
-            padding: const EdgeInsets.all(13),
-            decoration: BoxDecoration(
-              color: pos == 1 ? primary : surfaceLow,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Column(children: [
-              Text('$scope ${ordinal(pos)}',
-                  style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 16,
-                      color: pos == 1 ? Colors.white : primary)),
-              Text('${bn(count)} জনের মধ্যে',
-                  style: TextStyle(
-                      fontSize: 13,
-                      color: pos == 1 ? onPrimaryContainer : muted)),
-              const SizedBox(height: 6),
-              Text(
-                  pos == 1
-                      ? 'অভিনন্দন! ১ম হয়েছেন'
-                      : '১ম হতে গড়ে আরো +${bn(gap.toStringAsFixed(1))} নম্বর লাগত',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: pos == 1 ? Colors.white : onSurface)),
-            ]),
-          ),
-        );
-
     return Scaffold(
       appBar: AppBar(title: const Text('সমন্বিত মার্কশিট')),
       body: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: RepaintBoundary(
-            key: exportKey,
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: outline)),
-              child: Column(children: [
-                exportHeader('সমন্বিত মার্কশিট',
-                    '${str(result['exam_name'])} · ক্লাস ${bn(me['class_level'])}'),
-                Row(children: [
-                  avatarOf(str(me['name']), r: 24),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(str(me['name']),
-                              style: const TextStyle(
-                                  fontSize: 17.5, fontWeight: FontWeight.w800)),
-                          Text(
-                              'আইডি ${str(me['student_id'])} · রোল ${bn(me['roll'])} · ${str(me['batch_name'])}',
-                              style: const TextStyle(color: muted)),
-                        ]),
-                  ),
-                  Column(children: [
-                    Text('${bn(total.round())}/${bn(full.round())}',
-                        style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w800,
-                            color: primary)),
-                    Text(
-                        '${bn(pct.toStringAsFixed(1))}% · GPA ${bn(gpaOf(pct).toStringAsFixed(2))} · ${gradeOf(pct)}',
-                        style: const TextStyle(
-                            color: muted,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600)),
-                  ]),
-                ]),
-                const SizedBox(height: 16),
-                for (final m in subs)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Column(children: [
-                      Row(children: [
-                        Expanded(
-                            child: Text(str(m['subject']),
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w600))),
-                        Text(
-                            '${bn(numv(m['obtained']).round())}/${bn(numv(m['full_marks']).round())}',
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w800)),
-                        const SizedBox(width: 8),
-                        pill(
-                            gradeOf(numv(m['full_marks']) == 0
-                                ? 0
-                                : numv(m['obtained']) /
-                                    numv(m['full_marks']) *
-                                    100),
-                            primaryContainer),
-                      ]),
-                      const SizedBox(height: 5),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(99),
-                        child: LinearProgressIndicator(
-                          value: numv(m['full_marks']) == 0
-                              ? 0
-                              : (numv(m['obtained']) / numv(m['full_marks']))
-                                  .clamp(0, 1),
-                          minHeight: 7,
-                          backgroundColor: surfaceLow,
-                          color: primaryContainer,
-                        ),
-                      ),
-                    ]),
-                  ),
-                const SizedBox(height: 14),
-                Row(children: [
-                  gapCard('ব্যাচে', intv(result['batch_pos']),
-                      intv(result['batch_count']), batchGap),
-                  const SizedBox(width: 10),
-                  gapCard('ক্লাসে', intv(result['class_pos']),
-                      intv(result['class_count']), classGap),
-                ]),
-              ]),
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: SizedBox(
-            height: 52,
-            child: FilledButton.icon(
-              onPressed: () => shareBoundaryPng(
-                  context, exportKey, 'ABC-Marksheet-${str(me['student_id'])}.png'),
-              icon: const Icon(Icons.image_outlined),
-              label: const Text('PNG সেভ / শেয়ার'),
-              style: FilledButton.styleFrom(backgroundColor: primary),
-            ),
-          ),
+        docSheet(
+            exportKey,
+            MarksheetDoc(
+              examName: str(result['exam_name']),
+              classLevel: intv(me['class_level']),
+              student: me,
+              subjects: subs,
+              batchPos: intv(result['batch_pos']),
+              batchCount: intv(result['batch_count']),
+              classPos: intv(result['class_pos']),
+              classCount: intv(result['class_count']),
+              batchGap: batchGap,
+              classGap: classGap,
+            )),
+        DocShareButtons(
+          docKey: exportKey,
+          baseName: 'ABC-Marksheet-${str(me['student_id'])}',
         ),
       ]),
     );

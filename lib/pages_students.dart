@@ -176,7 +176,7 @@ class StudentProfilePage extends StatelessWidget {
           body: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
             card(
               child: Row(children: [
-                avatarOf(str(s['name']), r: 30),
+                avatarOf(str(s['name']), r: 28),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
@@ -204,16 +204,29 @@ class StudentProfilePage extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
-              child: Row(children: [
-                Expanded(child: statCard('মোট বকেয়া', money(due.due),
-                    Icons.account_balance_wallet_outlined, const Color(0xFFB45309))),
-                const SizedBox(width: 10),
-                Expanded(child: statCard('মোট জমা', money(due.paid),
-                    Icons.payments_outlined, primaryContainer)),
-                const SizedBox(width: 10),
-                Expanded(child: statCard('উপস্থিতি', '${bn(attPct)}%',
-                    Icons.fact_check_outlined, secondary)),
-              ]),
+              child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                        child: statCard('মোট বকেয়া', money(due.due),
+                            Icons.account_balance_wallet_outlined,
+                            const Color(0xFFB45309))),
+                    const SizedBox(width: 12),
+                    Expanded(
+                        child: statCard('মোট জমা', money(due.paid),
+                            Icons.payments_outlined, primaryContainer)),
+                  ]),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: statCard(
+                  'উপস্থিতি',
+                  att.isEmpty ? '—' : '${bn(attPct)}%',
+                  Icons.fact_check_outlined,
+                  secondary,
+                  sub: att.isEmpty
+                      ? 'এখনো হাজিরা নেওয়া হয়নি'
+                      : 'মোট ${bn(att.length)} দিনের হিসাব'),
             ),
             card(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -355,14 +368,20 @@ class StudentProfilePage extends StatelessWidget {
   }
 
   Widget _kv(String k, String v, {bool bold = false}) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
-        child: Row(children: [
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
+              flex: 2,
               child: Text(k, style: const TextStyle(color: muted, fontSize: 14))),
-          Text(v.isEmpty ? '—' : v,
-              style: TextStyle(
-                  fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
-                  fontSize: 14)),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 3,
+            child: Text(v.isEmpty ? '—' : v,
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                    fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+                    fontSize: 14)),
+          ),
         ]),
       );
 

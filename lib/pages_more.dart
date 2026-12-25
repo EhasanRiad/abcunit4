@@ -935,7 +935,7 @@ class _SheetsPageState extends State<SheetsPage> {
           ),
           body: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
             if (batches.isEmpty)
-              emptyState('কোনো ব্যাচ নেই', 'আগে আরও → ব্যাচ থেকে ব্যাচ যোগ করুন।')
+              emptyState('কোনো ব্যাচ নেই', 'আগে সেটিংস → ব্যাচ থেকে ব্যাচ যোগ করুন।')
             else ...[
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -1217,6 +1217,7 @@ class _SmsPageState extends State<SmsPage> {
               child: const Text('বাতিল')),
           FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
               child: const Text('যোগ করুন')),
         ],
       ),
@@ -1535,14 +1536,16 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
 }
 
 /* ---------------- সেটিংস + ব্যাকাপ ---------------- */
-class SettingsPage extends StatefulWidget {
+/// সেটিংসের মূল অংশ (প্রোফাইল + প্রতিষ্ঠান/অ্যাপ সারি + লগআউট) —
+/// সেটিংস ট্যাব পেজে গ্রিডের নিচে বসে, সব লেখা মাঝখানে (center)।
+class SettingsBody extends StatefulWidget {
   final VoidCallback? onLogout;
-  const SettingsPage({super.key, this.onLogout});
+  const SettingsBody({super.key, this.onLogout});
   @override
-  State<SettingsPage> createState() => _SettingsPageState();
+  State<SettingsBody> createState() => _SettingsBodyState();
 }
 
-class _SettingsPageState extends State<SettingsPage> {
+class _SettingsBodyState extends State<SettingsBody> {
   bool busy = false;
 
   Future<void> _backup() async {
@@ -1608,7 +1611,8 @@ class _SettingsPageState extends State<SettingsPage> {
             ]),
         actions: [
           FilledButton(
-              onPressed: () => Navigator.pop(ctx),
+              onPressed: () => Navigator.pop(ctx, true),
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
               child: const Text('ঠিক আছে')),
         ],
       ),
@@ -1634,6 +1638,7 @@ class _SettingsPageState extends State<SettingsPage> {
               child: const Text('বাতিল')),
           FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
               child: const Text('কোড বদলান')),
         ],
       ),
@@ -1675,6 +1680,7 @@ class _SettingsPageState extends State<SettingsPage> {
               child: const Text('বাতিল')),
           FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
               child: const Text('সেট করুন')),
         ],
       ),
@@ -1706,24 +1712,8 @@ class _SettingsPageState extends State<SettingsPage> {
       listenable: store,
       builder: (_, __) {
         final p = store.effProfile;
-        return Scaffold(
-          body: SafeArea(
-            bottom: false,
-            child: Column(children: [
-              CurveHeader(
-                title: 'সেটিংস',
-                subtitle: 'প্রতিষ্ঠান ও অ্যাপ ব্যবস্থাপনা',
-                leading: headerIconBtn(
-                    Icons.arrow_back, () => Navigator.pop(context)),
-                bottomPad: 14,
-              ),
-              Expanded(
-                child: ListView(
-                    padding: const EdgeInsets.only(bottom: 24),
-                    children: [
-                      Transform.translate(
-                        offset: const Offset(0, 0),
-                        child: Padding(
+        return Column(children: [
+                      Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Container(
                             padding: const EdgeInsets.all(16),
@@ -1731,10 +1721,10 @@ class _SettingsPageState extends State<SettingsPage> {
                               color: primary,
                               borderRadius: BorderRadius.circular(20),
                             ),
-                            child: Row(children: [
+                            child: Column(children: [
                               Container(
-                                width: 52,
-                                height: 52,
+                                width: 56,
+                                height: 56,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   color: paleGreen,
@@ -1752,27 +1742,28 @@ class _SettingsPageState extends State<SettingsPage> {
                                         fontSize: 20,
                                         fontWeight: FontWeight.w800)),
                               ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
+                              const SizedBox(height: 10),
+                              Column(
                                     crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                        CrossAxisAlignment.center,
                                     children: [
                                       Text(
                                           str(p?['name']).isEmpty
                                               ? store.roleLabel
                                               : str(p?['name']),
+                                          textAlign: TextAlign.center,
                                           style: const TextStyle(
                                               color: Colors.white,
                                               fontSize: 20,
                                               fontWeight: FontWeight.w800)),
                                       const SizedBox(height: 2),
                                       Text('মোবাইল ${bn(p?['phone'])}',
+                                          textAlign: TextAlign.center,
                                           style: const TextStyle(
                                               color: Color(0xFFDCF2E2),
                                               fontSize: 14)),
                                     ]),
-                              ),
+                              const SizedBox(height: 10),
                               Container(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 12, vertical: 6),
@@ -1787,28 +1778,27 @@ class _SettingsPageState extends State<SettingsPage> {
                               ),
                             ]),
                           ),
-                        ),
                       ),
                       Transform.translate(
                         offset: const Offset(0, 0),
                         child: Column(children: [
-                          sectionTitle('প্রতিষ্ঠান'),
+                          sectionTitle('প্রতিষ্ঠান', null, true),
                           card(
                             padding: const EdgeInsets.symmetric(vertical: 6),
                             child: Column(children: [
                               settingRow(Icons.info_outline,
                                   'প্রতিষ্ঠানের তথ্য', 'নাম, ঠিকানা ও হটলাইন',
-                                  onTap: _instituteInfo),
+                                  center: true, onTap: _instituteInfo),
                               if (store.isAdmin) ...[
-                                const Divider(height: 1, indent: 84),
+                                const Divider(height: 1, indent: 16, endIndent: 16),
                                 settingRow(Icons.key_outlined,
                                     'অনুমোদন কোড বদলান',
                                     'শিক্ষক / অ্যাডমিন রেজিস্ট্রেশন',
-                                    onTap: _approvalCode),
+                                    center: true, onTap: _approvalCode),
                               ],
                             ]),
                           ),
-                          sectionTitle('অ্যাপ ও ডেটা'),
+                          sectionTitle('অ্যাপ ও ডেটা', null, true),
                           card(
                             padding: const EdgeInsets.symmetric(vertical: 6),
                             child: Column(children: [
@@ -1826,10 +1816,11 @@ class _SettingsPageState extends State<SettingsPage> {
                                       const SizedBox(width: 8),
                                       if (store.isAdmin) pill('রিচার্জ', primary),
                                     ]),
+                                center: true,
                                 onTap: store.isAdmin ? _smsBalance : null,
                               ),
-                              if (store.featureOn('backup')) ...[
-                                const Divider(height: 1, indent: 84),
+                              if (store.featureOn('backup') && !store.isStaff) ...[
+                                const Divider(height: 1, indent: 16, endIndent: 16),
                                 settingRow(Icons.backup_outlined,
                                     'ব্যাকাপ ও রিস্টোর',
                                     'সব ডেটা JSON ফাইলে শেয়ার করুন',
@@ -1840,12 +1831,13 @@ class _SettingsPageState extends State<SettingsPage> {
                                             child: CircularProgressIndicator(
                                                 strokeWidth: 2.2))
                                         : null,
-                                    onTap: busy ? null : _backup),
+                                    center: true, onTap: busy ? null : _backup),
                               ],
                               if (store.isAdmin) ...[
-                                const Divider(height: 1, indent: 84),
+                                const Divider(height: 1, indent: 16, endIndent: 16),
                                 settingRow(Icons.history, 'কার্যক্রম লগ',
                                     'কে কখন কী করেছেন',
+                                    center: true,
                                     onTap: () => Navigator.push(
                                         context,
                                         MaterialPageRoute(
@@ -1853,9 +1845,10 @@ class _SettingsPageState extends State<SettingsPage> {
                                                 const ActivityLogPage()))),
                               ],
                               if (store.isSuper && store.viewAs == null) ...[
-                                const Divider(height: 1, indent: 84),
+                                const Divider(height: 1, indent: 16, endIndent: 16),
                                 settingRow(Icons.shield, 'সুপার অ্যাডমিন প্যানেল',
                                     'টগল · আপডেট · টেস্ট মোড',
+                                    center: true,
                                     trailing: pill('SUPER', primary),
                                     onTap: () => Navigator.push(
                                         context,
@@ -1909,12 +1902,31 @@ class _SettingsPageState extends State<SettingsPage> {
                           ),
                         ]),
                       ),
-                    ]),
-              ),
-            ]),
-          ),
-        );
+        ]);
       },
     );
   }
+}
+
+/// আলাদা সেটিংস পেজ (দরকার হলে) — ট্যাবের ভেতরে SettingsBody-ই বসে
+class SettingsPage extends StatelessWidget {
+  final VoidCallback? onLogout;
+  const SettingsPage({super.key, this.onLogout});
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
+            CurveHeader(
+              title: 'সেটিংস',
+              subtitle: 'প্রতিষ্ঠান ও অ্যাপ ব্যবস্থাপনা',
+              center: true,
+              leading:
+                  headerIconBtn(Icons.arrow_back, () => Navigator.pop(context)),
+              bottomPad: 14,
+            ),
+            SettingsBody(onLogout: onLogout),
+          ]),
+        ),
+      );
 }

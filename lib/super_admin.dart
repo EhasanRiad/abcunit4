@@ -6,7 +6,7 @@ import 'pages_more.dart';
 import 'widgets.dart';
 
 /* ================= সুপার অ্যাডমিন প্যানেল =================
-   শুধু role == 'super_admin' আইডিতে খোলে। সাধারণ সেটিংস/আরও-তে
+   শুধু role == 'super_admin' আইডিতে খোলে। সাধারণ সেটিংসে
    OTA অপশন নেই — আপডেট প্রকাশ শুধু এখান থেকে। */
 
 class SuperAdminPage extends StatefulWidget {
@@ -729,6 +729,7 @@ class _SuperUsersState extends State<_SuperUsers> {
               child: const Text('বাতিল')),
           FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
               child: const Text('যোগ করুন')),
         ],
       ),
@@ -854,7 +855,8 @@ class _SuperUsersState extends State<_SuperUsers> {
                               style: TextStyle(height: 1.45)),
                           actions: [
                             FilledButton(
-                                onPressed: () => Navigator.pop(ctx),
+                                onPressed: () => Navigator.pop(ctx, true),
+                                style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
                                 child: const Text('বুঝেছি')),
                           ],
                         ),
@@ -1161,7 +1163,9 @@ Future<void> _demoDeleteFlow(BuildContext context) async {
       ),
       actions: [
         FilledButton(
-            onPressed: () => Navigator.pop(ctx), child: const Text('ঠিক আছে')),
+            onPressed: () => Navigator.pop(ctx),
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+            child: const Text('ঠিক আছে')),
       ],
     ),
   );

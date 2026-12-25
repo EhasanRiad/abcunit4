@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'data.dart';
 import 'widgets.dart';
+import 'docs.dart';
 import 'pages_students.dart';
 
 /* ---------------- উপস্থিতি ---------------- */
@@ -320,15 +321,29 @@ class _AccountsPageState extends State<AccountsPage> {
                       MaterialPageRoute(builder: (_) => const FeeCollectPage())),
                   icon: const Icon(Icons.payments, size: 22),
                   label: const Text('ফি সংগ্রহ'),
-                  style: FilledButton.styleFrom(backgroundColor: primary),
+                  // থিমের fromHeight = অসীম প্রস্থ টাইটেল চেপে দিত
+                  style: FilledButton.styleFrom(
+                      backgroundColor: primary,
+                      minimumSize: const Size(0, 48),
+                      padding: const EdgeInsets.symmetric(horizontal: 16)),
                 )),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: SegmentedButton<String>(
                 segments: const [
-                  ButtonSegment(value: 'all', label: Text('সব মিলিয়ে')),
-                  ButtonSegment(value: 'primary', label: Text('প্রাইমারি ১–৫')),
-                  ButtonSegment(value: 'high', label: Text('হাইস্কুল ও কলেজ ৬–১২')),
+                  ButtonSegment(
+                      value: 'all',
+                      label: FittedBox(
+                          fit: BoxFit.scaleDown, child: Text('সব মিলিয়ে'))),
+                  ButtonSegment(
+                      value: 'primary',
+                      label: FittedBox(
+                          fit: BoxFit.scaleDown, child: Text('প্রাইমারি'))),
+                  ButtonSegment(
+                      value: 'high',
+                      label: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text('হাইস্কুল ও কলেজ'))),
                 ],
                 selected: {sec},
                 onSelectionChanged: (s) => setState(() => sec = s.first),
@@ -337,6 +352,12 @@ class _AccountsPageState extends State<AccountsPage> {
                     selectedForegroundColor: Colors.white,
                     backgroundColor: Colors.white),
               ),
+            ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Text('প্রাইমারি: ক্লাস ১–৫ · হাইস্কুল ও কলেজ: ক্লাস ৬–১২',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: muted, fontSize: 12.5)),
             ),
             const SizedBox(height: 12),
             Padding(
@@ -723,7 +744,7 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
       );
 }
 
-/* ---------------- রসিদ ---------------- */
+/* ---------------- রসিদ (কোচিং খাতা ডিজাইন, docs.dart) ---------------- */
 class ReceiptPage extends StatelessWidget {
   final DbRow student;
   final DbRow payment;
@@ -736,84 +757,16 @@ class ReceiptPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('ফি রসিদ')),
       body: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: RepaintBoundary(
-            key: key,
-            child: Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: outline),
-              ),
-              child: Column(children: [
-                exportHeader('ফি জমার রসিদ',
-                    'রসিদ নং ${str(payment['receipt_no'])} · ${fmtDate(payment['created_at'])}'),
-                _r('শিক্ষার্থীর নাম', str(student['name'])),
-                _r('আইডি / রোল',
-                    '${str(student['student_id'])} / ${bn(student['roll'])}'),
-                _r('ক্লাস / ব্যাচ',
-                    '${bn(student['class_level'])} / ${str(store.batchById(student['batch_id'])?['name'])}'),
-                _r('কোন মাসের ফি', monthLabel(str(payment['month']))),
-                const Divider(height: 22),
-                _r('জমার পরিমাণ', money(payment['amount']), big: true),
-                _r('অবশিষ্ট বকেয়া', money(due.due)),
-                if (str(payment['note']).isNotEmpty)
-                  _r('মন্তব্য', str(payment['note'])),
-                const SizedBox(height: 18),
-                Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('গ্রহণকারী',
-                                style: TextStyle(color: muted, fontSize: 13)),
-                            Text(
-                                '${str(payment['collected_by_name'])}${str(payment['collected_by_role']).isNotEmpty ? ' (${payment['collected_by_role'] == 'admin' ? 'অ্যাডমিন' : 'শিক্ষক'})' : ''}',
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w700, fontSize: 16)),
-                          ]),
-                      const Column(children: [
-                        SizedBox(
-                            width: 130,
-                            child: Divider(color: onSurface, thickness: 1)),
-                        Text('স্বাক্ষর',
-                            style: TextStyle(color: muted, fontSize: 13)),
-                      ]),
-                    ]),
-              ]),
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: SizedBox(
-            height: 52,
-            child: FilledButton.icon(
-              onPressed: () => shareBoundaryPng(context, key,
-                  'ABC-Receipt-${str(payment['receipt_no'])}.png'),
-              icon: const Icon(Icons.share_outlined),
-              label: const Text('রসিদ PNG শেয়ার করুন'),
-              style: FilledButton.styleFrom(backgroundColor: primary),
-            ),
-          ),
-        ),
+        docSheet(
+            key,
+            ReceiptDoc(
+                student: student,
+                payment: payment,
+                dueRemaining: due.due)),
+        DocShareButtons(
+            docKey: key,
+            baseName: 'ABC-Receipt-${str(payment['receipt_no'])}'),
       ]),
     );
   }
-
-  Widget _r(String k, String v, {bool big = false}) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(children: [
-          Expanded(child: Text(k, style: const TextStyle(color: muted))),
-          Text(v,
-              style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: big ? 22 : 15,
-                  color: big ? primary : onSurface)),
-        ]),
-      );
 }

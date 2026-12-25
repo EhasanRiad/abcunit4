@@ -380,7 +380,7 @@ class _ShellPageState extends State<ShellPage> {
             (Icons.home_outlined, 'হোম'),
             (Icons.edit_note_outlined, 'ফলাফল এন্ট্রি'),
             (Icons.fact_check_outlined, 'উপস্থিতি'),
-            (Icons.more_horiz, 'আরও'),
+            (Icons.settings_outlined, 'সেটিংস'),
           ];
         } else if (role == 'staff') {
           pages = [
@@ -393,7 +393,7 @@ class _ShellPageState extends State<ShellPage> {
             (Icons.home_outlined, 'হোম'),
             (Icons.groups_outlined, 'শিক্ষার্থী'),
             (Icons.account_balance_wallet_outlined, 'হিসাব'),
-            (Icons.more_horiz, 'আরও'),
+            (Icons.settings_outlined, 'সেটিংস'),
           ];
         } else {
           pages = [
@@ -408,7 +408,7 @@ class _ShellPageState extends State<ShellPage> {
             (Icons.groups_outlined, 'শিক্ষার্থী'),
             (Icons.fact_check_outlined, 'উপস্থিতি'),
             (Icons.account_balance_wallet_outlined, 'হিসাব'),
-            (Icons.more_horiz, 'আরও'),
+            (Icons.settings_outlined, 'সেটিংস'),
           ];
         }
         if (index >= pages.length) index = 0;
@@ -993,7 +993,7 @@ class StaffHomePage extends StatelessWidget {
   }
 }
 
-/* ---------------- আরও (Design B গ্রিড) ---------------- */
+/* ---------------- সেটিংস ট্যাব: মেনু গ্রিড + সেটিংস সারি, সব মাঝখানে ---------------- */
 class MorePage extends StatelessWidget {
   final VoidCallback onLogout;
   const MorePage({super.key, required this.onLogout});
@@ -1039,17 +1039,15 @@ class MorePage extends StatelessWidget {
           if (admin)
             (Icons.history, 'কার্যক্রম লগ', 'কে কী করেছেন', null,
                 () => _push(context, const ActivityLogPage()), null),
-          if (!staff)
-            (Icons.settings_outlined, 'সেটিংস', 'প্রতিষ্ঠান ও অ্যাপ', null,
-                () => _push(context, SettingsPage(onLogout: onLogout)), null),
         ].where((it) => it.$4 == null || store.featureOn(it.$4!)).toList();
         return ListView(
           padding: const EdgeInsets.only(bottom: 24),
           children: [
             CurveHeader(
-              title: 'আরও',
+              title: 'সেটিংস',
               subtitle:
                   '${str(store.effProfile?['name'])} · ${store.roleLabel} · সব সেবা এক জায়গায়',
+              center: true,
               leading: headerLogo(),
               actions: [
                 if (store.featureOn('sms')) smsPill(() => _push(context, const SmsPage())),
@@ -1067,8 +1065,8 @@ class MorePage extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 14),
-                      child: Row(children: [
+                          horizontal: 16, vertical: 16),
+                      child: Column(children: [
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
@@ -1077,23 +1075,17 @@ class MorePage extends StatelessWidget {
                           child:
                               const Icon(Icons.shield, color: Colors.white, size: 28),
                         ),
-                        const SizedBox(width: 12),
-                        const Expanded(
-                          child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('সুপার অ্যাডমিন প্যানেল',
-                                    style: TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 16)),
-                                Text('টগল · আপডেট · টেস্ট মোড · ব্যবহারকারী',
-                                    style: TextStyle(
-                                        color: Color(0xFFDCF2E2),
-                                        fontSize: 13)),
-                              ]),
-                        ),
-                        const Icon(Icons.chevron_right, color: Colors.white, size: 24),
+                        const SizedBox(height: 8),
+                        const Text('সুপার অ্যাডমিন প্যানেল',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 16)),
+                        const Text('টগল · আপডেট · টেস্ট মোড · ব্যবহারকারী',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                                color: Color(0xFFDCF2E2), fontSize: 13)),
                       ]),
                     ),
                   ),
@@ -1110,42 +1102,12 @@ class MorePage extends StatelessWidget {
                 childAspectRatio: 1.25,
                 children: [
                   for (final (icon, title, sub, _, onTap, badge) in items)
-                    menuCard(icon, title, sub, onTap, badge: badge),
+                    menuCard(icon, title, sub, onTap, badge: badge, center: true),
                 ],
               ),
             ),
-            if (store.viewAs == null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                child: Material(
-                  color: const Color(0xFFFDECEC),
-                  borderRadius: BorderRadius.circular(20),
-                  child: InkWell(
-                    onTap: onLogout,
-                    borderRadius: BorderRadius.circular(20),
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 15),
-                      child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.logout, color: errColor, size: 20),
-                            SizedBox(width: 8),
-                            Text('লগআউট',
-                                style: TextStyle(
-                                    color: errColor,
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 16)),
-                          ]),
-                    ),
-                  ),
-                ),
-              ),
-            Padding(
-              padding: const EdgeInsets.only(top: 14),
-              child: Text('ABC শিক্ষা পরিবার ইউনিট-৪ · v${bn(appVersionName)}',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: muted, fontSize: 13)),
-            ),
+            const SizedBox(height: 18),
+            SettingsBody(onLogout: onLogout),
           ],
         );
       },
