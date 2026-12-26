@@ -9,18 +9,45 @@ const primary = Color(0xFF166534); // brand
 const primaryContainer = Color(0xFF124D28); // brandDark
 const onPrimaryContainer = Color(0xFFDCF2E2); // brandSoft
 const secondary = Color(0xFF1B7A43);
-const bg = Color(0xFFFAF7F0);
-const surfaceLow = Color(0xFFF3EFE3);
-const onSurface = Color(0xFF232D28); // ink
-const muted = Color(0xFF6E736C); // mute
-const outline = Color(0xFFE1DAC8); // line
-const errColor = Color(0xFFD62839); // red
+const bg = Color(0xFFF2F2F7);
+const surfaceLow = Color(0xFFE4E4EA);
+const onSurface = Color(0xFF111114); // ink
+const muted = Color(0xFF5F5F66); // mute
+const outline = Color(0xFFD9D9DE); // line
+const errColor = Color(0xFFC50F1F); // red
 const amber = Color(0xFFF59E0B);
 const paleGreen = Color(0xFFDCF2E2); // brandSoft
 const mint = Color(0xFF4ADE96);
 const inputFill = Colors.white;
 
-const cardBorder = Border.fromBorderSide(BorderSide(color: outline));
+const cardBorder =
+    Border.fromBorderSide(BorderSide(color: Colors.transparent, width: 0));
+
+/// iOS ধাঁচের গ্রুপ লিস্ট: এক সাদা কার্ডে কয়েকটা সারি, মাঝে হালকা দাগ
+Widget groupCard(List<Widget> rows, {double indent = 68}) => Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        clipBehavior: Clip.antiAlias,
+        child: Column(children: [
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0)
+              Divider(height: 1, thickness: .5, indent: indent, endIndent: 16),
+            rows[i],
+          ],
+        ]),
+      ),
+    );
+
+/// রঙিন আইকন টাইল (সেটিংস সারি)
+Widget iconTile(IconData icon, Color color) => Container(
+      width: 32,
+      height: 32,
+      decoration:
+          BoxDecoration(color: color, borderRadius: BorderRadius.circular(9)),
+      child: Icon(icon, color: Colors.white, size: 19),
+    );
 
 void toast(BuildContext context, String msg, {bool error = false}) {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -66,8 +93,9 @@ Widget pageHead(String title, [String? sub, Widget? trailing]) => Padding(
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                    fontSize: 21,
-                    fontWeight: FontWeight.w800,
+                    fontSize: 30,
+                    height: 1.25,
+                    fontWeight: FontWeight.w700,
                     color: onSurface)),
             if (sub != null) ...[
               const SizedBox(height: 2),
@@ -87,14 +115,9 @@ Widget pageHead(String title, [String? sub, Widget? trailing]) => Padding(
 Widget card({required Widget child, EdgeInsets? padding, VoidCallback? onTap}) =>
     Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: cardBorder,
-      ),
       child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(18),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -104,62 +127,41 @@ Widget card({required Widget child, EdgeInsets? padding, VoidCallback? onTap}) =
       ),
     );
 
-/// স্ট্যাট কার্ড: লেবেল 13, সংখ্যা 26 w800 (বড় অঙ্কে FittedBox scale-down,
-/// বেস ফন্ট ছোট হয় না), বামে রঙিন অ্যাকসেন্ট বার।
+/// স্ট্যাট কার্ড: ছোট লেবেল, বড় সংখ্যা (বড় অঙ্কে scale-down)
 Widget statCard(String label, String value, IconData icon, Color tint,
         {String? sub}) =>
     Container(
-      padding: const EdgeInsets.all(16),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: cardBorder,
+        borderRadius: BorderRadius.circular(20),
       ),
-      child: IntrinsicHeight(
-        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Container(
-              width: 4,
-              decoration: BoxDecoration(
-                  color: tint, borderRadius: BorderRadius.circular(99))),
-          const SizedBox(width: 12),
-          Expanded(
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Icon(icon, size: 20, color: tint),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(label,
-                      maxLines: 2,
-                      softWrap: true,
-                      style: const TextStyle(
-                          color: muted,
-                          fontSize: 12.5,
-                          height: 1.2,
-                          fontWeight: FontWeight.w600)),
-                ),
-              ]),
-              const SizedBox(height: 6),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(value,
-                    maxLines: 1,
-                    style: TextStyle(
-                        fontSize: 26,
-                        height: 1.1,
-                        fontWeight: FontWeight.w800,
-                        color: tint == errColor ? errColor : onSurface)),
-              ),
-              if (sub != null) ...[
-                const SizedBox(height: 4),
-                Text(sub,
-                    style: const TextStyle(color: muted, fontSize: 13)),
-              ],
-            ]),
-          ),
-        ]),
-      ),
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(label,
+                maxLines: 2,
+                style: const TextStyle(
+                    color: muted, fontSize: 13, height: 1.2)),
+            const SizedBox(height: 4),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(value,
+                  maxLines: 1,
+                  style: TextStyle(
+                      fontSize: 24,
+                      height: 1.15,
+                      fontWeight: FontWeight.w700,
+                      color: tint == secondary ? onSurface : tint)),
+            ),
+            if (sub != null) ...[
+              const SizedBox(height: 4),
+              Text(sub, style: const TextStyle(color: muted, fontSize: 13)),
+            ],
+          ]),
     );
 
 Widget pill(String text, Color color) => Container(
@@ -188,33 +190,29 @@ String attLabel(String st) =>
 /// সিলেক্ট হলে রঙ ভরা + সাদা আইকন, না হলে হালকা আউটলাইন।
 Widget attSymbolBtn(String st, bool selected, VoidCallback onTap) {
   final col = attColor(st);
-  return InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(14),
-    child: SizedBox(
-      width: 56,
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: selected ? col : col.withValues(alpha: .08),
-            shape: BoxShape.circle,
-            border: Border.all(
-                color: selected ? col : col.withValues(alpha: .45),
-                width: selected ? 2 : 1.2),
+  return Semantics(
+    label: attLabel(st),
+    button: true,
+    selected: selected,
+    child: InkResponse(
+      onTap: onTap,
+      radius: 24,
+      child: SizedBox(
+        width: 44,
+        height: 44,
+        child: Center(
+          child: Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: selected ? col : bg,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(attIcon(st),
+                size: 21, color: selected ? Colors.white : muted),
           ),
-          child: Icon(attIcon(st),
-              size: 24, color: selected ? Colors.white : col),
         ),
-        const SizedBox(height: 3),
-        Text(attLabel(st),
-            maxLines: 1,
-            style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                color: selected ? col : muted)),
-      ]),
+      ),
     ),
   );
 }
@@ -258,18 +256,28 @@ Widget attSummaryRow(int present, int absent, int leave) => Padding(
       ]),
     );
 
-Widget avatarOf(String name, {double r = 22}) => CircleAvatar(
-      radius: r,
-      backgroundColor: paleGreen,
-      child: Text(
-          name.trim().isEmpty
-              ? '?'
-              : String.fromCharCode(name.trim().runes.first),
-          style: TextStyle(
-              color: primary,
-              fontWeight: FontWeight.w800,
-              fontSize: r * .62)),
-    );
+const _avatarColors = [
+  Color(0xFF2F6F4E),
+  Color(0xFF8A5A1E),
+  Color(0xFF3D5A98),
+  Color(0xFF8B3A62),
+  Color(0xFF4C6B22),
+  Color(0xFF6B4C9A),
+];
+
+Widget avatarOf(String name, {double r = 22}) {
+  final n = name.trim();
+  return CircleAvatar(
+    radius: r,
+    backgroundColor:
+        _avatarColors[(n.isEmpty ? 0 : n.runes.first) % _avatarColors.length],
+    child: Text(n.isEmpty ? '?' : String.fromCharCode(n.runes.first),
+        style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+            fontSize: r * .72)),
+  );
+}
 
 Widget emptyState(String title, [String? sub]) => Padding(
       padding: const EdgeInsets.all(24),
@@ -347,7 +355,7 @@ Widget chipWrap(List<String> labels, int selected, ValueChanged<int> onTap) =>
                 fontWeight: FontWeight.w600),
             backgroundColor: Colors.white,
             side: BorderSide(
-                color: selected == i ? primary : outline, width: 1.2),
+                color: selected == i ? primary : outline, width: .8),
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(99)),
             showCheckmark: false,
@@ -454,8 +462,8 @@ class CurveHeader extends StatelessWidget {
                   textAlign: center ? TextAlign.center : TextAlign.start,
                   style: TextStyle(
                       color: onSurface,
-                      fontSize: titleSize,
-                      height: 1.15,
+                      fontSize: leading == null ? 30 : titleSize,
+                      height: 1.25,
                       fontWeight: FontWeight.w800)),
               if (subtitle != null) ...[
                 const SizedBox(height: 2),
@@ -484,8 +492,7 @@ Widget headerLogo({double size = 48}) => Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: cardBorder),
+          borderRadius: BorderRadius.circular(12)),
       child: Image.asset('assets/logo.png', fit: BoxFit.contain),
     );
 
@@ -496,7 +503,9 @@ Widget headerIconBtn(IconData icon, VoidCallback onTap,
       padding: const EdgeInsets.only(left: 8),
       child: Material(
         color: Colors.white,
-        shape: const CircleBorder(side: BorderSide(color: outline)),
+        elevation: 2,
+        shadowColor: Colors.black26,
+        shape: const CircleBorder(),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -506,7 +515,7 @@ Widget headerIconBtn(IconData icon, VoidCallback onTap,
               width: 44,
               height: 44,
               child: Stack(alignment: Alignment.center, children: [
-                Icon(icon, color: onSurface, size: 24),
+                Icon(icon, color: primary, size: 23),
                 if (dot)
                   Positioned(
                     right: 10,
@@ -569,51 +578,61 @@ class PillBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: outline)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 72,
-          child: Row(
-            children: [
-              for (var i = 0; i < items.length; i++)
-                Expanded(
-                  child: InkWell(
-                    onTap: () => onTap(i),
-                    child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: i == index
-                                  ? paleGreen
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(99),
-                            ),
-                            child: Icon(items[i].$1,
-                                size: 24,
-                                color: i == index ? primary : muted),
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
+        child: Material(
+          color: Colors.white,
+          elevation: 8,
+          shadowColor: Colors.black26,
+          borderRadius: BorderRadius.circular(33),
+          child: Padding(
+            padding: const EdgeInsets.all(4),
+            child: SizedBox(
+              height: 58,
+              child: Row(children: [
+                for (var i = 0; i < items.length; i++)
+                  Expanded(
+                    child: Semantics(
+                      selected: i == index,
+                      button: true,
+                      child: InkWell(
+                        onTap: () => onTap(i),
+                        borderRadius: BorderRadius.circular(29),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          decoration: BoxDecoration(
+                            color: i == index
+                                ? primary.withValues(alpha: .12)
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(29),
                           ),
-                          const SizedBox(height: 3),
-                          Text(items[i].$2,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: i == index
-                                      ? primaryContainer
-                                      : muted)),
-                        ]),
+                          child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(items[i].$1,
+                                    size: 23,
+                                    color: i == index
+                                        ? primary
+                                        : const Color(0xFF3A3A3F)),
+                                Text(items[i].$2,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                        fontSize: 11.5,
+                                        height: 1.3,
+                                        fontWeight: FontWeight.w600,
+                                        color: i == index
+                                            ? primary
+                                            : const Color(0xFF3A3A3F))),
+                              ]),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-            ],
+              ]),
+            ),
           ),
         ),
       ),
@@ -682,53 +701,12 @@ Widget settingRow(IconData icon, String title, String sub,
     InkWell(
       onTap: onTap,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 64),
+        constraints: const BoxConstraints(minHeight: 60),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: center
-              ? Stack(alignment: Alignment.center, children: [
-                  Column(mainAxisSize: MainAxisSize.min, children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                          color: (tint ?? primary).withValues(alpha: .1),
-                          borderRadius: BorderRadius.circular(14)),
-                      child: Icon(icon, color: tint ?? primary, size: 24),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(title,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 16)),
-                    if (sub.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(sub,
-                          textAlign: TextAlign.center,
-                          style:
-                              const TextStyle(color: muted, fontSize: 13)),
-                    ],
-                    if (trailing != null) ...[
-                      const SizedBox(height: 8),
-                      trailing,
-                    ],
-                  ]),
-                  if (trailing == null && onTap != null)
-                    const Positioned(
-                        right: 0,
-                        child: Icon(Icons.chevron_right,
-                            color: muted, size: 24)),
-                ])
-              : Row(children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                  color: (tint ?? primary).withValues(alpha: .1),
-                  borderRadius: BorderRadius.circular(14)),
-              child: Icon(icon, color: tint ?? primary, size: 24),
-            ),
-            const SizedBox(width: 12),
+          child: Row(children: [
+            iconTile(icon, tint ?? primary),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -736,20 +714,18 @@ Widget settingRow(IconData icon, String title, String sub,
                   children: [
                     Text(title,
                         style: const TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 16)),
-                    if (sub.isNotEmpty) ...[
-                      const SizedBox(height: 2),
+                            fontWeight: FontWeight.w600, fontSize: 16)),
+                    if (sub.isNotEmpty)
                       Text(sub,
                           style:
                               const TextStyle(color: muted, fontSize: 13)),
-                    ],
                   ]),
             ),
             trailing ??
                 (onTap != null
-                    ? const Icon(Icons.chevron_right, color: muted, size: 24)
+                    ? const Icon(Icons.chevron_right, color: muted, size: 22)
                     : const SizedBox.shrink()),
-                ]),
+          ]),
         ),
       ),
     );
@@ -769,22 +745,14 @@ Widget toggleRow(IconData icon, String title, String sub, bool value,
 
 Widget sectionTitle(String title, [String? sub, bool center = false]) =>
     Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-      child: Column(
-          crossAxisAlignment:
-              center ? CrossAxisAlignment.center : CrossAxisAlignment.start,
-          children: [
-            Text(title,
-                textAlign: center ? TextAlign.center : TextAlign.start,
-                style: const TextStyle(
-                    fontSize: 17.5, fontWeight: FontWeight.w800)),
-            if (sub != null) ...[
-              const SizedBox(height: 2),
-              Text(sub,
-                  textAlign: center ? TextAlign.center : TextAlign.start,
-                  style: const TextStyle(color: muted, fontSize: 13)),
-            ],
-          ]),
+      padding: const EdgeInsets.fromLTRB(22, 14, 22, 4),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(title,
+            style:
+                const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+        if (sub != null)
+          Text(sub, style: const TextStyle(color: muted, fontSize: 13)),
+      ]),
     );
 
 /// সুপার অ্যাডমিনের ঘোষণা ব্যানার (হোমে)
@@ -844,13 +812,10 @@ Widget circleTile(IconData icon, String label, VoidCallback onTap) => InkWell(
       borderRadius: BorderRadius.circular(16),
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         Container(
-          width: 52,
-          height: 52,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: cardBorder,
-          ),
+          width: 58,
+          height: 58,
+          decoration: const BoxDecoration(
+              color: Colors.white, shape: BoxShape.circle),
           child: Icon(icon, color: primary, size: 26),
         ),
         const SizedBox(height: 6),

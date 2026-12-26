@@ -35,18 +35,19 @@ class _StudentsPageState extends State<StudentsPage> {
           ..sort((a, b) => str(a['roll'])
               .compareTo(str(b['roll'])));
         return Scaffold(
-          floatingActionButton: store.isAdmin
-              ? FloatingActionButton.extended(
-                  backgroundColor: primary,
-                  foregroundColor: Colors.white,
-                  icon: const Icon(Icons.person_add_alt),
-                  label: const Text('ভর্তি'),
-                  onPressed: () => Navigator.push(context,
-                      MaterialPageRoute(builder: (_) => const AdmissionPage())),
-                )
-              : null,
           body: ListView(children: [
-            pageHead('শিক্ষার্থী', 'মোট ${bn(store.activeStudents.length)} জন সক্রিয়'),
+            pageHead(
+                'শিক্ষার্থী',
+                'মোট ${bn(store.activeStudents.length)} জন সক্রিয়',
+                store.isAdmin
+                    ? headerIconBtn(
+                        Icons.person_add_alt,
+                        () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const AdmissionPage())),
+                        tooltip: 'ভর্তি')
+                    : null),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: TextField(
@@ -95,9 +96,10 @@ class _StudentsPageState extends State<StudentsPage> {
             const SizedBox(height: 8),
             if (list.isEmpty)
               emptyState('কোনো শিক্ষার্থী পাওয়া যায়নি',
-                  store.isAdmin ? 'নিচের ভর্তি বাটনে নতুন শিক্ষার্থী যোগ করুন।' : null),
-            for (final s in list) _studentTile(context, s),
-            const SizedBox(height: 76),
+                  store.isAdmin ? 'উপরের বাটনে নতুন শিক্ষার্থী যোগ করুন।' : null),
+            if (list.isNotEmpty)
+              groupCard([for (final s in list) _studentTile(context, s)]),
+            const SizedBox(height: 24),
           ]),
         );
       },
@@ -108,28 +110,33 @@ class _StudentsPageState extends State<StudentsPage> {
 Widget _studentTile(BuildContext context, DbRow s) {
   final due = store.studentDue(s).due;
   final batch = store.batchById(s['batch_id']);
-  return card(
+  return InkWell(
     onTap: () => Navigator.push(context,
         MaterialPageRoute(builder: (_) => StudentProfilePage(studentId: str(s['id'])))),
-    child: Row(children: [
-      avatarOf(str(s['name'])),
-      const SizedBox(width: 12),
-      Expanded(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(str(s['name']),
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-          Text(
-              'আইডি ${str(s['student_id'])} · রোল ${bn(s['roll'])} · ক্লাস ${bn(s['class_level'])}${batch != null ? ' · ${str(batch['name'])}' : ''}',
-              style: const TextStyle(color: muted, fontSize: 13)),
-        ]),
-      ),
-      if (s['status'] != 'active')
-        pill('বন্ধ', errColor)
-      else if (due > 0)
-        pill('বকেয়া ${money(due)}', const Color(0xFFB45309))
-      else
-        pill('পরিশোধিত', primaryContainer),
-    ]),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Row(children: [
+        avatarOf(str(s['name']), r: 20),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(str(s['name']),
+                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+            Text(
+                'আইডি ${str(s['student_id'])} · রোল ${bn(s['roll'])} · ক্লাস ${bn(s['class_level'])}${batch != null ? ' · ${str(batch['name'])}' : ''}',
+                style: const TextStyle(color: muted, fontSize: 13)),
+          ]),
+        ),
+        const SizedBox(width: 8),
+        if (s['status'] != 'active')
+          pill('বন্ধ', errColor)
+        else if (due > 0)
+          pill('বকেয়া ${money(due)}', errColor)
+        else
+          const Text('পরিশোধিত', style: TextStyle(color: muted, fontSize: 13)),
+        const Icon(Icons.chevron_right, color: muted, size: 20),
+      ]),
+    ),
   );
 }
 
@@ -448,6 +455,59 @@ class _AdmissionPageState extends State<AdmissionPage> {
   bool busy = false;
   String idErr = '';
 
+  int step = 0; // 0 শিক্ষার্থী · 1 অভিভাবক · 2 ফি
+  final _stepKeys = List.generate(3, (_) => GlobalKey());
+  final _viewKey = GlobalKey();
+
+  void _setStep(int i) {
+    if (step != i && mounted) setState(() => step = i);
+  }
+
+  void _goStep(int i) {
+    FocusScope.of(context).unfocus();
+    _setStep(i);
+    final ctx = _stepKeys[i].currentContext;
+    if (ctx != null) {
+      Scrollable.ensureVisible(ctx,
+          duration: const Duration(milliseconds: 350), curve: Curves.easeOut);
+    }
+  }
+
+  // হাত দিয়ে স্ক্রল করলে যে অংশ চোখের সামনে, সেই ধাপ জ্বলবে
+  bool _onScroll(ScrollUpdateNotification n) {
+    if (n.dragDetails == null || n.metrics.axis != Axis.vertical) return false;
+    final view = _viewKey.currentContext?.findRenderObject() as RenderBox?;
+    if (view == null) return false;
+    var now = 0;
+    for (var i = 1; i < 3; i++) {
+      final box = _stepKeys[i].currentContext?.findRenderObject() as RenderBox?;
+      if (box != null &&
+          box.localToGlobal(Offset.zero, ancestor: view).dy <
+              view.size.height * .4) {
+        now = i;
+      }
+    }
+    if (n.metrics.extentAfter < 40) now = 2;
+    _setStep(now);
+    return false;
+  }
+
+  // অংশের যেকোনো ঘরে ট্যাপ বা ফোকাস গেলে সেই ধাপ হাইলাইট
+  Widget _stepArea(int i, List<Widget> children) => Focus(
+        key: _stepKeys[i],
+        canRequestFocus: false,
+        skipTraversal: true,
+        onFocusChange: (has) {
+          if (has) _setStep(i);
+        },
+        child: Listener(
+          onPointerDown: (_) => _setStep(i),
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: children),
+        ),
+      );
+
   TextEditingController ctl(String k, [String v = '']) =>
       c.putIfAbsent(k, () => TextEditingController(text: v));
 
@@ -607,20 +667,22 @@ class _AdmissionPageState extends State<AdmissionPage> {
     }
   }
 
-  Widget _sec(String title, List<Widget> children) => card(
-        padding: const EdgeInsets.all(20),
+  Widget _sec(int at, String title, List<Widget> children) => AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+              color: step == at ? primary : Colors.transparent, width: 2),
+        ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Container(
-                width: 4,
-                height: 24,
-                decoration: BoxDecoration(
-                    color: primary, borderRadius: BorderRadius.circular(99))),
-            const SizedBox(width: 10),
-            Text(title,
-                style: const TextStyle(
-                    fontSize: 17.5, fontWeight: FontWeight.w800)),
-          ]),
+          Text(title,
+              style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: step == at ? primary : onSurface)),
           const SizedBox(height: 16),
           ...children,
         ]),
@@ -661,19 +723,26 @@ class _AdmissionPageState extends State<AdmissionPage> {
       return monthKey(d);
     });
     if (!feeMonths.contains(feeStart)) feeMonths.insert(0, feeStart);
-    Widget stepPill(String text, bool active) => Expanded(
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 11),
-            decoration: BoxDecoration(
-                color: active ? primary : Colors.white,
-                border: Border.all(color: active ? primary : outline),
-                borderRadius: BorderRadius.circular(99)),
-            child: Text(text,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                    color: active ? Colors.white : muted,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 14)),
+    Widget stepPill(int i, String text) => Expanded(
+          child: Semantics(
+            button: true,
+            selected: step == i,
+            child: GestureDetector(
+              onTap: () => _goStep(i),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                height: 44,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                    color: step == i ? primary : Colors.white,
+                    borderRadius: BorderRadius.circular(22)),
+                child: Text(text,
+                    style: TextStyle(
+                        color: step == i ? Colors.white : muted,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14)),
+              ),
+            ),
           ),
         );
     return Scaffold(
@@ -690,18 +759,24 @@ class _AdmissionPageState extends State<AdmissionPage> {
             leading: headerIconBtn(
                 Icons.arrow_back, () => Navigator.pop(context)),
             child: Row(children: [
-              stepPill('১ শিক্ষার্থী', true),
+              stepPill(0, '১ শিক্ষার্থী'),
               const SizedBox(width: 8),
-              stepPill('২ অভিভাবক', false),
+              stepPill(1, '২ অভিভাবক'),
               const SizedBox(width: 8),
-              stepPill('৩ ফি', false),
+              stepPill(2, '৩ ফি'),
             ]),
           ),
           Expanded(
-            child: ListView(
+            key: _viewKey,
+            child: NotificationListener<ScrollUpdateNotification>(
+              onNotification: _onScroll,
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.only(top: 8, bottom: 24),
-                children: [
-        _sec('প্রাতিষ্ঠানিক তথ্য', [
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+        _stepArea(0, [
+        _sec(0, 'প্রাতিষ্ঠানিক তথ্য', [
           field(
               'ব্যাচ',
               DropdownButtonFormField<String>(
@@ -773,7 +848,7 @@ class _AdmissionPageState extends State<AdmissionPage> {
                       color: errColor, fontWeight: FontWeight.w600)),
             ),
         ]),
-        _sec('শিক্ষার্থীর তথ্য', [
+        _sec(0, 'শিক্ষার্থীর তথ্য', [
           _tf('name', 'নাম *', hint: 'শিক্ষার্থীর পূর্ণ নাম'),
           field(
               'স্কুল',
@@ -843,7 +918,9 @@ class _AdmissionPageState extends State<AdmissionPage> {
               kb: TextInputType.phone, hint: '01XXXXXXXXX'),
           _tf('address', 'বর্তমান ঠিকানা', hint: 'বাসা/গ্রাম, এলাকা, বগুড়া'),
         ]),
-        _sec('অভিভাবকের তথ্য', [
+        ]),
+        _stepArea(1, [
+        _sec(1, 'অভিভাবকের তথ্য', [
           _tf('guardian', 'অভিভাবকের নাম'),
           _tf('father', 'পিতার মোবাইল', kb: TextInputType.phone),
           _tf('mother', 'মাতার মোবাইল', kb: TextInputType.phone),
@@ -855,7 +932,9 @@ class _AdmissionPageState extends State<AdmissionPage> {
           ),
           _tf('refer', 'রেফার করেছেন', hint: 'কার মাধ্যমে এসেছেন'),
         ]),
-        _sec('পেমেন্ট তথ্য', [
+        ]),
+        _stepArea(2, [
+        _sec(2, 'পেমেন্ট তথ্য', [
           Row(children: [
             Expanded(
                 child: _tf('fee', 'এই শিক্ষার্থীর ভর্তি ফি (৳)',
@@ -934,9 +1013,11 @@ class _AdmissionPageState extends State<AdmissionPage> {
             ),
           ]),
         ]),
+        ]),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
           child: SizedBox(
+            width: double.infinity,
             height: 52,
             child: FilledButton(
               onPressed: busy ? null : _submit,
@@ -953,6 +1034,8 @@ class _AdmissionPageState extends State<AdmissionPage> {
           ),
         ),
                 ]),
+              ),
+            ),
           ),
         ]),
       ),

@@ -1713,92 +1713,46 @@ class _SettingsBodyState extends State<SettingsBody> {
       builder: (_, __) {
         final p = store.effProfile;
         return Column(children: [
-                      Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: primary,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Column(children: [
-                              Container(
-                                width: 56,
-                                height: 56,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: paleGreen,
-                                  border: Border.all(
-                                      color: Colors.white, width: 2),
-                                ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                    str(p?['name']).trim().isEmpty
-                                        ? '?'
-                                        : String.fromCharCode(
-                                            str(p?['name']).trim().runes.first),
-                                    style: const TextStyle(
-                                        color: primary,
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.w800)),
-                              ),
-                              const SizedBox(height: 10),
-                              Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      Text(
-                                          str(p?['name']).isEmpty
-                                              ? store.roleLabel
-                                              : str(p?['name']),
-                                          textAlign: TextAlign.center,
-                                          style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.w800)),
-                                      const SizedBox(height: 2),
-                                      Text('মোবাইল ${bn(p?['phone'])}',
-                                          textAlign: TextAlign.center,
-                                          style: const TextStyle(
-                                              color: Color(0xFFDCF2E2),
-                                              fontSize: 14)),
-                                    ]),
-                              const SizedBox(height: 10),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 6),
-                                decoration: BoxDecoration(
-                                    color: paleGreen,
-                                    borderRadius: BorderRadius.circular(99)),
-                                child: Text(store.roleLabel,
-                                    style: const TextStyle(
-                                        color: primaryContainer,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w800)),
-                              ),
-                            ]),
-                          ),
-                      ),
+          card(
+            child: Row(children: [
+              avatarOf(str(p?['name']), r: 28),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                          str(p?['name']).isEmpty
+                              ? store.roleLabel
+                              : str(p?['name']),
+                          style: const TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.w700)),
+                      Text('মোবাইল ${bn(p?['phone'])} · ${store.roleLabel}',
+                          style: const TextStyle(color: muted, fontSize: 13)),
+                    ]),
+              ),
+            ]),
+          ),
                       Transform.translate(
                         offset: const Offset(0, 0),
                         child: Column(children: [
-                          sectionTitle('প্রতিষ্ঠান', null, true),
+                          sectionTitle('প্রতিষ্ঠান', null),
                           card(
                             padding: const EdgeInsets.symmetric(vertical: 6),
                             child: Column(children: [
                               settingRow(Icons.info_outline,
                                   'প্রতিষ্ঠানের তথ্য', 'নাম, ঠিকানা ও হটলাইন',
-                                  center: true, onTap: _instituteInfo),
+                                  onTap: _instituteInfo),
                               if (store.isAdmin) ...[
                                 const Divider(height: 1, indent: 16, endIndent: 16),
                                 settingRow(Icons.key_outlined,
                                     'অনুমোদন কোড বদলান',
                                     'শিক্ষক / অ্যাডমিন রেজিস্ট্রেশন',
-                                    center: true, onTap: _approvalCode),
+                                    onTap: _approvalCode),
                               ],
                             ]),
                           ),
-                          sectionTitle('অ্যাপ ও ডেটা', null, true),
+                          sectionTitle('অ্যাপ ও ডেটা', null),
                           card(
                             padding: const EdgeInsets.symmetric(vertical: 6),
                             child: Column(children: [
@@ -1816,7 +1770,7 @@ class _SettingsBodyState extends State<SettingsBody> {
                                       const SizedBox(width: 8),
                                       if (store.isAdmin) pill('রিচার্জ', primary),
                                     ]),
-                                center: true,
+                                
                                 onTap: store.isAdmin ? _smsBalance : null,
                               ),
                               if (store.featureOn('backup') && !store.isStaff) ...[
@@ -1831,13 +1785,13 @@ class _SettingsBodyState extends State<SettingsBody> {
                                             child: CircularProgressIndicator(
                                                 strokeWidth: 2.2))
                                         : null,
-                                    center: true, onTap: busy ? null : _backup),
+                                    onTap: busy ? null : _backup),
                               ],
                               if (store.isAdmin) ...[
                                 const Divider(height: 1, indent: 16, endIndent: 16),
                                 settingRow(Icons.history, 'কার্যক্রম লগ',
                                     'কে কখন কী করেছেন',
-                                    center: true,
+                                    
                                     onTap: () => Navigator.push(
                                         context,
                                         MaterialPageRoute(
@@ -1848,7 +1802,7 @@ class _SettingsBodyState extends State<SettingsBody> {
                                 const Divider(height: 1, indent: 16, endIndent: 16),
                                 settingRow(Icons.shield, 'সুপার অ্যাডমিন প্যানেল',
                                     'টগল · আপডেট · টেস্ট মোড',
-                                    center: true,
+                                    
                                     trailing: pill('SUPER', primary),
                                     onTap: () => Navigator.push(
                                         context,
@@ -1872,8 +1826,7 @@ class _SettingsBodyState extends State<SettingsBody> {
                                     height: 52,
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(18),
-                                      border:
-                                          Border.all(color: errColor, width: 1.4),
+                                      border: cardBorder,
                                     ),
                                     child: Row(
                                         mainAxisAlignment:

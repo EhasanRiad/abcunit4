@@ -90,47 +90,82 @@ class _AttendancePageState extends State<AttendancePage> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(children: [
-                attPill('present', count('present')),
-                const SizedBox(width: 6),
-                attPill('absent', count('absent')),
-                const SizedBox(width: 6),
-                attPill('leave', count('leave')),
-                const Spacer(),
-                Text('মোট ${bn(students.length)} জন',
-                    style: const TextStyle(color: muted, fontSize: 13)),
+                for (final v in ['present', 'absent', 'leave'])
+                  Expanded(
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(18)),
+                      child: Column(children: [
+                        Text(bn(count(v)),
+                            style: TextStyle(
+                                color: attColor(v),
+                                fontSize: 24,
+                                fontWeight: FontWeight.w700)),
+                        Text(attLabel(v),
+                            style:
+                                const TextStyle(color: muted, fontSize: 13)),
+                      ]),
+                    ),
+                  ),
               ]),
             ),
-            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 4, 12, 0),
+              child: Row(children: [
+                Expanded(
+                    child: Text('${bn(students.length)} জন শিক্ষার্থী',
+                        style: const TextStyle(
+                            fontSize: 17, fontWeight: FontWeight.w700))),
+                TextButton(
+                  onPressed: students.isEmpty
+                      ? null
+                      : () => setState(() {
+                            for (final s in students) {
+                              marks[str(s['id'])] = 'present';
+                            }
+                          }),
+                  child: const Text('সবাই উপস্থিত'),
+                ),
+              ]),
+            ),
             if (students.isEmpty)
               emptyState('এই ব্যাচে কোনো শিক্ষার্থী নেই'),
-            for (final s in students)
-              card(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                child: Row(children: [
-                  avatarOf(str(s['name']), r: 20),
-                  const SizedBox(width: 11),
-                  Expanded(
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(str(s['name']),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                  fontSize: 16, fontWeight: FontWeight.w700)),
-                          Text('রোল ${bn(s['roll'])} · ${str(s['student_id'])}',
-                              style: const TextStyle(
-                                  color: muted, fontSize: 13)),
-                        ]),
+            if (students.isNotEmpty)
+              groupCard([
+                for (final s in students)
+                  Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    child: Row(children: [
+                      avatarOf(str(s['name']), r: 20),
+                      const SizedBox(width: 11),
+                      Expanded(
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(str(s['name']),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600)),
+                              Text(
+                                  'রোল ${bn(s['roll'])} · ${str(s['student_id'])}',
+                                  style: const TextStyle(
+                                      color: muted, fontSize: 13)),
+                            ]),
+                      ),
+                      for (final v in ['present', 'absent', 'leave'])
+                        attSymbolBtn(
+                            v,
+                            (marks[str(s['id'])] ?? 'present') == v,
+                            () => setState(() => marks[str(s['id'])] = v)),
+                    ]),
                   ),
-                  for (final v in ['present', 'absent', 'leave'])
-                    attSymbolBtn(
-                        v,
-                        (marks[str(s['id'])] ?? 'present') == v,
-                        () => setState(() => marks[str(s['id'])] = v)),
-                ]),
-              ),
+              ], indent: 63),
             if (students.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
@@ -347,10 +382,7 @@ class _AccountsPageState extends State<AccountsPage> {
                 ],
                 selected: {sec},
                 onSelectionChanged: (s) => setState(() => sec = s.first),
-                style: SegmentedButton.styleFrom(
-                    selectedBackgroundColor: primary,
-                    selectedForegroundColor: Colors.white,
-                    backgroundColor: Colors.white),
+                showSelectedIcon: false,
               ),
             ),
             const Padding(

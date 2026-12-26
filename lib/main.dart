@@ -59,6 +59,10 @@ ThemeData _khataTheme() {
     useMaterial3: true,
     fontFamily: ff,
     scaffoldBackgroundColor: bg,
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {
+      TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+    }),
     colorScheme: ColorScheme.fromSeed(
         seedColor: primary, primary: primary, surface: bg, error: errColor),
     textTheme: tt,
@@ -67,7 +71,7 @@ ThemeData _khataTheme() {
       foregroundColor: onSurface,
       elevation: 0,
       scrolledUnderElevation: 0,
-      centerTitle: false,
+      centerTitle: true,
       titleTextStyle: TextStyle(
           fontFamily: ff,
           fontSize: 20,
@@ -79,8 +83,7 @@ ThemeData _khataTheme() {
       elevation: 0,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: outline)),
+          borderRadius: BorderRadius.circular(22)),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
@@ -103,7 +106,7 @@ ThemeData _khataTheme() {
         foregroundColor: Colors.white,
         minimumSize: const Size.fromHeight(52),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
         textStyle: const TextStyle(
             fontFamily: ff, fontSize: 16, fontWeight: FontWeight.w600),
       ),
@@ -114,8 +117,8 @@ ThemeData _khataTheme() {
         backgroundColor: Colors.white,
         minimumSize: const Size.fromHeight(52),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-        side: const BorderSide(color: outline, width: 1.2),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        side: BorderSide.none,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
         textStyle: const TextStyle(
             fontFamily: ff, fontSize: 16, fontWeight: FontWeight.w600),
       ),
@@ -143,8 +146,8 @@ ThemeData _khataTheme() {
       style: SegmentedButton.styleFrom(
         backgroundColor: surfaceLow,
         foregroundColor: onSurface,
-        selectedBackgroundColor: primary,
-        selectedForegroundColor: Colors.white,
+        selectedBackgroundColor: Colors.white,
+        selectedForegroundColor: primary,
         side: const BorderSide(color: outline),
         minimumSize: const Size(0, 48),
         textStyle: const TextStyle(
@@ -181,7 +184,7 @@ ThemeData _khataTheme() {
     ),
     dialogTheme: DialogTheme(
       backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       titleTextStyle: const TextStyle(
           fontFamily: ff, fontSize: 18, fontWeight: FontWeight.w700, color: onSurface),
       contentTextStyle: const TextStyle(
@@ -194,9 +197,10 @@ ThemeData _khataTheme() {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: Colors.white,
+      backgroundColor: bg,
+      showDragHandle: true,
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(32))),
     ),
     tabBarTheme: const TabBarTheme(
       labelColor: primary,
@@ -564,147 +568,115 @@ class AdminHomePage extends StatelessWidget {
         return RefreshIndicator(
           onRefresh: store.loadAll,
           child: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
-            CurveHeader(
-                title: 'ABC UNIT-4',
-                titleSize: 20,
-                subtitle: 'কোচিং ব্যবস্থাপনা',
-                leading: headerLogo(),
-                bottomPad: 6,
-                actions: [
-                  if (store.isSuper && store.viewAs == null)
-                    headerIconBtn(Icons.shield_outlined,
-                        () => _push(context, const SuperAdminPage()),
-                        tooltip: 'সুপার অ্যাডমিন প্যানেল'),
-                  if (store.featureOn('sms')) ...[
-                    const SizedBox(width: 8),
-                    smsPill(() => _push(context, const SmsPage())),
-                  ],
-                  headerIconBtn(
-                    Icons.notifications_outlined,
-                    () => store.featureOn('notice')
-                        ? _push(context, const NoticesPage())
-                        : toast(context, 'নোটিশ এখন বন্ধ আছে।', error: true),
-                    dot: store.notices.isNotEmpty,
-                  ),
-                ],
-              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                        'স্বাগতম, ${store.isSuper && store.viewAs == null ? 'সুপার অ্যাডমিন' : 'পরিচালক'}',
-                        style: const TextStyle(
-                            fontSize: 21, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 3),
-                    Text(
-                        '${fmtDate(todayStr())} · আজকের সারসংক্ষেপ${str(store.profile?['name']).isEmpty ? '' : ' · ${str(store.profile?['name'])}'}',
-                        style: const TextStyle(color: muted, fontSize: 13)),
-                  ]),
+              child: Row(children: [
+                headerLogo(size: 40),
+                const SizedBox(width: 10),
+                const Expanded(
+                    child: Text('ABC ইউনিট-৪',
+                        style: TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.w700))),
+                if (store.isSuper && store.viewAs == null)
+                  headerIconBtn(Icons.shield_outlined,
+                      () => _push(context, const SuperAdminPage()),
+                      tooltip: 'সুপার অ্যাডমিন প্যানেল'),
+                if (store.featureOn('sms')) ...[
+                  const SizedBox(width: 8),
+                  smsPill(() => _push(context, const SmsPage())),
+                ],
+                headerIconBtn(
+                  Icons.notifications_outlined,
+                  () => store.featureOn('notice')
+                      ? _push(context, const NoticesPage())
+                      : toast(context, 'নোটিশ এখন বন্ধ আছে।', error: true),
+                  dot: store.notices.isNotEmpty,
+                  tooltip: 'নোটিশ',
+                ),
+              ]),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: Column(children: [
-                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Expanded(
-                      child: statCard(
-                          'মোট শিক্ষার্থী',
-                          '${bn(active.length)} জন',
-                          Icons.groups_outlined,
-                          primary,
-                          sub:
-                              'প্রাইমারি ${bn(primaryCount)}\nহাইস্কুল ও কলেজ ${bn(highCount)}')),
-                  const SizedBox(width: 14),
-                  Expanded(
-                      child: statCard('এ মাসে আদায়',
-                          money(acc['monthIncome']),
-                          Icons.payments_outlined, primary,
-                          sub: monthLabel(monthKey()))),
-                ]),
-                const SizedBox(height: 14),
-                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Expanded(
-                      child: statCard('মোট বকেয়া', money(acc['dues']),
-                          Icons.hourglass_bottom, errColor,
-                          sub: '${bn(dueStudents)} জন শিক্ষার্থীর কাছে')),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        border: cardBorder,
-                      ),
-                      child: IntrinsicHeight(
-                        child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Container(
-                                  width: 4,
-                                  decoration: BoxDecoration(
-                                      color: primary,
-                                      borderRadius:
-                                          BorderRadius.circular(99))),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      const Row(children: [
-                                        Icon(Icons.fact_check_outlined,
-                                            size: 20, color: primary),
-                                        SizedBox(width: 6),
-                                        Expanded(
-                                          child: Text('আজকের উপস্থিতি',
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                  color: muted,
-                                                  fontSize: 13,
-                                                  fontWeight:
-                                                      FontWeight.w600)),
-                                        ),
-                                      ]),
-                                      const SizedBox(height: 6),
-                                      FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        alignment: Alignment.centerLeft,
-                                        child: Text(
-                                            todayAtt.isEmpty
-                                                ? '—'
-                                                : '${bn(attPct.toStringAsFixed(1))}%',
-                                            maxLines: 1,
-                                            style: const TextStyle(
-                                                fontSize: 26,
-                                                height: 1.1,
-                                                fontWeight: FontWeight.w800)),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      ClipRRect(
-                                        borderRadius:
-                                            BorderRadius.circular(99),
-                                        child: LinearProgressIndicator(
-                                          value: (attPct / 100).clamp(0, 1),
-                                          minHeight: 7,
-                                          backgroundColor: surfaceLow,
-                                          color: primary,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 6),
-                                      Text(
-                                          todayAtt.isEmpty
-                                              ? 'আজ এখনো হাজিরা নেওয়া হয়নি'
-                                              : '✓ উপস্থিত ${bn(present)} · ✕ অনুপস্থিত ${bn(absent)} · ছুটি ${bn(leave)}',
-                                          style: const TextStyle(
-                                              color: muted, fontSize: 13)),
-                                    ]),
-                              ),
-                            ]),
+            pageHead('আজ',
+                '${fmtDate(todayStr())} · ${store.isSuper && store.viewAs == null ? 'সুপার অ্যাডমিন' : 'পরিচালক'}${str(store.profile?['name']).isEmpty ? '' : ' · ${str(store.profile?['name'])}'}'),
+            card(
+              child: Row(children: [
+                SizedBox(
+                  width: 92,
+                  height: 92,
+                  child: Stack(alignment: Alignment.center, children: [
+                    SizedBox(
+                      width: 80,
+                      height: 80,
+                      child: CircularProgressIndicator(
+                        value: (attPct / 100).clamp(0.0, 1.0),
+                        strokeWidth: 11,
+                        strokeCap: StrokeCap.round,
+                        backgroundColor: surfaceLow,
+                        color: primary,
                       ),
                     ),
+                    Text(todayAtt.isEmpty ? '—' : '${bn(attPct.round())}%',
+                        style: const TextStyle(
+                            fontSize: 20, fontWeight: FontWeight.w700)),
+                  ]),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('আজকের উপস্থিতি',
+                            style: TextStyle(color: muted, fontSize: 13)),
+                        Text(
+                            todayAtt.isEmpty
+                                ? 'হাজিরা নেওয়া হয়নি'
+                                : '${bn(present)} / ${bn(todayAtt.length)} জন',
+                            style: const TextStyle(
+                                fontSize: 22, fontWeight: FontWeight.w700)),
+                        if (todayAtt.isNotEmpty)
+                          Text('✕ অনুপস্থিত ${bn(absent)} · ছুটি ${bn(leave)}',
+                              style: const TextStyle(
+                                  color: errColor,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600)),
+                      ]),
+                ),
+              ]),
+            ),
+            card(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${monthLabel(monthKey())}-এর আদায়',
+                    style: const TextStyle(color: muted, fontSize: 13)),
+                Text(money(acc['monthIncome']),
+                    style: const TextStyle(
+                        fontSize: 36, height: 1.25, fontWeight: FontWeight.w700)),
+                const Divider(height: 18, thickness: .5),
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('মোট বকেয়া · ${bn(dueStudents)} জন',
+                              style: const TextStyle(color: muted, fontSize: 13)),
+                          Text(money(acc['dues']),
+                              style: const TextStyle(
+                                  color: errColor,
+                                  fontSize: 21,
+                                  fontWeight: FontWeight.w700)),
+                        ]),
+                  ),
+                  Expanded(
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('মোট শিক্ষার্থী',
+                              style: TextStyle(color: muted, fontSize: 13)),
+                          Text('${bn(active.length)} জন',
+                              style: const TextStyle(
+                                  fontSize: 21, fontWeight: FontWeight.w700)),
+                          Text(
+                              'প্রাইমারি ${bn(primaryCount)} · ৬–১২: ${bn(highCount)}',
+                              style: const TextStyle(color: muted, fontSize: 12)),
+                        ]),
                   ),
                 ]),
               ]),
@@ -772,42 +744,23 @@ class AdminHomePage extends StatelessWidget {
             if (recent.isEmpty)
               emptyState('এখনো কোনো জমা নেই')
             else
-              card(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Column(children: [
-                  for (var i = 0; i < recent.length; i++) ...[
-                    Builder(builder: (_) {
-                      final pay = recent[i];
-                      final st = store.studentById(pay['student_id']);
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 10),
-                        child: Row(children: [
-                          avatarOf(str(st?['name']), r: 24),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(str(st?['name']),
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.w800,
-                                          fontSize: 14)),
-                                  Text(
-                                      'ক্লাস ${bn(st?['class_level'])} · রোল ${bn(st?['roll'])}${str(pay['collected_by_name']).isEmpty ? '' : ' · গ্রহণকারী: ${str(pay['collected_by_name'])}'}',
-                                      style: const TextStyle(
-                                          color: muted, fontSize: 13)),
-                                ]),
-                          ),
-                          pill('+${money(pay['amount'])}', primaryContainer),
-                        ]),
-                      );
-                    }),
-                    if (i != recent.length - 1)
-                      const Divider(height: 1, indent: 84),
-                  ],
-                ]),
-              ),
+              groupCard([
+                for (final pay in recent)
+                  Builder(builder: (_) {
+                    final st = store.studentById(pay['student_id']);
+                    return ListTile(
+                      leading: avatarOf(str(st?['name']), r: 20),
+                      title: Text(str(st?['name'])),
+                      subtitle: Text(
+                          'ক্লাস ${bn(st?['class_level'])} · রোল ${bn(st?['roll'])}${str(pay['collected_by_name']).isEmpty ? '' : ' · গ্রহণকারী: ${str(pay['collected_by_name'])}'}'),
+                      trailing: Text('+${money(pay['amount'])}',
+                          style: const TextStyle(
+                              color: primary,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700)),
+                    );
+                  }),
+              ]),
           ]),
         );
       },
@@ -994,6 +947,19 @@ class StaffHomePage extends StatelessWidget {
 }
 
 /* ---------------- সেটিংস ট্যাব: মেনু গ্রিড + সেটিংস সারি, সব মাঝখানে ---------------- */
+Color _menuTint(IconData i) {
+  if (i == Icons.person_add_alt) return const Color(0xFF1D6FD6);
+  if (i == Icons.description_outlined) return const Color(0xFF7A52C7);
+  if (i == Icons.layers_outlined || i == Icons.campaign_outlined) {
+    return const Color(0xFFB25A0B);
+  }
+  if (i == Icons.school_outlined) return const Color(0xFF2F5FB3);
+  if (i == Icons.calendar_month_outlined) return const Color(0xFFC2334D);
+  if (i == Icons.assignment_outlined) return const Color(0xFF0F7C86);
+  if (i == Icons.history) return const Color(0xFF5F5F66);
+  return const Color(0xFF1E7F45);
+}
+
 class MorePage extends StatelessWidget {
   final VoidCallback onLogout;
   const MorePage({super.key, required this.onLogout});
@@ -1045,10 +1011,6 @@ class MorePage extends StatelessWidget {
           children: [
             CurveHeader(
               title: 'সেটিংস',
-              subtitle:
-                  '${str(store.effProfile?['name'])} · ${store.roleLabel} · সব সেবা এক জায়গায়',
-              center: true,
-              leading: headerLogo(),
               actions: [
                 if (store.featureOn('sms')) smsPill(() => _push(context, const SmsPage())),
               ],
@@ -1091,21 +1053,22 @@ class MorePage extends StatelessWidget {
                   ),
                 ),
               ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 14,
-                crossAxisSpacing: 14,
-                childAspectRatio: 1.25,
-                children: [
-                  for (final (icon, title, sub, _, onTap, badge) in items)
-                    menuCard(icon, title, sub, onTap, badge: badge, center: true),
-                ],
-              ),
-            ),
+            const SizedBox(height: 8),
+            groupCard([
+              for (final (icon, title, _, _, onTap, badge) in items)
+                settingRow(icon, title, '',
+                    tint: _menuTint(icon),
+                    onTap: onTap,
+                    trailing: badge == null
+                        ? null
+                        : Row(mainAxisSize: MainAxisSize.min, children: [
+                            Text(badge,
+                                style: const TextStyle(
+                                    color: muted, fontSize: 14)),
+                            const Icon(Icons.chevron_right,
+                                color: muted, size: 22),
+                          ])),
+            ], indent: 62),
             const SizedBox(height: 18),
             SettingsBody(onLogout: onLogout),
           ],

@@ -183,12 +183,18 @@ class _LoginPageState extends State<LoginPage> {
             bottom: false,
             child: SingleChildScrollView(
               child: Column(children: [
-                CurveHeader(
-                  title: 'ABC UNIT-4 কোচিং',
-                  subtitle: 'স্বপ্ন থেকে শ্রেষ্ঠত্বের পথে',
-                  leading: headerLogo(size: 54),
-                  bottomPad: 18,
+                const SizedBox(height: 28),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(36),
+                  child: Image.asset('assets/logo.png', width: 150, height: 150),
                 ),
+                const SizedBox(height: 14),
+                const Text('স্বাগতম',
+                    style:
+                        TextStyle(fontSize: 30, fontWeight: FontWeight.w700)),
+                const Text('স্বপ্ন থেকে শ্রেষ্ঠত্বের পথে',
+                    style: TextStyle(color: muted, fontSize: 14)),
+                const SizedBox(height: 16),
                 Transform.translate(
                   offset: const Offset(0, 0),
                   child: Padding(
@@ -206,15 +212,7 @@ class _LoginPageState extends State<LoginPage> {
                             selected: {tab},
                             onSelectionChanged: (s) =>
                                 setState(() => tab = s.first),
-                            style: SegmentedButton.styleFrom(
-                              selectedBackgroundColor: primary,
-                              selectedForegroundColor: Colors.white,
-                              backgroundColor: surfaceLow,
-                              side: const BorderSide(color: outline),
-                              minimumSize: const Size(0, 52),
-                              textStyle: const TextStyle(
-                                  fontSize: 15, fontWeight: FontWeight.w700),
-                            ),
+                            showSelectedIcon: false,
                           )
                         else
                           SegmentedButton<int>(
@@ -225,15 +223,7 @@ class _LoginPageState extends State<LoginPage> {
                             selected: {tab == 0 ? 2 : tab},
                             onSelectionChanged: (s) =>
                                 setState(() => tab = s.first),
-                            style: SegmentedButton.styleFrom(
-                              selectedBackgroundColor: primary,
-                              selectedForegroundColor: Colors.white,
-                              backgroundColor: surfaceLow,
-                              side: const BorderSide(color: outline),
-                              minimumSize: const Size(0, 52),
-                              textStyle: const TextStyle(
-                                  fontSize: 15, fontWeight: FontWeight.w700),
-                            ),
+                            showSelectedIcon: false,
                           ),
                         const SizedBox(height: 20),
                         if (isStudent && !portalOn)
